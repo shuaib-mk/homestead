@@ -203,7 +203,7 @@ Screenshots: `docs/screenshots/box-1440.png`, `box-390.png`, `text-1440.png`, `t
 | Keyboard delete of guestbook entries: focus moves to the next entry, then to the name field when none are left | PASS | `a11y.mjs` |
 | Visual baselines, 8 pages at 390 and 1440 (16 images): 0.000% pixels differ on a second run; a deliberately altered baseline fails at 35% | PASS | `node scripts/visual.mjs` |
 | Four browser scripts, zero console errors at 390 and 1440 (demo mode) | PASS | `run-qa.sh` |
-| Visual baselines on the CI runner | NOT RUN | Baselines come from this sandbox's fonts; see BLOCKERS.md |
+| Visual baselines on the CI runner | NOT RUN | Advisory in CI (`continue-on-error`, diffs uploaded as the `visual-diff` artifact) until baselines are regenerated on the runner with `node scripts/visual.mjs --update`. Baselines come from this sandbox's fonts; see BLOCKERS.md |
 
 ## docs/demo-polish: full rerun (final)
 Every check was run in the foreground, one after another, on the final tree (`docs/demo-polish`).
@@ -223,7 +223,7 @@ Every check was run in the foreground, one after another, on the final tree (`do
 | Built with Kiro page: reached from the footer, h1, all seven files listed, hook and requirements text visible after opening | PASS | `e2e-public.mjs` |
 | Demo strip | PASS | `node scripts/demo-strip.mjs` wrote a 1998 x 844 PNG from five real frames |
 | Supabase mode against a live project | NOT RUN | No project available (BLOCKERS.md) |
-| Visual baselines on the CI runner | NOT RUN | Baselines come from this sandbox's fonts (BLOCKERS.md) |
+| Visual baselines on the CI runner | NOT RUN | Advisory in CI (`continue-on-error`, diffs uploaded as the `visual-diff` artifact) until baselines are regenerated on the runner with `node scripts/visual.mjs --update`. Baselines come from this sandbox's fonts (BLOCKERS.md) |
 | GIF or screen recording | NOT DONE | No recorder installed; README uses a still screenshot strip and says so |
 Note: `.agents/run-qa.sh` was not used for the final run. Backgrounded runs are killed in this sandbox, so its steps were run directly in the foreground, plus `a11y`, `visual`, `budget`, `zip-crosscheck` and `migration-test`, which it does not include.
 
