@@ -134,3 +134,11 @@ As a visitor with different needs I want to control motion and contrast and use 
 - AC3: After deleting a block or a guestbook entry by keyboard, focus lands on the item that took its place (or the previous one, or the name field when none is left). Opening the delete confirmation moves focus to its confirm button and "Keep it" returns focus to Delete. Deleting a block is announced ("Heading block deleted. 5 blocks left.").
 - AC4: `scripts/a11y.mjs` runs axe-core (WCAG 2.0/2.1 A and AA plus best practice) at 390 and 1440 on landing, Explore, claim, published page, text view, moving-box label, 404, all builder tabs and four pages in high-contrast mode. Zero violations. It also checks the toggles, the system defaults and both focus restorations.
 - AC5: `scripts/visual.mjs` screenshots eight pages at 390 and 1440 and compares them with the committed baselines in `docs/visual/`. A page fails when more than 1% of its pixels differ by more than 24 per colour channel. `--update` rewrites the baselines. Both scripts run in CI.
+
+## R19 Demo and polish (docs/demo-polish)
+As a judge or a new contributor I want to see how Kiro was used from inside the app and follow the project from the README alone.
+- AC1: `/built-with-kiro` (lazy route, footer link on every page with a footer) shows `.kiro/specs/homestead/{requirements,design,tasks}.md`, `.kiro/steering/{product,design,tech}.md` and `.kiro/hooks/spec-task-build.kiro.hook` as plain text, bundled at build time with `?raw`. Each file is a `details` element with a keyboard-focusable text region. No script, frame or new origin is added.
+- AC2: The entry bundle stays under 160 kB gzip; the page is its own chunk.
+- AC3: `a11y.mjs` (closed and fully open), `visual.mjs` (new baselines at 390 and 1440) and `e2e-public.mjs` cover the page.
+- AC4: README holds a 60-second demo script, a Mermaid architecture diagram, the full feature list and a screenshot strip made from real frames. It says plainly that the strip is a still image.
+- AC5: STATUS.md has a Built / Not built table, BLOCKERS.md lists every open limit by branch, QA.md records a full rerun with numbers, and every task in `tasks.md` is ticked.

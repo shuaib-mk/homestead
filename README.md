@@ -8,6 +8,43 @@ From 1994 to 2009 GeoCities gave millions of people their first home on the web:
 
 ![Landing](docs/screenshots/landing-1440.png)
 
+**The flow at 390 px wide.** Five real frames from `node scripts/demo-strip.mjs`: land, claim an address, the builder, a published page, and the in-app Built with Kiro page. This is a still screenshot strip, not an animation: no screen recorder or GIF encoder is installed where this was built, so no GIF is claimed.
+
+![Screenshot strip: landing, claim, builder, published page, Built with Kiro](docs/screenshots/demo-strip.png)
+
+## 60-second demo script
+
+Open the [live site](https://homesteadd.vercel.app) (demo mode, nothing to sign in to). Times are a guide.
+
+| Time | Do | Say |
+|---|---|---|
+| 0:00 | Land on `/`. Scroll to the six neighbourhoods. | GeoCities closed in 2009. This brings the personal homepage back, and fixes the part that hurt: the page is yours. |
+| 0:10 | **Claim your address**, pick Soho, type a name, choose the Band template, **Claim this address**. | An address is `/<neighbourhood>/<name>`. Availability is checked as you type. |
+| 0:20 | In the builder add a Guestbook and a Hit counter, drag one block up, change the theme and accent. | One renderer draws this preview, the public page and the export. |
+| 0:35 | **Publish**, then **View page**. Sign the guestbook, watch the counter tick. | Spam checks run in the browser and, with Supabase, in SQL. |
+| 0:45 | Press **Export my page**, open the saved file with the network off. | One file, fonts and pictures inside, works offline. |
+| 0:52 | Open **Explore** and press **Surprise me**, then the footer link **Built with Kiro**. | The specs, steering and hook that built this are on the site as plain text. |
+
+## Architecture
+
+```mermaid
+flowchart LR
+  subgraph Browser
+    UI[React pages: Landing, Explore, Claim, Builder, Public, Text, Box, Built with Kiro]
+    R[BlockRenderer<br/>one renderer]
+    UI --> R
+    EX[Exporter: HTML, fonts, zip, QR<br/>lazy chunks]
+    R --> EX
+    UI --> REPO{{Repo interface}}
+  end
+  REPO -->|no env vars| LOCAL[(localRepo<br/>localStorage, demo mode)]
+  REPO -->|VITE_SUPABASE_*| SB[supabaseRepo]
+  SB --> RPC[RPCs with owner edit token]
+  RPC --> PG[(Postgres + RLS<br/>5 migrations)]
+  KIRO[.kiro specs, steering, hook] -.->|bundled as text at build| UI
+```
+
+
 ## Features
 
 - Landing page that tells the story, six neighbourhoods and sample homesteads
@@ -32,6 +69,7 @@ From 1994 to 2009 GeoCities gave millions of people their first home on the web:
 - Opt-in page extras (off by default, skipped for reduced motion): cursor trail and a skippable dial-up loading screen. Every page shows a Last updated date and a visitor number ribbon
 - Export and ownership: an edit key you can show, copy, download as a file or scan as a QR code (made by our own generator), and restore in another browser; a backup zip (page, JSON backup, README) from our own zip writer; import from that zip, the saved HTML page or the JSON; guestbook CSV; a printable moving-box label at `/<neighbourhood>/<name>/box` and a text-only view at `/<neighbourhood>/<name>/text`; per-page language with right-to-left layout for Arabic, Hebrew, Persian and Urdu
 - Community: owners mark entries seen, hide, pin and reply; visitors react with pixel stamps and stamp a guest passport; neighbours list with mutual links, a pinned bulletin per neighbourhood, random postcards, Cool Sites of the Week and leaderboards on Explore, a Share button on every page
+- Built with Kiro: an in-app page at `/built-with-kiro`, linked from every footer, that shows the specs, steering files and hook as plain text (read from `.kiro/` at build time, a lazy chunk)
 - Accessibility: Reduce motion and High contrast toggles in the header (saved in the browser, starting from your system setting), keyboard focus kept in place after deletes, and an automated axe-core audit and visual regression check in CI
 
 ![Builder](docs/screenshots/builder-1440.png)
@@ -48,6 +86,7 @@ Data goes through one `Repo` interface with two implementations: `localRepo` (lo
 - **Specs:** `.kiro/specs/homestead/` holds `requirements.md` (user stories with acceptance criteria), `design.md` and `tasks.md`, the build order ticked off as work landed.
 - **Steering:** `.kiro/steering/product.md`, `design.md` and `tech.md` keep product voice, design rules (no emoji icons, pixel font for headings and labels only) and stack conventions consistent.
 - **Hook:** `.kiro/hooks/spec-task-build.kiro.hook` runs `npm run build` whenever a task in `tasks.md` is ticked.
+- **On the site:** all of the above are shown at `/built-with-kiro` (in-app page, text copied from `.kiro/` when the site is built).
 - **MCP:** none configured, so the database schema is written as SQL in `supabase/migrations/` instead of being applied through an MCP server. The migrations were checked against an in-process Postgres (PGlite) instead. See `DECISIONS.md`.
 - **Autonomous build:** Kiro sub-agents implemented the plan feature by feature from the specs, ran the build, tests and Playwright scripts after each one, and kept `QA.md`, `STATUS.md` and `DECISIONS.md` current.
 
@@ -101,7 +140,7 @@ Test the migrations without a Supabase project: `node scripts/migration-test.mjs
 
 ## Checks
 
-`npm run build`, `node scripts/budget.mjs` (bundle size; counts chunks the HTML preloads as part of the entry), `npm test`, `node scripts/migration-test.mjs`, `node scripts/zip-crosscheck.mjs` (our zip against Python's zipfile), `node scripts/a11y.mjs` (axe-core at 390 and 1440, keyboard focus checks), `node scripts/visual.mjs` (pixel diff against `docs/visual/`; `--update` rewrites the baselines after an intended design change), then the browser scripts `smoke`, `e2e-public`, `e2e-builder`, `qa` (all run in CI). `node scripts/prod-check.mjs [url]` checks the live site. `scripts/qr-crosscheck.mjs` compares the QR generator with the Python `qrcode` library and decodes with OpenCV (needs `pip install qrcode opencv-python-headless numpy`, so it is not in CI). `node scripts/sitemap.mjs` and `node scripts/og-png.mjs` regenerate `public/sitemap.xml` and `public/og.png`.
+`npm run build`, `node scripts/budget.mjs` (bundle size; counts chunks the HTML preloads as part of the entry), `npm test`, `node scripts/migration-test.mjs`, `node scripts/zip-crosscheck.mjs` (our zip against Python's zipfile), `node scripts/a11y.mjs` (axe-core at 390 and 1440, keyboard focus checks), `node scripts/demo-strip.mjs` (rebuilds the README screenshot strip), `node scripts/visual.mjs` (pixel diff against `docs/visual/`; `--update` rewrites the baselines after an intended design change), then the browser scripts `smoke`, `e2e-public`, `e2e-builder`, `qa` (all run in CI). `node scripts/prod-check.mjs [url]` checks the live site. `scripts/qr-crosscheck.mjs` compares the QR generator with the Python `qrcode` library and decodes with OpenCV (needs `pip install qrcode opencv-python-headless numpy`, so it is not in CI). `node scripts/sitemap.mjs` and `node scripts/og-png.mjs` regenerate `public/sitemap.xml` and `public/og.png`.
 
 ## Deploy to Vercel
 
@@ -120,8 +159,8 @@ Test the migrations without a Supabase project: `node scripts/migration-test.mjs
 - [x] Live URL: https://homesteadd.vercel.app (deep links such as `/soho/lenses-by-mara` and the 404 page work)
 - [ ] If using Supabase: migrations applied in order, env vars set, one click-through of claim, save, sign, delete entry
 - [x] Run `npm run build`, `npm test` and the scripts in `scripts/`; see `QA.md`
-- [ ] Demo video notes: land, claim an address, add and reorder blocks, change the theme, publish, sign the guestbook, watch the counter tick, hop the webring, export and open the file; mention the Kiro specs, steering and hook
-- [ ] Add the video link to this README
+- [x] Demo script: see the 60-second demo script above (land, claim, build, publish, sign, export, Built with Kiro)
+- [ ] Demo video: none recorded (no recorder available here); add a link here if you record one
 
 ## More
 
