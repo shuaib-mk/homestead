@@ -29,7 +29,7 @@ Live at https://homesteadd.vercel.app (demo mode, runs on `main`). The repo is p
 - Guestbook owner tools (seen, hide, pin, reply), entry reactions, guest passport, neighbours list, neighbourhood bulletin, random postcard, Cool Sites of the Week, leaderboards, Share button. New migration, 99 migration checks, 135 Vitest tests.
 
 ## Export and ownership (branch feat/export-ownership)
-- Edit key: show, copy, key file, QR code (own generator), restore in another browser with "I have an edit key". New migration `20250105000001_edit_key_check.sql`. Review fixes in `20250106000001_review_fixes.sql`.
+- Edit key: show, copy, key file, QR code (own generator), restore in another browser with "I have an edit key". New migration `20250105000001_edit_key_check.sql`. Review fixes in `20250106000001_review_fixes.sql` and `20250107000001_seed_guestbook.sql`.
 - Offline saved copy with embedded fonts and pictures, `lang`/`dir`, JSON-LD, print styles and an embedded backup. Backup zip (own zip writer), import from zip, HTML or JSON, guestbook CSV.
 - Moving-box label and text-only view routes, JSON-LD on the public page, page language with right-to-left layout. 174 Vitest tests, 107 migration checks.
 - Accessibility and craft: Reduce motion and High contrast header toggles (saved locally, default from the system), focus restoration after deletes, axe-core audit (`scripts/a11y.mjs`, 0 violations at 390 and 1440), pixel-diff visual regression (`scripts/visual.mjs`, baselines in `docs/visual/`), both in CI. 177 Vitest tests, 107 migration checks.

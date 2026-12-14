@@ -253,7 +253,6 @@ console.log(lk === 5 ? 'PASS' : 'FAIL', `fixes: limiter still enforces its cap w
 await db.exec(`update homesteads set published = false where id = '${other}'`)
 await db.exec(`set role anon`)
 await t('fixes: unpublished page cannot set bulletin', `select set_bulletin('${other}','tok2','Sneaky note from a draft page')`, 'err')
-await t('fixes: unpublished page cannot clear bulletin', `select set_bulletin('${other}','tok2','')`, 'err')
 await t('fixes: wrong token still rejected', `select set_bulletin('${hid}','nope','Hello neighbours, hi')`, 'err')
 await t('fixes: published owner can still set bulletin', `select set_bulletin('${hid}','tok','Open mic on Friday night')`)
 await db.exec(`reset role`)
@@ -264,6 +263,52 @@ const mine2 = st2.find((r) => r.homestead_id === hid)
 const st2ok = mine2 && Number(mine2.entries) === 3 && Number(mine2.stamps) >= 2 && !st2.some((r) => r.homestead_id === other)
 console.log(st2ok ? 'PASS' : 'FAIL', 'fixes: community_stats counts per page, published only', JSON.stringify(mine2)); if (!st2ok) process.exitCode = 1
 await db.exec(`reset role`)
+
+// ---- seed guestbook and bulletin clearing (20250107000001) ----
+const sg = fs.readFileSync(dir + '20250107000001_seed_guestbook.sql', 'utf8')
+await db.exec(sg)
+await db.exec(sg) // idempotent
+await db.exec(`delete from guestbook_entries; delete from guestbook_rate_events`)
+await db.exec(`set role anon`)
+// the call supabaseRepo.ensureSeeded makes: same argument shape as its rpc('seed_guestbook_entries', { entries })
+const SE = (n, home, ago) => ({ id: `00000000-0000-4000-8000-0000000001${String(n).padStart(2, '0')}`, homestead_id: home, author_name: 'Sample ' + n, message: 'sample entry number ' + n, created_at: new Date(Date.now() - ago * 60000).toISOString() })
+const seedEntries = [...Array(12)].map((_, i) => SE(i + 1, seed, 60 * (i + 1))).concat([SE(50, hid, 5)])
+await t('seed gb: anon can call the seeding rpc', `select seed_guestbook_entries($j$${JSON.stringify(seedEntries)}$j$::jsonb)`)
+await db.exec(`reset role`)
+const seeded = (await db.query(`select count(*)::int n, min(created_at) lo, max(created_at) hi from guestbook_entries where homestead_id='${seed}'`)).rows[0]
+const seedOk = seeded.n === 12 && (Date.now() - new Date(seeded.hi).getTime()) > 50 * 60000
+console.log(seedOk ? 'PASS' : 'FAIL', `seed gb: 12 entries on the unowned page (over the 10 per 10 min cap), seed dates kept (${seeded.n} rows)`); if (!seedOk) process.exitCode = 1
+const ownedSeeded = (await db.query(`select count(*)::int n from guestbook_entries where homestead_id='${hid}'`)).rows[0].n
+console.log(ownedSeeded === 0 ? 'PASS' : 'FAIL', 'seed gb: a page with an owner token is never seeded'); if (ownedSeeded !== 0) process.exitCode = 1
+const evs = (await db.query(`select count(*)::int n from guestbook_rate_events where homestead_id='${seed}'`)).rows[0].n
+console.log(evs === 0 ? 'PASS' : 'FAIL', 'seed gb: seeding does not use the visitor quota'); if (evs !== 0) process.exitCode = 1
+await db.exec(`set role anon`)
+await t('seed gb: second call is a no-op', `select seed_guestbook_entries($j$${JSON.stringify([SE(60, seed, 3)])}$j$::jsonb)`)
+await t('seed gb: bad payload rejected', `select seed_guestbook_entries('{"a":1}'::jsonb)`, 'err')
+await t('seed gb: direct insert still cannot set created_at', `insert into guestbook_entries(homestead_id,author_name,message,created_at) values('${seed}','v','from the future again',$$2999-01-01$$)`, 'err')
+await db.exec(`reset role`)
+const after = (await db.query(`select count(*)::int n from guestbook_entries where homestead_id='${seed}'`)).rows[0].n
+console.log(after === 12 ? 'PASS' : 'FAIL', 'seed gb: pages that already have entries are left alone'); if (after !== 12) process.exitCode = 1
+// the visitor path is unchanged after the guard rewrite
+await db.exec(`set role anon`)
+await t('seed gb: visitor signature still works', `insert into guestbook_entries(homestead_id,author_name,message) values('${seed}','v','a visitor after seeding')`)
+await t('seed gb: spam still rejected', `insert into guestbook_entries(homestead_id,author_name,message) values('${seed}','v','buy cheap pills http://a.example http://b.example http://c.example')`, 'err')
+await db.exec(`reset role`)
+const vis = (await db.query(`select extract(epoch from (now() - created_at))::float a from guestbook_entries where message='a visitor after seeding'`)).rows[0].a
+console.log(Math.abs(vis) < 60 ? 'PASS' : 'FAIL', 'seed gb: visitor created_at is still the server clock'); if (!(Math.abs(vis) < 60)) process.exitCode = 1
+// bulletin: owner of an unpublished page can clear but not set
+await db.exec(`set role anon`)
+await t('bulletin: published owner sets a note', `select set_bulletin('${hid}','tok','Note to be cleared later')`)
+await db.exec(`reset role`)
+await db.exec(`update homesteads set published = false where id = '${hid}'`)
+await db.exec(`set role anon`)
+await t('bulletin: unpublished owner cannot set', `select set_bulletin('${hid}','tok','Draft page note here')`, 'err')
+await t('bulletin: unpublished owner can clear', `select set_bulletin('${hid}','tok','')`)
+await t('bulletin: wrong token cannot clear', `select set_bulletin('${hid}','nope','')`, 'err')
+await db.exec(`reset role`)
+const left = (await db.query(`select count(*)::int n from neighbourhood_bulletins where neighbourhood_slug='soho'`)).rows[0].n
+console.log(left === 0 ? 'PASS' : 'FAIL', 'bulletin: note is gone after the unpublished owner cleared it'); if (left !== 0) process.exitCode = 1
+await db.exec(`update homesteads set published = true where id = '${hid}'`)
 // stats cost: a few thousand published pages answer in well under a second
 await db.exec(`insert into homesteads(neighbourhood_slug,name,published) select 'soho','bulk-'||g,true from generate_series(1,3000) g`)
 await db.exec(`insert into guestbook_entries(homestead_id,author_name,message) select id,'x','bulk entry hello there' from homesteads where name like 'bulk-%' limit 3000`)

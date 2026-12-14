@@ -75,9 +75,9 @@ export function createSupabaseRepo(url: string, anonKey: string): Repo {
       }
       const { count: entryCount } = await db.from('guestbook_entries').select('id', { count: 'exact', head: true }).in('homestead_id', ids)
       if ((entryCount ?? 0) === 0) {
-        await db.from('guestbook_entries').upsert(SEED_ENTRIES.map((x) => ({
+        await db.rpc('seed_guestbook_entries', { entries: SEED_ENTRIES.map((x) => ({
           id: x.id, homestead_id: x.homesteadId, author_name: x.author, message: x.message, created_at: x.createdAt,
-        })), { onConflict: 'id', ignoreDuplicates: true })
+        })) })
       }
       const { data: counted } = await db.from('page_views').select('homestead_id').in('homestead_id', ids)
       const hasCounter = new Set((counted as { homestead_id: string }[] | null)?.map((r) => r.homestead_id))

@@ -8,6 +8,7 @@ No Supabase project, credentials or MCP exist in this sandbox. All SQL runs on P
 - `20250103000001_guestbook_rate_limit.sql`: spam guard and rate limit (`hs_spam_reason` uses `regexp_matches` back-references, Postgres 15+).
 - `20250104000001_community.sql`: moderation RPCs, reactions, passport, bulletin, rate limiter.
 - `20250105000001_edit_key_check.sql`: `check_edit_token` and `supabaseRepo.restoreEditKey`.
+- `20250107000001_seed_guestbook.sql`: `20250106000001` narrowed the guestbook insert grant and broke client-side sample seeding; this adds `seed_guestbook_entries` (token-less pages with no entries only, keeps seed dates, skips the visitor quota) and lets an owner clear a bulletin from an unpublished page. Demo mode now also requires a published page to set a bulletin. The concurrent limiter race is still untested on a live database (PGlite is one connection); keep that on the pre-ship list.
 - `20250106000001_review_fixes.sql`: removes the key-check quota, server-side guestbook `created_at`, advisory locks in the limiters, published-only bulletin, grouped `community_stats`.
 - Pages that carry data-URL pictures and newer theme fields (`columns`, `bg`, `space`, `customAccent`, `netscape`, `cursorTrail`, `dialup`, `updatedAt`, `lang`) are plain JSON in existing columns; only exercised in demo mode.
 - To clear: apply the six migrations in order, set the two env vars, click through claim, edit, publish, sign, hide and reply, restore with a key, delete.
