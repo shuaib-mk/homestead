@@ -211,7 +211,7 @@ Every check was run in the foreground, one after another, on the final tree (`do
 |---|---|---|
 | `npm run build` (tsc strict plus Vite) | PASS | no errors; only the large-chunk notice from Vite |
 | `npm test` | PASS | 21 files, 177 tests |
-| `node scripts/migration-test.mjs` (PGlite, anon and owner roles) | PASS | 107 checks, 0 failed |
+| `node scripts/migration-test.mjs` (PGlite, anon and owner roles) | PASS | 123 checks, 0 failed |
 | `node scripts/budget.mjs` | PASS | entry 153.5 of 160 kB gzip (index plus one preloaded chunk); largest lazy chunk 76.8 of 90; total JS 265.2 of 290 (limit raised from 260 for the lazy Built with Kiro chunk, 19.9 kB); CSS 9.3 of 20 |
 | `node scripts/zip-crosscheck.mjs` | PASS | our zip against Python `zipfile` |
 | `node scripts/smoke.mjs` | PASS | zero console errors; XSS payload rendered as text, 0 injected elements |

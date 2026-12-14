@@ -210,8 +210,64 @@ await keyIs('edit key: empty token does not match', `select check_edit_token('${
 await keyIs('edit key: sample page (no hash) never matches', `select check_edit_token('${seed}','tok') ok`, false)
 await keyIs('edit key: unknown page does not match', `select check_edit_token('00000000-0000-4000-8000-0000000000ff','tok') ok`, false)
 await t('edit key: hash still not readable', `select edit_token_hash from homesteads`, 'err')
-let checks = 3 // the right, wrong and empty token calls above already used 3 of the page's quota
-for (let i = 0; i < 10; i++) { try { await db.query(`select check_edit_token('${hid}','guess${i}')`); checks++ } catch { /* limit */ } }
-console.log(checks === 10 ? 'PASS' : 'FAIL', `edit key: check rate limit (${checks} answered, cap 10 per 10 min)`); if (checks !== 10) process.exitCode = 1
-await expectErr('edit key: over quota rejected', `select check_edit_token('${hid}','tok')`, /try again later/)
+// 20250105 limited this call; 20250106000001 removes the limit (see below)
 await db.exec(`reset role`)
+
+// ---- review fixes (20250106000001) ----
+const fx = fs.readFileSync(dir + '20250106000001_review_fixes.sql', 'utf8')
+await db.exec(fx)
+await db.exec(fx) // idempotent
+await db.exec(`delete from community_rate_events; delete from guestbook_rate_events; delete from guestbook_entries`)
+await db.exec(`set role anon`)
+// 1. key check has no quota: far more than the old 10 per 10 minutes, and the owner is never locked out
+let answered = 0
+for (let i = 0; i < 60; i++) { try { await db.query(`select check_edit_token('${hid}','guess${i}')`); answered++ } catch { /* limit */ } }
+console.log(answered === 60 ? 'PASS' : 'FAIL', `fixes: key check has no quota (${answered} of 60 answered)`); if (answered !== 60) process.exitCode = 1
+await keyIs('fixes: owner key still accepted after a flood of wrong guesses', `select check_edit_token('${hid}','tok') ok`, true)
+await keyIs('fixes: wrong token still rejected', `select check_edit_token('${hid}','nope') ok`, false)
+await t('fixes: hash still not readable', `select edit_token_hash from homesteads`, 'err')
+// 2. guestbook created_at and id are server controlled
+await t('fixes: client created_at rejected', `insert into guestbook_entries(homestead_id,author_name,message,created_at) values('${hid}','v','from the future, hello',$$2999-01-01$$)`, 'err')
+await t('fixes: client id rejected', `insert into guestbook_entries(id,homestead_id,author_name,message) values('00000000-0000-4000-8000-0000000000b1','${hid}','v','choosing my own id here')`, 'err')
+await t('fixes: normal signature accepted', `insert into guestbook_entries(homestead_id,author_name,message) values('${hid}','v','a perfectly normal hello')`)
+const age = (await db.query(`select extract(epoch from (now() - created_at))::float a from guestbook_entries where message='a perfectly normal hello'`)).rows[0].a
+console.log(Math.abs(age) < 60 ? 'PASS' : 'FAIL', `fixes: created_at is the server clock (${age.toFixed(2)} s old)`); if (!(Math.abs(age) < 60)) process.exitCode = 1
+await db.exec(`reset role`)
+await db.exec(`alter table guestbook_entries disable trigger guestbook_guard`)
+await db.exec(`insert into guestbook_entries(homestead_id,author_name,message,created_at) values('${hid}','v','trigger-off control row','2999-01-01')`)
+await db.exec(`alter table guestbook_entries enable trigger guestbook_guard`)
+await db.exec(`insert into guestbook_entries(homestead_id,author_name,message,created_at) values('${hid}','v','trigger forces the clock','2999-01-01')`)
+const forced = (await db.query(`select created_at < now() + interval '1 minute' ok from guestbook_entries where message='trigger forces the clock'`)).rows[0].ok
+console.log(forced ? 'PASS' : 'FAIL', 'fixes: trigger overrides created_at even for a privileged insert'); if (!forced) process.exitCode = 1
+// 3. limiter takes an advisory lock per scope (PGlite is one connection, so the lock is checked in the function bodies, not raced)
+for (const fn of ['hs_rate_check', 'guestbook_guard']) {
+  const src = (await db.query(`select prosrc from pg_proc where proname='${fn}'`)).rows[0].prosrc
+  const ok = /pg_advisory_xact_lock/.test(src) && src.indexOf('pg_advisory_xact_lock') < src.search(/select count/)
+  console.log(ok ? 'PASS' : 'FAIL', `fixes: ${fn} locks its scope before counting`); if (!ok) process.exitCode = 1
+}
+await db.exec(`reset role`)
+let lk = 0
+for (let i = 0; i < 8; i++) { try { await db.query(`select hs_rate_check('lockscope','probe',5,50)`); lk++ } catch { /* limit */ } }
+console.log(lk === 5 ? 'PASS' : 'FAIL', `fixes: limiter still enforces its cap with the lock (${lk} of 8 accepted, cap 5)`); if (lk !== 5) process.exitCode = 1
+// 4. bulletin needs a published page
+await db.exec(`update homesteads set published = false where id = '${other}'`)
+await db.exec(`set role anon`)
+await t('fixes: unpublished page cannot set bulletin', `select set_bulletin('${other}','tok2','Sneaky note from a draft page')`, 'err')
+await t('fixes: unpublished page cannot clear bulletin', `select set_bulletin('${other}','tok2','')`, 'err')
+await t('fixes: wrong token still rejected', `select set_bulletin('${hid}','nope','Hello neighbours, hi')`, 'err')
+await t('fixes: published owner can still set bulletin', `select set_bulletin('${hid}','tok','Open mic on Friday night')`)
+await db.exec(`reset role`)
+// 5. stats unchanged in shape and counts
+await db.exec(`set role anon`)
+const st2 = (await db.query(`select * from community_stats()`)).rows
+const mine2 = st2.find((r) => r.homestead_id === hid)
+const st2ok = mine2 && Number(mine2.entries) === 3 && Number(mine2.stamps) >= 2 && !st2.some((r) => r.homestead_id === other)
+console.log(st2ok ? 'PASS' : 'FAIL', 'fixes: community_stats counts per page, published only', JSON.stringify(mine2)); if (!st2ok) process.exitCode = 1
+await db.exec(`reset role`)
+// stats cost: a few thousand published pages answer in well under a second
+await db.exec(`insert into homesteads(neighbourhood_slug,name,published) select 'soho','bulk-'||g,true from generate_series(1,3000) g`)
+await db.exec(`insert into guestbook_entries(homestead_id,author_name,message) select id,'x','bulk entry hello there' from homesteads where name like 'bulk-%' limit 3000`)
+const t0 = Date.now()
+const bulk = (await db.query(`select count(*)::int n from community_stats()`)).rows[0].n
+const ms = Date.now() - t0
+console.log(bulk >= 3000 && ms < 3000 ? 'PASS' : 'FAIL', `fixes: community_stats over ${bulk} published pages took ${ms} ms`); if (!(bulk >= 3000 && ms < 3000)) process.exitCode = 1

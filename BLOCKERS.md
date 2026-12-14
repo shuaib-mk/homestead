@@ -3,19 +3,25 @@
 Consolidated at the end of the seven-branch backlog. No QA item is failing (see `QA.md`). Nothing below stops the demo-mode site, which is what runs on Vercel. Items are grouped by what is needed to clear them. Status of each: **open** unless it says fixed.
 
 ## 1. Needs a live Supabase project (never verified live)
-No Supabase project, credentials or MCP exist in this sandbox. All SQL runs on PGlite (Postgres compiled to WASM) with `anon` and `authenticated` roles made by hand: 107 checks. PostgREST, `supabase-js` and Supabase's own schemas were not exercised, so every client call is checked by type-check and by reading the SQL only.
+No Supabase project, credentials or MCP exist in this sandbox. All SQL runs on PGlite (Postgres compiled to WASM) with `anon` and `authenticated` roles made by hand: 123 checks. PostgREST, `supabase-js` and Supabase's own schemas were not exercised, so every client call is checked by type-check and by reading the SQL only.
 - Core: init and owner-token migrations, `supabaseRepo` seeding, claim, save, publish, guestbook delete.
 - `20250103000001_guestbook_rate_limit.sql`: spam guard and rate limit (`hs_spam_reason` uses `regexp_matches` back-references, Postgres 15+).
 - `20250104000001_community.sql`: moderation RPCs, reactions, passport, bulletin, rate limiter.
 - `20250105000001_edit_key_check.sql`: `check_edit_token` and `supabaseRepo.restoreEditKey`.
+- `20250106000001_review_fixes.sql`: removes the key-check quota, server-side guestbook `created_at`, advisory locks in the limiters, published-only bulletin, grouped `community_stats`.
 - Pages that carry data-URL pictures and newer theme fields (`columns`, `bg`, `space`, `customAccent`, `netscape`, `cursorTrail`, `dialup`, `updatedAt`, `lang`) are plain JSON in existing columns; only exercised in demo mode.
-- To clear: apply the five migrations in order, set the two env vars, click through claim, edit, publish, sign, hide and reply, restore with a key, delete.
+- To clear: apply the six migrations in order, set the two env vars, click through claim, edit, publish, sign, hide and reply, restore with a key, delete.
 
 ## 2. Needs sign-in or an edge function (anonymous visitors cannot be told apart)
-- **Rate limits are per page or per neighbourhood, not per visitor**: guestbook (10 per 10 minutes, 100 per day), reactions (30 per 10 minutes), passport stamps (10), bulletin changes (3 per neighbourhood), edit-key checks (10 per 10 minutes). A flooder can use up a quota for a while.
+- **Rate limits are per page or per neighbourhood, not per visitor**: guestbook (10 per 10 minutes, 100 per day), reactions (30 per 10 minutes), passport stamps (10), bulletin changes (3 per neighbourhood), edit-key checks are not limited (see below). A flooder can use up a quota for a while.
 - **Still open to abuse**: claiming free addresses, guestbook spam within length limits (the 30 s cooldown is client-side), counter inflation through `increment_page_views`, reaction dedupe that a script can bypass. Drafts are readable by anyone who knows the address.
 - **Poll** keeps votes in each visitor's browser (no shared tally); **Guest map** is a list the owner types. Shared versions need a write path, per-visitor limits and tests. Not built.
-- **Bulletin** can be replaced by any owner in the neighbourhood (latest wins). **Hidden guestbook entries** stay in the table; anon cannot read them, a project owner can.
+- **Edit-key check has no quota (fixed in `20250106000001`).** The old limit (10 per 10 minutes per page id) let anyone with a public page id lock the owner out of restore. The token is 256 random bits, so the limit protected nothing. The comment in `20250105` that says the limit stops hammering is out of date; older migrations are not edited. A per-caller limit would need an edge function with IPs.
+- **Limiter races (fixed, not load-tested).** `hs_rate_check` and `guestbook_guard` take `pg_advisory_xact_lock` per scope before counting. PGlite has one connection, so the migration test checks the lock is taken before the count and that caps still hold; it cannot race two sessions. A live concurrent test is still open.
+- **Bulletin** can be replaced by any owner of a *published* page in the neighbourhood (latest wins). Claiming and publishing a page is free and anonymous, so in practice anyone can do it; the published check only adds the cost of making a page.
+- **Reaction counts are not trustworthy.** `react_to_entry` allows 30 per 10 minutes per page against one entry, up to 9999, and a script can reach any count.
+- **`community_stats`** now uses grouped aggregates; on PGlite it answers 3000 published pages in a few milliseconds. It is still uncached and anon-callable. A materialised view is the next step if Explore grows past tens of thousands of pages. Not measured on Supabase.
+- **Hidden guestbook entries** stay in the table; anon cannot read them, a project owner can.
 - **Link checker** checks format, https and duplicates only. Reachability needs a server (CORS, and the CSP `connect-src 'self' https://*.supabase.co`).
 - **Real image hosting** would need Supabase Storage and its policies. Pictures are data URLs inside the page (about 150 kB each, 450 000 characters per page, below the 500 000 byte limit in `update_homestead`).
 
