@@ -19,7 +19,7 @@ From 1994 to 2009 GeoCities gave millions of people their first home on the web:
 - Public page with a vintage street sign, guestbook (plain text, owner delete) and animated hit counter
 - Per-neighbourhood webring: previous, random, next, with a single-page fallback
 - Explore with live counts, newest pages and Surprise me
-- Export to one self-contained HTML file that renders offline
+- Export to one self-contained HTML file that works with no internet: fonts and pictures embedded (pictures from sites that do not allow it keep their address, and the file says so), JSON-LD, print styles, page language and direction
 - Spam checks on guestbook messages (browser and, with Supabase, server-side) and a per-page signing rate limit
 - Themed error fallback with a local-only error log at `/errors`, skip-to-content link, privacy line
 - Five seeded sample homesteads, themed 404, SEO tags, favicon, 390px and 1440px layouts
@@ -30,6 +30,7 @@ From 1994 to 2009 GeoCities gave millions of people their first home on the web:
 - Link checker that validates addresses (it cannot tell if the other site is online, and says so)
 - 14 more blocks: Now playing, Quote of the day, Mood, Countdown, Recipe card, Bookmark shelf, Top 8 friends, Now page, Poll, Guest map, YouTube and Spotify link cards (links only, no embeds), Pixel avatar maker, 88x31 buttons, and an opt-in chiptune sound toggle. Four more dividers
 - Opt-in page extras (off by default, skipped for reduced motion): cursor trail and a skippable dial-up loading screen. Every page shows a Last updated date and a visitor number ribbon
+- Export and ownership: an edit key you can show, copy, download as a file or scan as a QR code (made by our own generator), and restore in another browser; a backup zip (page, JSON backup, README) from our own zip writer; import from that zip, the saved HTML page or the JSON; guestbook CSV; a printable moving-box label at `/<neighbourhood>/<name>/box` and a text-only view at `/<neighbourhood>/<name>/text`; per-page language with right-to-left layout for Arabic, Hebrew, Persian and Urdu
 - Community: owners mark entries seen, hide, pin and reply; visitors react with pixel stamps and stamp a guest passport; neighbours list with mutual links, a pinned bulletin per neighbourhood, random postcards, Cool Sites of the Week and leaderboards on Explore, a Share button on every page
 
 ![Builder](docs/screenshots/builder-1440.png)
@@ -72,9 +73,11 @@ Leave both unset for **demo mode** (everything in the visitor's browser). Set bo
 
 ### Supabase mode and security
 
-Apply the migrations in `supabase/migrations/` in filename order: `20250101000000_init.sql`, then `20250102000000_owner_edit_token.sql`, then `20250103000001_guestbook_rate_limit.sql`, then `20250104000001_community.sql`. The second one replaces the open update/delete rules with an owner edit token. At claim, the browser makes a random token, keeps it in localStorage and stores only its SHA-256 hash. Saving a page and deleting a guestbook entry go through RPCs (`update_homestead`, `delete_guestbook_entry`) that check the token. The anon role cannot update or delete rows directly and cannot read the hash.
+Apply the migrations in `supabase/migrations/` in filename order: `20250101000000_init.sql`, then `20250102000000_owner_edit_token.sql`, then `20250103000001_guestbook_rate_limit.sql`, then `20250104000001_community.sql`, then `20250105000001_edit_key_check.sql`. The second one replaces the open update/delete rules with an owner edit token. At claim, the browser makes a random token, keeps it in localStorage and stores only its SHA-256 hash. Saving a page and deleting a guestbook entry go through RPCs (`update_homestead`, `delete_guestbook_entry`) that check the token. The anon role cannot update or delete rows directly and cannot read the hash.
 
-What this cannot protect: clearing browser storage or switching device loses the token, so the page can no longer be edited (export your page to keep a copy). Anyone who gets the token is the owner. Anyone can still claim a free address, post guestbook entries within the length limits (the signing cooldown is client-side), and bump counters. Sample pages have no token and are read-only. Pages claimed before the second migration become read-only. Details are in `.kiro/specs/homestead/design.md` and `BLOCKERS.md`.
+**Edit key.** The builder's Theme tab shows the token as an edit key (`homestead-key:1:...`) you can copy, download as a key file or show as a QR code. Keep it somewhere private: **anyone who has the key can edit the page**. The key is stored only in your browser; the server keeps only the hash and cannot show it again. To edit from another browser, open `/build/<neighbourhood>/<name>` there and choose "I have an edit key". The fifth migration adds `check_edit_token(hid, token)`, which answers true or false (never the hash) and is rate limited to 10 checks per page per 10 minutes and 50 per day. In demo mode pages live in one browser, so the key only restores ownership in that same browser.
+
+What this cannot protect: if you lose the key and clear browser storage, the page can no longer be edited (export your page to keep a copy). Anyone who gets the key is the owner. Anyone can still claim a free address, post guestbook entries within the length limits (the signing cooldown is client-side), and bump counters. Sample pages have no token and are read-only. Pages claimed before the second migration become read-only. Details are in `.kiro/specs/homestead/design.md` and `BLOCKERS.md`.
 
 On first load against a database, the app inserts the five sample homesteads, their guestbook entries and starting counters if they are missing. This is safe to repeat.
 
@@ -85,7 +88,7 @@ The third migration adds a server-side guestbook guard: the same spam rules as t
 ### Run Supabase on a real project (not yet verified live)
 
 1. Create a project at supabase.com and open **SQL Editor**.
-2. Run the four files in `supabase/migrations/` in filename order. Each is safe to re-run.
+2. Run the five files in `supabase/migrations/` in filename order. Each is safe to re-run.
 3. Copy **Project Settings > API > Project URL** and the **anon public** key. Never use the `service_role` key in this app.
 4. Locally: `cp .env.example .env.local` and set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`, then `npm run dev`. On Vercel add the same two variables under Project Settings > Environment Variables and redeploy.
 5. Click through once: claim an address, edit, publish, sign the guestbook (try a spam message and 11 signatures in 10 minutes), delete an entry, reload to confirm the counter. The first load seeds the sample pages.
@@ -97,7 +100,7 @@ Test the migrations without a Supabase project: `node scripts/migration-test.mjs
 
 ## Checks
 
-`npm run build`, `node scripts/budget.mjs` (bundle size), `npm test`, `node scripts/migration-test.mjs`, then the browser scripts `smoke`, `e2e-public`, `e2e-builder`, `qa` (all run in CI). `node scripts/prod-check.mjs [url]` checks the live site. `node scripts/sitemap.mjs` and `node scripts/og-png.mjs` regenerate `public/sitemap.xml` and `public/og.png`.
+`npm run build`, `node scripts/budget.mjs` (bundle size; counts chunks the HTML preloads as part of the entry), `npm test`, `node scripts/migration-test.mjs`, `node scripts/zip-crosscheck.mjs` (our zip against Python's zipfile), then the browser scripts `smoke`, `e2e-public`, `e2e-builder`, `qa` (all run in CI). `node scripts/prod-check.mjs [url]` checks the live site. `scripts/qr-crosscheck.mjs` compares the QR generator with the Python `qrcode` library and decodes with OpenCV (needs `pip install qrcode opencv-python-headless numpy`, so it is not in CI). `node scripts/sitemap.mjs` and `node scripts/og-png.mjs` regenerate `public/sitemap.xml` and `public/og.png`.
 
 ## Deploy to Vercel
 
@@ -122,6 +125,10 @@ Test the migrations without a Supabase project: `node scripts/migration-test.mjs
 ## More
 
 `QA.md` (checklist), `DECISIONS.md`, `STATUS.md`, `BLOCKERS.md`.
+
+### Saved copies, fonts and pictures
+
+The saved copy embeds the fonts the page uses (latin subsets of Silkscreen, Space Grotesk, Lora and Courier Prime from `@fontsource`, SIL Open Font License), so it looks the same offline. Text outside the latin range falls back to system fonts. The live site still loads fonts from Google Fonts. Pictures are embedded up to 400 000 characters each and 3 000 000 per copy. A picture from another site is embedded only if that site allows cross-origin use (CORS), because the site's CSP only lets the app fetch from itself; otherwise it keeps its web address and the copy notes how many pictures need the internet.
 
 ## License
 

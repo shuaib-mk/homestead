@@ -10,10 +10,14 @@ const files = fs.readdirSync(dir).map((f) => ({ f, gz: zlib.gzipSync(fs.readFile
 const js = files.filter((x) => x.f.endsWith('.js'))
 const css = files.filter((x) => x.f.endsWith('.css'))
 const entry = js.find((x) => x.f.startsWith('index-'))
+// Chunks the HTML preloads load with the entry, so they count towards it (Vite may split shared code out of index-*.js).
+const html = fs.readFileSync(new URL('../dist/index.html', import.meta.url), 'utf8')
+const preloaded = js.filter((x) => x !== entry && html.includes(`/assets/${x.f}`))
 const sum = (a) => a.reduce((n, x) => n + x.gz, 0)
+const initial = entry ? [entry, ...preloaded] : []
 const checks = [
-  ['entry js (gzip)', entry?.gz ?? Infinity, LIMITS.entryJs],
-  ['largest lazy js chunk (gzip)', Math.max(0, ...js.filter((x) => x !== entry).map((x) => x.gz)), LIMITS.anyJs],
+  [`entry js incl. ${preloaded.length} preloaded chunk(s) (gzip)`, entry ? sum(initial) : Infinity, LIMITS.entryJs],
+  ['largest lazy js chunk (gzip)', Math.max(0, ...js.filter((x) => !initial.includes(x)).map((x) => x.gz)), LIMITS.anyJs],
   ['total js (gzip)', sum(js), LIMITS.totalJs],
   ['total css (gzip)', sum(css), LIMITS.css],
 ]

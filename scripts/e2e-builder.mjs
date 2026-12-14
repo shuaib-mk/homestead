@@ -3,14 +3,17 @@
 import { chromium } from 'playwright'
 import { spawn } from 'node:child_process'
 import assert from 'node:assert/strict'
-import { mkdirSync, readFileSync, rmSync } from 'node:fs'
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
+import { unzip } from '../src/lib/zip.ts'
+// Saved copies may carry JSON data blocks (JSON-LD, the backup); those never execute. Anything else is a failure.
+const execScripts = (h) => [...h.matchAll(/<script\b([^>]*)>/gi)].filter((m) => !/^\s*type="application\/(ld\+)?json"/.test(m[1])).length
 const srv = spawn('npx', ['vite', 'preview', '--port', '4175'], { stdio: 'ignore' })
 await new Promise((r) => setTimeout(r, 3000))
 const B = 'http://localhost:4175'
 const out = resolve('docs/screenshots'); mkdirSync(out, { recursive: true })
 const b = await chromium.launch(); const ctx = await b.newContext({ viewport: { width: 1440, height: 900 }, acceptDownloads: true }); const p = await ctx.newPage(); const errs = []
-p.on('console', (m) => m.type() === 'error' && !/ERR_(NAME|INTERNET|CONNECTION|TUNNEL)|Failed to load resource/.test(m.text()) && errs.push(m.text()))
+p.on('console', (m) => m.type() === 'error' && !/ERR_(NAME|INTERNET|CONNECTION|TUNNEL)|Failed to load resource|blocked by CORS policy/.test(m.text()) && errs.push(m.text()))
 p.on('pageerror', (e) => errs.push(String(e)))
 const names = async () => p.locator('ul[aria-label="Page blocks"] > li .font-display').allTextContents()
 try {
@@ -134,11 +137,26 @@ try {
   assert.equal(dl.suggestedFilename(), 'builder-test-homestead.html')
   const file = resolve('docs/exported-sample.html'); await dl.saveAs(file)
   const html = readFileSync(file, 'utf8')
-  assert.ok(!/<script/i.test(html) && !/<link[^>]+stylesheet/i.test(html), 'no scripts or external css')
-  // offline: new context, offline, file://
-  const off = await b.newContext({ viewport: { width: 1440, height: 900 }, offline: true }); const op2 = await off.newPage(); const oerrs = []
+  assert.ok(execScripts(html) === 0 && !/<link[^>]+stylesheet/i.test(html), 'no executable scripts or external css')
+  assert.ok(html.includes('id="homestead-backup"'), 'backup embedded for re-import')
+  assert.match(html, /@font-face\{font-family:"Silkscreen"[^}]*data:font\/woff2;base64,/, 'Silkscreen embedded')
+  assert.match(html, /<html lang="en" dir="ltr">/)
+  // offline: new context, offline, every non-file request aborted, file://
+  const off = await b.newContext({ viewport: { width: 1440, height: 900 }, offline: true }); const op2 = await off.newPage(); const oerrs = []; const net = []
+  await off.route(/^https?:/, (r) => r.abort())
+  op2.on('request', (r) => /^https?:/.test(r.url()) && net.push(r.url()))
   op2.on('pageerror', (e) => oerrs.push(String(e)))
-  await op2.goto('file://' + file); await op2.waitForTimeout(500)
+  await op2.goto('file://' + file)
+  await op2.evaluate(async () => { for (let y = 0; y < document.body.scrollHeight; y += 400) { scrollTo(0, y); await new Promise((r) => setTimeout(r, 60)) } scrollTo(0, 0) })
+  await op2.waitForTimeout(500)
+  const fams = await op2.evaluate(async () => { await document.fonts.ready; return [...document.fonts].filter((f) => f.status === 'loaded').map((f) => f.family.replace(/"/g, '')) })
+  // Silkscreen (signs) always; the rest follows the page's font pairing (this page ends up on Zine, so Lora).
+  assert.ok(fams.includes('Silkscreen') && fams.length >= 2, 'embedded fonts load offline: ' + fams)
+  // The picture from picsum.photos is embedded when the export could reach it with CORS; otherwise the copy says so.
+  const remoteImgs = await op2.evaluate(() => [...document.images].filter((i) => /^https?:/.test(i.src)).length)
+  assert.ok(net.every((u) => /picsum\.photos/.test(u)), 'only the noted remote picture may ask the network: ' + net)
+  if (remoteImgs) assert.match(await op2.locator('body').innerText(), /comes? from another website/)
+  console.log(`offline copy: fonts ${[...new Set(fams)].join(', ')}; remote pictures ${remoteImgs}; blocked requests ${net.length}`)
   assert.equal(await op2.locator('h1').count(), 1)
   assert.match(await op2.locator('h1').textContent(), /edited title/i)
   assert.match(await op2.locator('body').innerText(), /hammering away/i)
@@ -301,9 +319,9 @@ try {
     assert.equal(parsed.format, 'homestead-template'); assert.equal(parsed.blocks.length, countBefore); assert.ok(!JSON.stringify(parsed).includes('edit_token'))
     await p.getByRole('button', { name: 'Use the Project page template' }).click(); await p.getByRole('button', { name: 'Replace my page' }).click(); await p.waitForTimeout(200)
     assert.equal((await names()).length, 6)
-    await p.locator('input[type=file][accept*="json"]').setInputFiles(jpath); await p.waitForTimeout(400)
+    await p.locator('input[type=file][accept="application/json,.json"]').setInputFiles(jpath); await p.waitForTimeout(400)
     assert.equal((await names()).length, countBefore, 'imported JSON restores blocks')
-    await p.locator('input[type=file][accept*="json"]').setInputFiles({ name: 'bad.json', mimeType: 'application/json', buffer: Buffer.from('{nope') })
+    await p.locator('input[type=file][accept="application/json,.json"]').setInputFiles({ name: 'bad.json', mimeType: 'application/json', buffer: Buffer.from('{nope') })
     await p.getByText('That file is not valid JSON.').waitFor()
     await p.getByRole('button', { name: 'Restore snapshot before-json' }).click(); await p.waitForTimeout(200)
     assert.equal((await names()).length, countBefore)
@@ -412,8 +430,129 @@ try {
     const h3 = readFileSync(f3, 'utf8'); rmSync(f3)
     for (const t of ['Test Song - Test Artist', 'Cosy', 'Launch day', 'Tomato soup', 'shelf-note', 'Neighbour Mara', 'Card song', 'Mine', 'Visitor no.', 'Last updated', 'Sound is off in a saved copy', 'Voting works on the live page.', 'hs-div-stars', 'data:image/png;base64,'])
       assert.ok(h3.includes(t), `export has ${t}`)
-    assert.ok(!/<script|<iframe/i.test(h3), 'export has no script or iframe')
+    assert.ok(execScripts(h3) === 0 && !/<iframe/i.test(h3), 'export has no executable script or iframe')
     assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), `overflow at ${W}`)
+    // ---- export and ownership: edit key, QR, key file, restore, zip, CSV, import round trip, language ----
+    await show('Theme')
+    const own = p.getByRole('region', { name: 'Edit key, export and backup' })
+    await own.getByRole('heading', { name: 'Edit key' }).waitFor()
+    await own.getByRole('button', { name: 'Show key' }).click()
+    const key = await own.getByLabel('Your edit key').inputValue()
+    assert.match(key, new RegExp(`^homestead-key:1:soho:${nm}:[0-9a-f-]{36}:[0-9a-f]{64}$`))
+    await own.getByRole('button', { name: 'Show as QR code' }).click()
+    assert.equal(await own.getByRole('img', { name: `QR code of the edit key for /soho/${nm}` }).count(), 1)
+    const qrBox = await own.getByRole('img', { name: /QR code of the edit key/ }).boundingBox()
+    assert.ok(qrBox && qrBox.width >= 150 && qrBox.x + qrBox.width <= W + 1, 'QR code visible and inside the viewport')
+    await own.getByRole('button', { name: 'Copy key' }).click()
+    await own.getByRole('status').filter({ hasText: /Edit key copied|copy it by hand/ }).waitFor()
+    const [kf] = await Promise.all([p.waitForEvent('download'), own.getByRole('button', { name: 'Download key file' }).click()])
+    assert.equal(kf.suggestedFilename(), `${nm}-edit-key.txt`)
+    const kpath = resolve(`docs/.tmp-${nm}-key.txt`); await kf.saveAs(kpath)
+    const ktext = readFileSync(kpath, 'utf8'); assert.ok(ktext.includes(key) && /Anyone who has this key can edit/.test(ktext))
+
+    // a "new browser": same stored pages, but no ownership list and no token
+    const fresh = await b.newContext({ viewport: { width: W, height: 900 } }); const fp = await fresh.newPage(); const ferrs = []
+    fp.on('console', (m) => m.type() === 'error' && !/ERR_(NAME|INTERNET|CONNECTION|TUNNEL)|Failed to load resource/.test(m.text()) && ferrs.push(m.text()))
+    fp.on('pageerror', (e) => ferrs.push(String(e)))
+    const store = await p.evaluate(() => Object.fromEntries(Object.entries(localStorage).filter(([k]) => k !== 'homestead:v1:owned' && k !== 'homestead:v1:tokens')))
+    await fp.addInitScript((data) => { if (!sessionStorage.getItem('hs-seeded')) { for (const [k, v] of Object.entries(data)) localStorage.setItem(k, v); sessionStorage.setItem('hs-seeded', '1') } }, store)
+    await fp.goto(`${B}/build/soho/${nm}`); await fp.waitForTimeout(600)
+    assert.match(await fp.locator('h1').textContent(), /belongs to someone else/)
+    await fp.getByLabel('Paste your edit key').fill(key.slice(0, -1) + (key.endsWith('0') ? '1' : '0'))
+    await fp.getByRole('button', { name: 'Use this key' }).click()
+    assert.match(await fp.getByRole('alert').filter({ hasText: /edit key/ }).textContent(), /does not match this page/)
+    await fp.getByLabel('Paste your edit key').fill('hello')
+    await fp.getByRole('button', { name: 'Use this key' }).click()
+    assert.match(await fp.getByRole('alert').filter({ hasText: /edit key/ }).textContent(), /does not look like/)
+    await fp.getByLabel('Open key file').setInputFiles(kpath); await fp.waitForTimeout(600)
+    assert.match(await fp.locator('h1').first().textContent(), new RegExp(`Building /soho/${nm}`), 'key file restores ownership')
+    assert.ok(await fp.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), `restored builder overflow at ${W}`)
+    assert.deepEqual(ferrs, [], 'fresh browser console errors'); await fresh.close(); rmSync(kpath)
+
+    // zip export, then import it back over a changed page (round trip)
+    const original = await names()
+    const [zd] = await Promise.all([p.waitForEvent('download'), own.getByRole('button', { name: 'Download backup zip' }).click()])
+    assert.equal(zd.suggestedFilename(), `${nm}-homestead.zip`)
+    const zpath = resolve(`docs/.tmp-${nm}.zip`); await zd.saveAs(zpath)
+    const z = unzip(new Uint8Array(readFileSync(zpath)))
+    assert.ok(z.ok, 'zip opens'); assert.deepEqual([...z.files.keys()], ['index.html', 'homestead.json', 'README.txt'])
+    const bj = JSON.parse(new TextDecoder().decode(z.files.get('homestead.json')))
+    assert.equal(bj.format, 'homestead-backup'); assert.equal(bj.blocks.length, original.length)
+    assert.ok(!JSON.stringify(bj).includes(key.split(':').pop()), 'backup never contains the edit token')
+    await show('Blocks'); await p.getByRole('button', { name: 'Add Text block', exact: true }).click()
+    await show('Blocks'); await p.getByRole('button', { name: 'Add Divider block', exact: true }).click()
+    assert.equal((await names()).length, original.length + 2)
+    await show('Theme')
+    await own.getByLabel('Import from an export').setInputFiles(zpath)
+    await own.getByRole('status').filter({ hasText: new RegExp(`Imported ${original.length} blocks`) }).waitFor()
+    assert.deepEqual(await names(), original, 'zip import restores the exact block list')
+    // the saved HTML page alone also imports
+    const hpath = resolve(`docs/.tmp-${nm}.html`); writeFileSync(hpath, z.files.get('index.html'))
+    await show('Blocks'); await p.getByRole('button', { name: 'Add Divider block', exact: true }).click(); await show('Theme')
+    await own.getByLabel('Import from an export').setInputFiles(hpath); await p.waitForTimeout(400)
+    assert.deepEqual(await names(), original, 'html import restores the exact block list')
+    await own.getByLabel('Import from an export').setInputFiles({ name: 'x.txt', mimeType: 'text/plain', buffer: Buffer.from('nope') })
+    await own.getByRole('status').filter({ hasText: /Choose a \.zip, \.html or \.json file/ }).waitFor()
+    rmSync(zpath); rmSync(hpath)
+    // guestbook CSV
+    const [cd] = await Promise.all([p.waitForEvent('download'), own.getByRole('button', { name: 'Guestbook CSV' }).click()])
+    assert.equal(cd.suggestedFilename(), `${nm}-guestbook.csv`)
+    const cpath = resolve(`docs/.tmp-${nm}.csv`); await cd.saveAs(cpath)
+    assert.ok(readFileSync(cpath, 'utf8').startsWith('\ufeffsigned_at,name,message,owner_reply,replied_at,pinned,hidden,seen')); rmSync(cpath)
+
+    // pictures in the saved copy: one host allows cross-origin use (embedded), one cannot be read (kept as an address, noted).
+    // Playwright's fulfilled responses skip the browser's CORS check, so the unreadable host is simulated as unreachable;
+    // a CORS refusal takes the same path in offlineAssets.ts (the image load fails).
+    if (W === 1440) {
+      await ctx.route('https://cors.example/**', (r) => r.fulfill({ status: 200, contentType: 'image/png', body: PNG, headers: { 'access-control-allow-origin': '*' } }))
+      await ctx.route('https://nocors.example/**', (r) => r.abort())
+      for (const u of ['https://cors.example/a.png', 'https://nocors.example/b.png']) {
+        await show('Blocks'); await p.getByRole('button', { name: 'Add Image block', exact: true }).click(); await show('Edit')
+        await aside.getByLabel('Image web address').fill(u); await aside.getByLabel('Alt text').fill('Stub ' + u.slice(8, 14))
+      }
+      await p.waitForTimeout(800)
+      const [pd] = await Promise.all([p.waitForEvent('download'), p.getByRole('button', { name: 'Export my page' }).click()])
+      await p.getByText(/1 picture comes from other websites/).waitFor()
+      const ppath = resolve(`docs/.tmp-${nm}-pics.html`); await pd.saveAs(ppath)
+      const ph = readFileSync(ppath, 'utf8')
+      assert.ok(!ph.includes('src="https://cors.example/a.png"') && ph.includes('src="https://nocors.example/b.png"'), 'CORS picture embedded, the other kept')
+      assert.match(ph, /src="data:image\/jpeg;base64,[^"]+" alt="Stub cors.e"/)
+      assert.match(ph, /1 picture comes from another website/)
+      const pc = await b.newContext({ offline: true }); const pq = await pc.newPage(); const pnet = []
+      await pc.route(/^https?:/, (r) => r.abort())
+      pq.on('request', (r) => /^https?:/.test(r.url()) && pnet.push(r.url()))
+      await pq.goto('file://' + ppath)
+      // pictures are loading="lazy": scroll through so every one is requested
+      await pq.evaluate(async () => { for (let y = 0; y < document.body.scrollHeight; y += 400) { scrollTo(0, y); await new Promise((r) => setTimeout(r, 60)) } })
+      await pq.waitForTimeout(400)
+      assert.deepEqual(pnet, ['https://nocors.example/b.png'], 'offline copy only asks for the noted picture')
+      assert.ok(await pq.evaluate(() => [...document.images].some((i) => i.src.startsWith('data:image/jpeg') && i.complete && i.naturalWidth > 0)), 'embedded picture renders offline')
+      await pc.close(); rmSync(ppath)
+    }
+
+    // language: Arabic flips the page right to left in preview, live page and saved copy
+    await show('Theme'); await p.getByLabel('Page language').selectOption('ar'); await p.waitForTimeout(800)
+    assert.match(await p.locator('aside').innerText(), /reads right to left/)
+    await show('Preview')
+    assert.equal(await p.locator('.hs-page').first().getAttribute('dir'), 'rtl')
+    const [ad] = await Promise.all([p.waitForEvent('download'), p.getByRole('button', { name: 'Export my page' }).click()])
+    const apath = resolve(`docs/.tmp-${nm}-ar.html`); await ad.saveAs(apath)
+    assert.match(readFileSync(apath, 'utf8'), /<html lang="ar" dir="rtl">/); rmSync(apath)
+    await p.goto(`${B}/soho/${nm}`); await p.waitForTimeout(600)
+    assert.equal(await p.locator('.hs-page').getAttribute('dir'), 'rtl'); assert.equal(await p.locator('.hs-page').getAttribute('lang'), 'ar')
+    assert.equal(JSON.parse(await p.locator('script[type="application/ld+json"]').textContent()).inLanguage, 'ar')
+    assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), `rtl page overflow at ${W}`)
+    await p.screenshot({ path: `${out}/rtl-${W}.png`, fullPage: true })
+    await p.goto(`${B}/soho/${nm}/box`); await p.waitForTimeout(400)
+    assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), `box view overflow at ${W}`)
+    await p.screenshot({ path: `${out}/box-${W}.png`, fullPage: true })
+    await p.goto(`${B}/soho/${nm}/text`); await p.waitForTimeout(400)
+    assert.equal(await p.locator('article').getAttribute('dir'), 'rtl')
+    assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), `text view overflow at ${W}`)
+    await p.screenshot({ path: `${out}/text-${W}.png`, fullPage: true })
+    await p.goto(`${B}/build/soho/${nm}`); await p.waitForTimeout(600); await show('Theme')
+    await p.getByLabel('Page language').selectOption('en'); await p.waitForTimeout(800)
+
     console.log(`v2 flows OK @${W}`)
   }
   await p.setViewportSize({ width: 1440, height: 900 })

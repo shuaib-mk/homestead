@@ -45,3 +45,13 @@ No QA item is failing. Both review issues from the earlier review are addressed 
 - **Poll and Guest map stay local.** Making them shared needs a vote or location write path with per-visitor limits, which anonymous visitors cannot give. Not built.
 - **Hidden entries still sit in the table.** Anon cannot read them (row policy) but a project owner can.
 - **Optional pg_cron cleanup** for `community_rate_events`: `select cron.schedule('homestead-community-cleanup', '23 * * * *', $$select public.cleanup_community_rate_events()$$);`. Without it, events are pruned as each scope is used.
+
+## Added in feat/export-ownership
+- **`check_edit_token` not run on a live Supabase project.** The migration is tested on PGlite as the anon role (8 checks); `supabaseRepo.restoreEditKey` is type-checked only.
+- **Edit keys cannot be rotated or revoked.** If a key leaks, the page has no way to issue a new one. A rotate RPC (old token in, new hash stored) would be a small follow-up migration.
+- **Demo mode cannot move a page between browsers.** Pages live in one browser's storage, so the key restores ownership there only.
+- **Pictures from sites without CORS stay remote in the saved copy.** The CSP keeps `fetch` to our own origin and a canvas cannot read a cross-origin image without CORS. The copy counts and names the problem. Playwright cannot reproduce a CORS refusal with stubbed responses, so that path is tested with an unreachable host, which fails the same way.
+- **Embedded fonts are latin subsets.** Arabic, Hebrew, CJK and other scripts use system fonts in the saved copy (and on the live site, where Google Fonts serves the same families).
+- **Built-in labels are English.** Page language sets `lang` and `dir` for the owner's content; labels such as "Last updated" and "Visitor no." are not translated.
+- **QR cross-check needs Python packages** (`qrcode`, `opencv-python-headless`), so `scripts/qr-crosscheck.mjs` is not in CI. The Vitest golden test is.
+- **Printing checked by emulation only.** `e2e-public.mjs` emulates print media; no real printer or PDF output was checked.

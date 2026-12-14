@@ -86,3 +86,12 @@
 - [x] 70. Guest passport, bulletin board, neighbours list and random postcard (`CommunityExtras`, lazy)
 - [x] 71. Explore Cool Sites of the Week and leaderboards; Share button and back-to-builder link
 - [x] 72. Export fixes (hidden entries, replies, honest Random webring link); e2e-public community flows; docs
+- [x] 73. Own QR generator `lib/qr.ts` with tests and `scripts/qr-crosscheck.mjs` (Python qrcode and OpenCV)
+- [x] 74. Own store-only zip writer and reader `lib/zip.ts` with tests and `scripts/zip-crosscheck.mjs` (in CI)
+- [x] 75. Edit key format `lib/editKey.ts`; `Repo.getEditKey` and `Repo.restoreEditKey` in both repos; migration `20250105000001_edit_key_check.sql` with 8 new checks (107 total)
+- [x] 76. Builder edit key panel (show, copy, key file, QR) and "I have an edit key" restore form (lazy chunks)
+- [x] 77. Offline export: embedded fonts (`@fontsource` woff2) and pictures with caps and an honest note (`offlineAssets.ts`, `exportBundle.ts`)
+- [x] 78. Saved copy: `lang`/`dir`, JSON-LD, print stylesheet, embedded backup; backup zip with README; import from zip, HTML or JSON (`backup.ts`); round-trip tests
+- [x] 79. Guestbook CSV (`csv.ts`), moving-box label `/…/box`, text-only view `/…/text` (`blockText.ts`)
+- [x] 80. Page language setting and RTL; JSON-LD on the public page (`language.ts`, `jsonLd.ts`, `useJsonLd.ts`)
+- [x] 81. Budget script counts preloaded chunks; e2e flows (offline with network blocked, key restore in a fresh browser, zip and HTML import, CSV, RTL, views, print); docs

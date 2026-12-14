@@ -28,6 +28,11 @@ Complete and live at https://homesteadd.vercel.app. The repo is public (MIT). Al
 ## Community (branch feat/community)
 - Guestbook owner tools (seen, hide, pin, reply), entry reactions, guest passport, neighbours list, neighbourhood bulletin, random postcard, Cool Sites of the Week, leaderboards, Share button. New migration, 99 migration checks, 135 Vitest tests.
 
+## Export and ownership (branch feat/export-ownership)
+- Edit key: show, copy, key file, QR code (own generator), restore in another browser with "I have an edit key". New migration `20250105000001_edit_key_check.sql`.
+- Offline saved copy with embedded fonts and pictures, `lang`/`dir`, JSON-LD, print styles and an embedded backup. Backup zip (own zip writer), import from zip, HTML or JSON, guestbook CSV.
+- Moving-box label and text-only view routes, JSON-LD on the public page, page language with right-to-left layout. 174 Vitest tests, 107 migration checks.
+
 ## Not built / partial
 | Item | State |
 |---|---|
@@ -52,9 +57,18 @@ Complete and live at https://homesteadd.vercel.app. The repo is public (MIT). Al
 | 88x31 button PNG download | Not built. Buttons are drawn with CSS on the page |
 | Sound, trail and dial-up in a saved copy | Not included. The copy has no scripts; sound shows a note |
 | Last updated on seeded or older pages | Falls back to the claim date until the owner saves |
+| Edit-key restore on Supabase | Not verified live. `check_edit_token` runs on PGlite only (BLOCKERS.md) |
+| Edit-key rotation or revocation | Not built. A leaked key cannot be replaced yet |
+| Edit key in demo mode | Partial. Restores ownership in the same browser only; demo pages do not exist in other browsers |
+| Pictures from other sites in the saved copy | Partial. Embedded only when that site allows CORS; otherwise kept as a web address with a note in the copy |
+| Fonts in the saved copy | Partial. Latin subsets embedded; other scripts use system fonts |
+| Translated built-in labels | Not built. Page language sets `lang` and `dir` only; labels stay English |
+| Re-importing guestbook entries from a backup | Not built on purpose. Entries are visitors' words, kept in the file for the owner's records |
+| QR cross-check in CI | Not added. Needs Python packages; the golden Vitest test runs in CI |
+| Printing on real printers | Not checked. Print layout verified with print-media emulation only |
 
 ## Open
-- Supabase mode has never run against a live project. The live site runs in demo mode (browser localStorage). Apply both migrations to a project and click through the core flow before relying on it (BLOCKERS.md).
+- Supabase mode has never run against a live project. The live site runs in demo mode (browser localStorage). Apply all five migrations to a project and click through the core flow before relying on it (BLOCKERS.md).
 - Demo video and its link in the README, if the submission needs one.
 
 ## Commands

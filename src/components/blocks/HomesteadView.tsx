@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { Hammer } from 'lucide-react'
 import { blockWrap } from '../../lib/blockStyle'
 import { pageStyle } from '../../lib/theme'
+import { langDir, pageLang } from '../../lib/language'
 import type { Homestead, Neighbourhood } from '../../types'
 import BlockRenderer from './BlockRenderer'
 import { CursorTrail, DialUp, PageMeta } from './PageExtras'
@@ -12,8 +13,9 @@ import StreetSign from './StreetSign'
 export default function HomesteadView({ homestead, hood, views, live = false, extras }: { homestead: Homestead; hood: Neighbourhood; views: number | null; /** Extra sections rendered after the blocks (community features on the public page). */ extras?: ReactNode; /** True on the public page: turns on the opt-in cursor trail and dial-up screen. */ live?: boolean }) {
   const firstHeaderId = homestead.blocks.find((b) => b.type === 'header')?.id
   const ctx = { homestead, hood, views, firstHeaderId }
+  const lang = pageLang(homestead.theme)
   return (
-    <div className="hs-page @container px-4 py-8 sm:py-12" style={pageStyle(hood, homestead.theme)}>
+    <div className="hs-page @container px-4 py-8 sm:py-12" style={pageStyle(hood, homestead.theme)} lang={lang} dir={langDir(lang)}>
       {live && homestead.theme.dialup && <DialUp homesteadId={homestead.id} />}
       {live && homestead.theme.cursorTrail && <CursorTrail />}
       <div className="mx-auto grid max-w-2xl gap-5">
@@ -32,7 +34,7 @@ export default function HomesteadView({ homestead, hood, views, live = false, ex
         )}
         {extras}
         <PageMeta homestead={homestead} views={views} />
-        <p className="pb-2 text-center">
+        <p className="pb-2 text-center print:hidden" lang="en" dir="ltr">
           <Link to="/new" className="hs-pill"><Hammer aria-hidden size={16} /> A Homestead page. Build yours</Link>
         </p>
       </div>

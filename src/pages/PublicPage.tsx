@@ -1,10 +1,12 @@
-import { Check, Pencil, Share2 } from 'lucide-react'
+import { Check, FileText, Pencil, Share2 } from 'lucide-react'
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import HomesteadView from '../components/blocks/HomesteadView'
 import { getNeighbourhood } from '../data/neighbourhoods'
 import { repo } from '../lib/repo'
 import { useMeta } from '../lib/useMeta'
+import { useJsonLd } from '../lib/useJsonLd'
+import { pageJsonLd } from '../lib/jsonLd'
 import type { Homestead } from '../types'
 import NotFound from './NotFound'
 
@@ -57,6 +59,8 @@ export default function PublicPage() {
     page && hood ? `${page.title}, a homestead at /${hood.slug}/${page.name} in ${hood.name}. Sign the guestbook and wander the webring.` : 'This homestead has not been built yet.',
   )
 
+  useJsonLd(page && hood ? pageJsonLd(page, hood, window.location.origin) : null)
+
   useEffect(() => {
     let live = true
     setState('loading'); setViews(null)
@@ -81,11 +85,12 @@ export default function PublicPage() {
   if (state === 'missing' || !hood) return <NotFound address={`/${neighbourhood}/${name}`} />
   return (
     <>
-      <div className="flex flex-wrap items-center justify-center gap-3 border-b-4 border-ink bg-white px-4 py-2 text-center">
+      <div className="flex flex-wrap items-center justify-center gap-3 border-b-4 border-ink bg-white px-4 py-2 text-center print:hidden">
         {repo.isOwner(state.id) && (
           <Link to={`/build/${state.neighbourhood}/${state.name}`} className="btn btn-paper"><Pencil aria-hidden size={16} /> Back to the builder</Link>
         )}
         <ShareButton title={state.title} />
+        <Link to={`/${state.neighbourhood}/${state.name}/text`} className="btn btn-paper"><FileText aria-hidden size={16} /> Text only</Link>
       </div>
       <HomesteadView homestead={state} hood={hood} views={views} live extras={<Suspense fallback={<div className="skeleton h-24" role="status" aria-label="Loading community" />}><CommunityExtras homestead={state} hoodName={hood.name} /></Suspense>} />
     </>
