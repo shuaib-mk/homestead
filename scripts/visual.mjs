@@ -61,6 +61,7 @@ try {
     await shot('published', '/soho/lenses-by-mara')
     await shot('text', '/soho/lenses-by-mara/text')
     await shot('notfound', '/zzz/yyy')
+    await shot('built-with-kiro', '/built-with-kiro')
     await p.goto(B + '/new'); await p.getByLabel('2. Choose a name').fill('visual-test'); await p.waitForTimeout(500)
     await p.getByRole('button', { name: 'Claim this address' }).click(); await p.waitForURL(/\/build\//, { timeout: 6000 })
     await p.waitForLoadState('networkidle'); await p.mouse.move(0, 0)

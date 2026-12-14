@@ -28,8 +28,10 @@ try {
     p.on('console', (m) => m.type() === 'error' && !/ERR_(NAME|INTERNET|CONNECTION|TUNNEL)|Failed to load resource|fonts\.googleapis\.com\/css2/.test(m.text()) && errs.push(`console @${width}: ${m.text()}`))
     p.on('pageerror', (e) => errs.push(`pageerror @${width}: ${e}`))
     const go = async (u) => { await p.goto(B + u); await p.waitForLoadState('networkidle'); await p.waitForTimeout(500) }
-    const pages = { landing: '/', explore: '/explore', claim: '/new', published: '/soho/lenses-by-mara', text: '/soho/lenses-by-mara/text', box: '/soho/lenses-by-mara/box', notfound: '/zzz/yyy' }
+    const pages = { landing: '/', explore: '/explore', claim: '/new', published: '/soho/lenses-by-mara', text: '/soho/lenses-by-mara/text', box: '/soho/lenses-by-mara/box', notfound: '/zzz/yyy', kiro: '/built-with-kiro' }
     for (const [name, u] of Object.entries(pages)) { await go(u); await audit(p, `${name} @${width}`) }
+    // Built with Kiro again with every file open (scrollable text regions must be keyboard focusable)
+    await go('/built-with-kiro'); await p.evaluate(() => document.querySelectorAll('details').forEach((d) => (d.open = true))); await p.waitForTimeout(200); await audit(p, `kiro all open @${width}`)
     // claim a page to reach the builder
     await go('/new'); await p.getByLabel('2. Choose a name').fill(`a11y-${width}`); await p.waitForTimeout(500)
     await p.getByRole('button', { name: 'Claim this address' }).click(); await p.waitForURL(/\/build\//, { timeout: 6000 }); await p.waitForTimeout(600)
