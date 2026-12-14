@@ -83,7 +83,7 @@ Everything the plan listed as cut or only partly built is in the table below.
 | QR cross-check in CI | Not added. Needs Python packages; the golden Vitest test runs in CI |
 | Screen reader testing | Partial. axe-core and keyboard checks only; no run with NVDA, JAWS or VoiceOver |
 | axe-core coverage | Partial. Automated rules find about a third of WCAG problems. Pages with user-added blocks beyond the seeds are not all audited |
-| Visual baselines on CI | Partial. Made with this sandbox's fallback fonts. If the runner's fonts differ, regenerate once with `node scripts/visual.mjs --update` (BLOCKERS.md) |
+| Visual baselines on CI | Advisory in CI, not blocking. The step is `continue-on-error` and uploads a `visual-diff` artifact. Baselines were made with this sandbox's fallback fonts and may differ on the runner; they stay advisory until regenerated there with `node scripts/visual.mjs --update` (BLOCKERS.md) |
 | High contrast on exported copies | Not built. The saved copy keeps the page theme; it follows `prefers-contrast` only through the visitor's browser settings |
 | GIF or video of the demo | Not built. No recorder installed; README has a still screenshot strip and says so |
 | Visitor-facing Supabase sign-in | Not built. Ownership is by edit key only |
