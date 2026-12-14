@@ -1,18 +1,69 @@
-import { ArrowRight, Car, Shuffle } from 'lucide-react'
+import { ArrowRight, Car, Shuffle, Trophy, Sparkles } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { NEIGHBOURHOODS, getNeighbourhood } from '../data/neighbourhoods'
+import { coolSites, leaderboard, type BoardKind } from '../lib/community'
 import { friendlyTime } from '../lib/guestbook'
 import { readableOn } from '../lib/theme'
 import { repo } from '../lib/repo'
 import { useMeta } from '../lib/useMeta'
-import type { Homestead } from '../types'
+import type { Homestead, PageStats } from '../types'
+
+const BOARDS: { kind: BoardKind; title: string; unit: (n: number) => string }[] = [
+  { kind: 'newest', title: 'Newest', unit: () => '' },
+  { kind: 'visited', title: 'Most visited', unit: (n) => `${n.toLocaleString('en')} ${n === 1 ? 'visit' : 'visits'}` },
+  { kind: 'signed', title: 'Most signed', unit: (n) => `${n} ${n === 1 ? 'signature' : 'signatures'}` },
+]
+
+function Highlights({ all, stats }: { all: Homestead[]; stats: Record<string, PageStats> }) {
+  const cool = coolSites(all, stats, new Date())
+  return (
+    <div className="mt-10 grid gap-8">
+      <section aria-labelledby="cool-h">
+        <h2 id="cool-h" className="inline-flex items-center gap-2 text-2xl uppercase"><Sparkles aria-hidden size={24} /> Cool sites of the week</h2>
+        <ul className="mt-4 grid gap-4 sm:grid-cols-3">
+          {cool.map((h) => {
+            const n = getNeighbourhood(h.neighbourhood)!
+            return (
+              <li key={h.id}>
+                <Link to={`/${h.neighbourhood}/${h.name}`} className="card flex h-full min-h-11 flex-col gap-1 p-4 no-underline transition-transform duration-150 hover:-translate-y-0.5 active:translate-y-0.5" style={{ background: n.palette[4] }}>
+                  <span className="chip self-start" style={{ background: n.palette[2], color: readableOn(n.palette[2]) }}>{n.name}</span>
+                  <span className="text-lg font-bold">{h.title}</span>
+                  <span className="break-all font-display text-xs uppercase">/{h.neighbourhood}/{h.name}</span>
+                </Link>
+              </li>
+            )
+          })}
+        </ul>
+      </section>
+      <section aria-labelledby="boards-h">
+        <h2 id="boards-h" className="inline-flex items-center gap-2 text-2xl uppercase"><Trophy aria-hidden size={24} /> Leaderboards</h2>
+        <div className="mt-4 grid gap-4 md:grid-cols-3">
+          {BOARDS.map((b) => (
+            <div key={b.kind} className="card p-4">
+              <h3 className="mb-2 font-display text-sm uppercase">{b.title}</h3>
+              <ol className="grid gap-2">
+                {leaderboard(all, stats, b.kind, 5).map((r, i) => (
+                  <li key={r.homestead.id} className="flex items-baseline justify-between gap-2">
+                    <Link to={`/${r.homestead.neighbourhood}/${r.homestead.name}`} className="inline-flex min-h-11 items-center font-bold underline break-all">{i + 1}. {r.homestead.title}</Link>
+                    <span className="shrink-0 text-sm text-neutral-700">{b.kind === 'newest' ? friendlyTime(r.homestead.createdAt) : b.unit(r.value)}</span>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          ))}
+        </div>
+      </section>
+    </div>
+  )
+}
 
 export default function Explore() {
   const [params, setParams] = useSearchParams()
   const navigate = useNavigate()
   const active = getNeighbourhood(params.get('hood') ?? '')
   const [all, setAll] = useState<Homestead[] | null>(null)
+  const [stats, setStats] = useState<Record<string, PageStats> | null>(null)
   const [travelTo, setTravelTo] = useState<Homestead | null>(null)
 
   useMeta(active ? `${active.name} · Explore · Homestead` : 'Explore · Homestead', 'Wander six neighbourhoods of personal homepages, see the newest homesteads, or hop somewhere random.')
@@ -20,6 +71,7 @@ export default function Explore() {
   useEffect(() => {
     let live = true
     repo.listHomesteads({ publishedOnly: true }).then((h) => live && setAll(h))
+    repo.getStats().then((s) => live && setStats(s)).catch(() => live && setStats({}))
     return () => { live = false }
   }, [])
 
@@ -71,6 +123,8 @@ export default function Explore() {
           )
         })}
       </ul>
+
+      {all && stats && all.length > 0 && <Highlights all={all} stats={stats} />}
 
       <div className="mt-10 flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-2xl uppercase">{active ? `Newest in ${active.name}` : 'Newest homesteads'}</h2>

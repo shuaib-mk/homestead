@@ -87,3 +87,13 @@ Repo methods return typed results or throw `RepoError` with a plain-words messag
 - **Page options**: `theme.cursorTrail`, `theme.dialup` (true only when exactly true) and `theme.updatedAt` (stamped by both repos on save, never imported from templates). `HomesteadView live` switches on `CursorTrail` and `DialUp` for the public route only.
 - **Avatar editor**: `Avatar` in `NewBlockEditors.tsx` draws to a canvas, reloads an existing PNG by sampling each cell, and exports a 128 by 128 PNG.
 - **Dividers** are CSS-only gradients in `index.css`.
+
+## Community (feat/community)
+- **Migration** `20250104000001_community.sql`. `guestbook_entries` gains `seen`, `hidden`, `pinned`, `reply`, `replied_at`. Anon insert is limited by column grant to the content columns and the guard trigger resets the moderation columns, so a visitor cannot sign an entry as pinned or with a reply. The read policy becomes `not hidden`; owners read all rows through `list_guestbook_owner(hid, token)`.
+- **Owner RPCs** (token checked with `hs_token_matches`): `set_entry_flags`, `reply_to_entry`, `list_guestbook_owner`, `set_bulletin`. Same pattern as `delete_guestbook_entry`.
+- **Anonymous RPCs** (security definer, no direct table writes): `react_to_entry`, `stamp_page`. Both validate input, reuse `hs_spam_reason` where text is involved and call `hs_rate_check(scope, kind, max_10m, max_24h)`, which records events in `community_rate_events` (hidden from anon). Limits are per page or per neighbourhood because visitors are anonymous. `cleanup_community_rate_events()` is privileged only.
+- **Read side**: `entry_reactions`, `page_stamps` and `neighbourhood_bulletins` are select-only for anon. `community_stats()` returns views, visible entries and stamps for published pages so Explore needs one call.
+- **Client**: `Repo` gains `setEntryFlags`, `replyToEntry`, `reactToEntry`, `listStamps`, `stampPage`, `getBulletin`, `setBulletin`, `getStats`, implemented in `localRepo` (same quotas, in localStorage) and `supabaseRepo`. Pure logic in `lib/community.ts` (checks, ordering, leaderboards, week rotation, neighbour link detection, postcard target).
+- **UI**: `CommunityExtras` (passport, bulletin, neighbours, postcard) is lazy loaded and rendered by `HomesteadView` through an `extras` slot on the public route only, so the builder preview and the saved copy are unchanged. Reaction dedupe is per browser (`homestead:v1:reacted`); the server rate limit is the real control.
+- **Postcards** reuse `signGuestbook`, so they share its cooldown, spam rules and per-page limit.
+- **Export**: hidden entries filtered, pinned first, replies escaped.

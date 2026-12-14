@@ -153,3 +153,17 @@ Commands: `npm run build`, `npm test` (28 tests), `node scripts/qa.mjs` (core fl
 | Saved copy has every new block, no script or iframe | PASS | `exportHtml` tests and `e2e-builder.mjs` |
 | No horizontal overflow, zero console errors | PASS | All four browser scripts |
 Screenshots: `docs/screenshots/new-blocks-1440.png`, `new-blocks-390.png`.
+
+## Community (feat/community)
+| Check | Result | Evidence |
+|---|---|---|
+| Build, 135 Vitest tests, 99 migration checks (57 new) | PASS | `npm run build`, `npm test`, `node scripts/migration-test.mjs` |
+| Bundle budget | PASS | Entry 149.3 kB gzip of 160 (community sections are a lazy chunk) |
+| Anon cannot set hidden, pinned or reply on insert, cannot update, cannot write reactions, stamps or bulletins directly | PASS | `migration-test.mjs` |
+| Owner RPCs reject wrong and other-owner tokens; hidden entries invisible to anon, visible to owner | PASS | `migration-test.mjs` |
+| Reaction (30), passport (10) and bulletin (3) rate limits per 10 minutes; window slides; cleanup is privileged | PASS | `migration-test.mjs` |
+| Spam and bad input rejected (link names, repeated words, unknown stamps, missing pages, long notes) | PASS | `migration-test.mjs`, `community.test.ts` |
+| Passport, reaction, share, owner pin, reply, hide, unhide, bulletin, neighbours, postcard, Explore boards | PASS | `e2e-public.mjs` (demo mode) |
+| Saved copy: hidden entries absent, pinned first, replies escaped, honest Random link | PASS | `exportHtml.test.ts` |
+| Four browser scripts, zero console errors, no horizontal overflow at 390 and 1440 | PASS | `run-qa.sh` |
+| Supabase mode against a live project | NOT RUN | No project available (BLOCKERS.md) |

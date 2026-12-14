@@ -1,5 +1,5 @@
-import { Pencil } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { Check, Pencil, Share2 } from 'lucide-react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import HomesteadView from '../components/blocks/HomesteadView'
 import { getNeighbourhood } from '../data/neighbourhoods'
@@ -16,6 +16,33 @@ function countView(id: string): Promise<number> {
   const p = repo.incrementViews(id)
   recent.set(id, { at: Date.now(), p })
   return p
+}
+
+// Community sections load after the page itself, keeping the entry bundle inside its budget.
+const CommunityExtras = lazy(() => import('../components/blocks/CommunityExtras'))
+
+function ShareButton({ title }: { title: string }) {
+  const [state, setState] = useState<'idle' | 'copied' | 'failed'>('idle')
+  async function share() {
+    const url = window.location.href
+    try {
+      if (navigator.clipboard?.writeText) await navigator.clipboard.writeText(url)
+      else throw new Error('no clipboard')
+      setState('copied')
+    } catch {
+      // Clipboard needs https and a user gesture. Say so plainly instead of failing silently.
+      setState('failed')
+    }
+    setTimeout(() => setState('idle'), 2500)
+  }
+  return (
+    <span className="inline-flex items-center gap-2">
+      <button type="button" className="btn btn-paper" onClick={share} aria-label={`Copy link to ${title}`}>
+        {state === 'copied' ? <Check aria-hidden size={16} /> : <Share2 aria-hidden size={16} />} Share
+      </button>
+      <span role="status" className="text-sm font-medium">{state === 'copied' ? 'Link copied' : state === 'failed' ? 'Copy the address from your browser bar' : ''}</span>
+    </span>
+  )
 }
 
 export default function PublicPage() {
@@ -54,12 +81,13 @@ export default function PublicPage() {
   if (state === 'missing' || !hood) return <NotFound address={`/${neighbourhood}/${name}`} />
   return (
     <>
-      {repo.isOwner(state.id) && (
-        <div className="border-b-4 border-ink bg-white px-4 py-2 text-center">
-          <Link to={`/build/${state.neighbourhood}/${state.name}`} className="btn btn-paper"><Pencil aria-hidden size={16} /> Edit this page</Link>
-        </div>
-      )}
-      <HomesteadView homestead={state} hood={hood} views={views} live />
+      <div className="flex flex-wrap items-center justify-center gap-3 border-b-4 border-ink bg-white px-4 py-2 text-center">
+        {repo.isOwner(state.id) && (
+          <Link to={`/build/${state.neighbourhood}/${state.name}`} className="btn btn-paper"><Pencil aria-hidden size={16} /> Back to the builder</Link>
+        )}
+        <ShareButton title={state.title} />
+      </div>
+      <HomesteadView homestead={state} hood={hood} views={views} live extras={<Suspense fallback={<div className="skeleton h-24" role="status" aria-label="Loading community" />}><CommunityExtras homestead={state} hoodName={hood.name} /></Suspense>} />
     </>
   )
 }

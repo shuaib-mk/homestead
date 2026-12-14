@@ -36,3 +36,12 @@ No QA item is failing. Both review issues from the earlier review are addressed 
 - **Link cards do not embed players.** The CSP forbids frames and new origins, so YouTube and Spotify are links only.
 - **Audio is untested on real devices.** WebAudio starts in headless Chromium; behaviour on iOS Safari (silent switch, autoplay rules) was not tested.
 - **`theme.updatedAt` and the new theme flags** are plain JSON in the existing `theme` column. Not exercised on a live Supabase project.
+
+## Added in feat/community
+- **Not run against a live Supabase project.** The community migration, its RPCs and the new `supabaseRepo` methods are type-checked and the SQL is tested on PGlite as the anon role, not on Supabase itself.
+- **Rate limits are per page, not per visitor.** Reactions (30 per 10 minutes), passport stamps (10) and bulletin changes (3 per neighbourhood) use `hs_rate_check`. A flooder can use up a page's quota for a while. Per-visitor limits need sign-in or an edge function with IPs.
+- **Reaction dedupe is client-side.** The browser remembers what it reacted to; a script can bypass it and is held only by the server limit.
+- **Bulletin is open to any owner in the neighbourhood.** Latest note wins; no moderation tools beyond clearing it.
+- **Poll and Guest map stay local.** Making them shared needs a vote or location write path with per-visitor limits, which anonymous visitors cannot give. Not built.
+- **Hidden entries still sit in the table.** Anon cannot read them (row policy) but a project owner can.
+- **Optional pg_cron cleanup** for `community_rate_events`: `select cron.schedule('homestead-community-cleanup', '23 * * * *', $$select public.cleanup_community_rate_events()$$);`. Without it, events are pruned as each scope is used.
