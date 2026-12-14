@@ -32,6 +32,7 @@ Complete and live at https://homesteadd.vercel.app. The repo is public (MIT). Al
 - Edit key: show, copy, key file, QR code (own generator), restore in another browser with "I have an edit key". New migration `20250105000001_edit_key_check.sql`.
 - Offline saved copy with embedded fonts and pictures, `lang`/`dir`, JSON-LD, print styles and an embedded backup. Backup zip (own zip writer), import from zip, HTML or JSON, guestbook CSV.
 - Moving-box label and text-only view routes, JSON-LD on the public page, page language with right-to-left layout. 174 Vitest tests, 107 migration checks.
+- Accessibility and craft: Reduce motion and High contrast header toggles (saved locally, default from the system), focus restoration after deletes, axe-core audit (`scripts/a11y.mjs`, 0 violations at 390 and 1440), pixel-diff visual regression (`scripts/visual.mjs`, baselines in `docs/visual/`), both in CI. 177 Vitest tests, 107 migration checks.
 
 ## Not built / partial
 | Item | State |
@@ -65,6 +66,10 @@ Complete and live at https://homesteadd.vercel.app. The repo is public (MIT). Al
 | Translated built-in labels | Not built. Page language sets `lang` and `dir` only; labels stay English |
 | Re-importing guestbook entries from a backup | Not built on purpose. Entries are visitors' words, kept in the file for the owner's records |
 | QR cross-check in CI | Not added. Needs Python packages; the golden Vitest test runs in CI |
+| Screen reader testing | Partial. axe-core and keyboard checks only; no run with NVDA, JAWS or VoiceOver |
+| axe-core coverage | Partial. Automated rules find about a third of WCAG problems. Pages with user-added blocks beyond the seeds are not all audited |
+| Visual baselines on CI | Partial. Made with this sandbox's fallback fonts. If the runner's fonts differ, regenerate once with `node scripts/visual.mjs --update` (BLOCKERS.md) |
+| High contrast on exported copies | Not built. The saved copy keeps the page theme; it follows `prefers-contrast` only through the visitor's browser settings |
 | Printing on real printers | Not checked. Print layout verified with print-media emulation only |
 
 ## Open

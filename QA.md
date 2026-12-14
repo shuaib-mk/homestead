@@ -189,3 +189,18 @@ Screenshots: `docs/screenshots/new-blocks-1440.png`, `new-blocks-390.png`.
 | Four browser scripts, zero console errors, no horizontal overflow at 390 and 1440 | PASS | `run-qa.sh` |
 | Supabase mode against a live project | NOT RUN | No project available (BLOCKERS.md) |
 Screenshots: `docs/screenshots/box-1440.png`, `box-390.png`, `text-1440.png`, `text-390.png`, `rtl-1440.png`, `rtl-390.png`.
+
+## feat/a11y-craft
+| Check | Result | Evidence |
+|---|---|---|
+| Build, 177 Vitest tests (3 new for preferences), 107 migration checks | PASS | `npm run build`, `npm test`, `node scripts/migration-test.mjs` |
+| Bundle budget | PASS | entry 154.0 of 160 kB gzip, `node scripts/budget.mjs` |
+| axe-core, WCAG 2 A/AA and best practice, 28 page states (landing, Explore, claim, published, text view, box label, 404, builder blocks/edit/theme/preview, four pages in high contrast) at 390 and 1440 | PASS, 0 violations | `node scripts/a11y.mjs`. First run found 5 kinds of violation (below); all fixed, none silenced |
+| Fixed: white on moss 3.4:1 (landing card, Published chip); block row, template and Share buttons whose accessible name omitted visible text; builder heading levels skipping | PASS | `a11y.mjs` |
+| Reduce motion and High contrast toggles: `aria-pressed`, saved across reload, transitions 1 ms | PASS | `a11y.mjs` at 390 and 1440 |
+| System `prefers-reduced-motion` and `prefers-contrast: more` set the defaults; an explicit choice beats them | PASS | `a11y.mjs`, `prefs.test.ts` |
+| Keyboard delete of a block: confirm focused, focus lands on the replacement block, announced; "Keep it" returns focus to Delete | PASS | `a11y.mjs` |
+| Keyboard delete of guestbook entries: focus moves to the next entry, then to the name field when none are left | PASS | `a11y.mjs` |
+| Visual baselines, 8 pages at 390 and 1440 (16 images): 0.000% pixels differ on a second run; a deliberately altered baseline fails at 35% | PASS | `node scripts/visual.mjs` |
+| Four browser scripts, zero console errors at 390 and 1440 (demo mode) | PASS | `run-qa.sh` |
+| Visual baselines on the CI runner | NOT RUN | Baselines come from this sandbox's fonts; see BLOCKERS.md |

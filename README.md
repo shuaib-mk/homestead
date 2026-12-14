@@ -32,6 +32,7 @@ From 1994 to 2009 GeoCities gave millions of people their first home on the web:
 - Opt-in page extras (off by default, skipped for reduced motion): cursor trail and a skippable dial-up loading screen. Every page shows a Last updated date and a visitor number ribbon
 - Export and ownership: an edit key you can show, copy, download as a file or scan as a QR code (made by our own generator), and restore in another browser; a backup zip (page, JSON backup, README) from our own zip writer; import from that zip, the saved HTML page or the JSON; guestbook CSV; a printable moving-box label at `/<neighbourhood>/<name>/box` and a text-only view at `/<neighbourhood>/<name>/text`; per-page language with right-to-left layout for Arabic, Hebrew, Persian and Urdu
 - Community: owners mark entries seen, hide, pin and reply; visitors react with pixel stamps and stamp a guest passport; neighbours list with mutual links, a pinned bulletin per neighbourhood, random postcards, Cool Sites of the Week and leaderboards on Explore, a Share button on every page
+- Accessibility: Reduce motion and High contrast toggles in the header (saved in the browser, starting from your system setting), keyboard focus kept in place after deletes, and an automated axe-core audit and visual regression check in CI
 
 ![Builder](docs/screenshots/builder-1440.png)
 ![Published page on mobile](docs/screenshots/published-390.png)
@@ -100,7 +101,7 @@ Test the migrations without a Supabase project: `node scripts/migration-test.mjs
 
 ## Checks
 
-`npm run build`, `node scripts/budget.mjs` (bundle size; counts chunks the HTML preloads as part of the entry), `npm test`, `node scripts/migration-test.mjs`, `node scripts/zip-crosscheck.mjs` (our zip against Python's zipfile), then the browser scripts `smoke`, `e2e-public`, `e2e-builder`, `qa` (all run in CI). `node scripts/prod-check.mjs [url]` checks the live site. `scripts/qr-crosscheck.mjs` compares the QR generator with the Python `qrcode` library and decodes with OpenCV (needs `pip install qrcode opencv-python-headless numpy`, so it is not in CI). `node scripts/sitemap.mjs` and `node scripts/og-png.mjs` regenerate `public/sitemap.xml` and `public/og.png`.
+`npm run build`, `node scripts/budget.mjs` (bundle size; counts chunks the HTML preloads as part of the entry), `npm test`, `node scripts/migration-test.mjs`, `node scripts/zip-crosscheck.mjs` (our zip against Python's zipfile), `node scripts/a11y.mjs` (axe-core at 390 and 1440, keyboard focus checks), `node scripts/visual.mjs` (pixel diff against `docs/visual/`; `--update` rewrites the baselines after an intended design change), then the browser scripts `smoke`, `e2e-public`, `e2e-builder`, `qa` (all run in CI). `node scripts/prod-check.mjs [url]` checks the live site. `scripts/qr-crosscheck.mjs` compares the QR generator with the Python `qrcode` library and decodes with OpenCV (needs `pip install qrcode opencv-python-headless numpy`, so it is not in CI). `node scripts/sitemap.mjs` and `node scripts/og-png.mjs` regenerate `public/sitemap.xml` and `public/og.png`.
 
 ## Deploy to Vercel
 
