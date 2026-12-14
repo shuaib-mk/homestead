@@ -1,9 +1,12 @@
-import { Plus, Trash2 } from 'lucide-react'
-import { useId, type ReactNode } from 'react'
+import { Link2, Plus, Trash2 } from 'lucide-react'
+import { useId, useState, type ReactNode } from 'react'
+import { checkLinks, type LinkResult } from '../../lib/linkCheck'
 import { safeUrl } from '../../lib/safeUrl'
-import type { Block, DividerStyle } from '../../types'
+import type { Block, BlockSpacing, DividerStyle } from '../../types'
 import { STAMPS } from '../blocks/stamps'
 import { BLOCK_META } from './blockMeta'
+import ColorField from './ColorField'
+import ImageSource from './ImageSource'
 
 type Of<T extends Block['type']> = Extract<Block, { type: T }>
 
@@ -45,21 +48,21 @@ function Text({ b, set }: { b: Of<'text'>; set: (b: Block) => void }) {
   )
 }
 
-function ImageEd({ b, set }: { b: Of<'image'>; set: (b: Block) => void }) {
+function ImageEd({ b, set, pageBytes }: { b: Of<'image'>; set: (b: Block) => void; pageBytes: number }) {
   return (<>
-    <TextInput label="Image web address" value={b.url} max={500} placeholder="https://..." error={urlError(b.url)} hint="Paste the link to a picture that is already online." onChange={(url) => set({ ...b, url })} />
+    <ImageSource label="Image web address" url={b.url} alt={b.alt} pageBytes={pageBytes} onUrl={(url) => set({ ...b, url })} />
     <TextInput label="Alt text" value={b.alt} max={200} hint="Describe the picture for people who cannot see it." onChange={(alt) => set({ ...b, alt })} />
     <TextInput label="Caption" value={b.caption} max={200} onChange={(caption) => set({ ...b, caption })} />
   </>)
 }
 
-function Gallery({ b, set }: { b: Of<'gallery'>; set: (b: Block) => void }) {
+function Gallery({ b, set, pageBytes }: { b: Of<'gallery'>; set: (b: Block) => void; pageBytes: number }) {
   const upd = (i: number, patch: Partial<{ url: string; alt: string }>) => set({ ...b, images: b.images.map((im, j) => (j === i ? { ...im, ...patch } : im)) })
   return (<>
     {b.images.map((im, i) => (
       <fieldset key={i} className="grid gap-3 rounded-chunk border-[3px] border-ink p-3">
         <legend className="px-1 font-display text-xs uppercase">Picture {i + 1}</legend>
-        <TextInput label="Web address" value={im.url} max={500} placeholder="https://..." error={urlError(im.url)} onChange={(url) => upd(i, { url })} />
+        <ImageSource label="Web address" url={im.url} alt={im.alt} pageBytes={pageBytes} onUrl={(url) => upd(i, { url })} />
         <TextInput label="Alt text" value={im.alt} max={200} onChange={(alt) => upd(i, { alt })} />
         <button type="button" className="btn btn-paper justify-self-start" onClick={() => set({ ...b, images: b.images.filter((_, j) => j !== i) })}><Trash2 aria-hidden size={16} /> Remove picture {i + 1}</button>
       </fieldset>
@@ -71,6 +74,7 @@ function Gallery({ b, set }: { b: Of<'gallery'>; set: (b: Block) => void }) {
 }
 
 function LinkList({ b, set }: { b: Of<'linklist'>; set: (b: Block) => void }) {
+  const [results, setResults] = useState<LinkResult[] | null>(null)
   const upd = (i: number, patch: Partial<{ label: string; url: string }>) => set({ ...b, links: b.links.map((l, j) => (j === i ? { ...l, ...patch } : l)) })
   return (<>
     <TextInput label="Heading" value={b.heading} max={80} onChange={(heading) => set({ ...b, heading })} />
@@ -84,6 +88,16 @@ function LinkList({ b, set }: { b: Of<'linklist'>; set: (b: Block) => void }) {
     ))}
     {b.links.length === 0 && <p className="text-neutral-700">No links yet. Add your first one below.</p>}
     <button type="button" className="btn btn-paper justify-self-start" disabled={b.links.length >= 10} onClick={() => set({ ...b, links: [...b.links, { label: '', url: '' }] })}><Plus aria-hidden size={16} /> Add link</button>
+    <div className="grid gap-2 rounded-chunk border-[3px] border-dashed border-ink p-3">
+      <button type="button" className="btn btn-paper justify-self-start" onClick={() => setResults(checkLinks(b.links))}><Link2 aria-hidden size={16} /> Check my links</button>
+      <p className="text-sm text-neutral-700">This checks that each address is well formed, uses https and is not repeated. It cannot tell whether the other website is online: browsers do not let one site look inside another, and this site's security policy blocks it too.</p>
+      {results && (
+        <ul role="status" aria-label="Link check results" className="grid gap-1 text-sm">
+          {results.length === 0 && <li>There are no links to check.</li>}
+          {results.map((r) => <li key={r.index} className={r.kind === 'ok' ? 'text-emerald-800' : 'font-medium text-red-700'}>{r.message}</li>)}
+        </ul>
+      )}
+    </div>
   </>)
 }
 
@@ -126,14 +140,60 @@ function Stamps({ b, set }: { b: Of<'stamps'>; set: (b: Block) => void }) {
   )
 }
 
-export default function BlockEditor({ block, onChange }: { block: Block; onChange: (b: Block) => void }) {
+function Columns({ b, set, pageBytes }: { b: Of<'columns'>; set: (b: Block) => void; pageBytes: number }) {
+  return (<>
+    <fieldset>
+      <legend className="mb-2 font-display text-xs uppercase">Picture position</legend>
+      <div className="grid grid-cols-2 gap-2">
+        {(['left', 'right'] as const).map((side) => (
+          <button key={side} type="button" aria-pressed={b.side === side} onClick={() => set({ ...b, side })}
+            className={`btn !text-xs ${b.side === side ? 'btn-brick' : 'btn-paper'}`}>{side === 'left' ? 'Picture on the left' : 'Picture on the right'}</button>
+        ))}
+      </div>
+      <p className="mt-1 text-sm text-neutral-700">On a narrow screen the picture always sits above the text.</p>
+    </fieldset>
+    <ImageSource label="Image web address" url={b.url} alt={b.alt} pageBytes={pageBytes} onUrl={(url) => set({ ...b, url })} />
+    <TextInput label="Alt text" value={b.alt} max={200} hint="Describe the picture for people who cannot see it." onChange={(alt) => set({ ...b, alt })} />
+    <Field label="Text" hint="Leave a blank line between paragraphs.">
+      {({ id, describedBy }) => <textarea id={id} className="field min-h-32" rows={5} maxLength={1500} value={b.body} aria-describedby={describedBy} onChange={(e) => set({ ...b, body: e.target.value })} />}
+    </Field>
+  </>)
+}
+
+const SPACING: { id: BlockSpacing; label: string }[] = [{ id: 'tight', label: 'Tight' }, { id: 'normal', label: 'Normal' }, { id: 'roomy', label: 'Roomy' }]
+
+function BlockLook({ b, set }: { b: Block; set: (b: Block) => void }) {
+  const space = b.space ?? 'normal'
+  return (
+    <fieldset className="grid gap-3 rounded-chunk border-[3px] border-ink p-3">
+      <legend className="px-1 font-display text-xs uppercase">Block look</legend>
+      <div>
+        <p className="mb-1 font-display text-xs uppercase">Spacing around this block</p>
+        <div className="grid grid-cols-3 gap-2">
+          {SPACING.map((s) => (
+            <button key={s.id} type="button" aria-pressed={space === s.id}
+              onClick={() => { const { space: _drop, ...rest } = b; void _drop; set((s.id === 'normal' ? rest : { ...rest, space: s.id }) as Block) }}
+              className={`btn !px-2 !text-xs ${space === s.id ? 'btn-brick' : 'btn-paper'}`}>{s.label}</button>
+          ))}
+        </div>
+      </div>
+      {b.type !== 'divider' && (
+        <ColorField label="Background colour" value={b.bg} hint="Leave empty to use the theme. Text switches to white or dark automatically."
+          onChange={(bg) => set({ ...b, bg })}
+          onReset={() => { const { bg: _drop, ...rest } = b; void _drop; set(rest as Block) }} />
+      )}
+    </fieldset>
+  )
+}
+
+export default function BlockEditor({ block, onChange, pageBytes = 0 }: { block: Block; onChange: (b: Block) => void; pageBytes?: number }) {
   const { label } = BLOCK_META[block.type]
   let body: ReactNode
   switch (block.type) {
     case 'header': body = <Header b={block} set={onChange} />; break
     case 'text': body = <Text b={block} set={onChange} />; break
-    case 'image': body = <ImageEd b={block} set={onChange} />; break
-    case 'gallery': body = <Gallery b={block} set={onChange} />; break
+    case 'image': body = <ImageEd b={block} set={onChange} pageBytes={pageBytes} />; break
+    case 'gallery': body = <Gallery b={block} set={onChange} pageBytes={pageBytes} />; break
     case 'linklist': body = <LinkList b={block} set={onChange} />; break
     case 'guestbook': body = (<>
       <TextInput label="Heading" value={block.heading} max={80} onChange={(heading) => onChange({ ...block, heading })} />
@@ -144,11 +204,13 @@ export default function BlockEditor({ block, onChange }: { block: Block; onChang
     case 'divider': body = <Divider b={block} set={onChange} />; break
     case 'construction': body = <TextInput label="Message" value={block.message} max={80} onChange={(message) => onChange({ ...block, message })} />; break
     case 'stamps': body = <Stamps b={block} set={onChange} />; break
+    case 'columns': body = <Columns b={block} set={onChange} pageBytes={pageBytes} />; break
   }
   return (
     <section aria-label={`${label} settings`} className="grid gap-4">
       <h3 className="text-lg uppercase">{label} settings</h3>
       {body}
+      <BlockLook b={block} set={onChange} />
     </section>
   )
 }

@@ -103,3 +103,33 @@ describe('exportHtml XSS safety', () => {
     expect(out).toContain('&lt;script&gt;')
   })
 })
+
+describe('exportHtml: builder v2 features', () => {
+  const v2blocks: Block[] = [
+    { id: 'c1', type: 'columns', side: 'right', url: 'https://example.com/c.jpg', alt: 'Side pic', body: 'Words <b>here</b>' },
+    { id: 'c2', type: 'text', body: 'Coloured', bg: '#16301f', space: 'roomy' },
+    { id: 'c3', type: 'text', body: 'Hostile', bg: 'red;background:url(//evil)' as string },
+    { id: 'c4', type: 'image', url: 'data:image/jpeg;base64,/9j/4AAQ', alt: 'Dropped', caption: '' },
+    { id: 'c5', type: 'image', url: 'data:image/svg+xml;base64,AAAA', alt: 'Svg', caption: '' },
+  ]
+  const p2: Homestead = { ...page, blocks: v2blocks, theme: { pattern: 'netscape', fontPair: 'netscape', accent: 0, customAccent: '#ffd23f' } }
+  const out = exportHtml({ homestead: p2, hood, guestbook: [], views: 1, ring: [p2], css: '', origin: 'https://homestead.test' })
+  it('renders the two-column block with escaping and the side class', () => {
+    expect(out).toContain('@2xl:[&>*:first-child]:order-2')
+    expect(out).toContain('Words &lt;b&gt;here&lt;/b&gt;')
+    expect(out).toContain('https://example.com/c.jpg')
+  })
+  it('applies validated colour and spacing overrides and drops hostile ones', () => {
+    expect(out).toContain('class="hs-sp-roomy hs-override" style="--hs-bg:#16301f;--hs-bg-text:#ffffff"')
+    expect(out).not.toContain('evil')
+  })
+  it('keeps uploaded raster data urls but not svg', () => {
+    expect(out).toContain('src="data:image/jpeg;base64,/9j/4AAQ"')
+    expect(out).not.toContain('image/svg')
+  })
+  it('uses the custom accent and the Netscape theme with system fonts only', () => {
+    expect(out).toContain('--hs-accent:#ffd23f')
+    expect(out).toContain('--hs-heading:&quot;Times New Roman&quot;')
+    expect(out).toContain('background-color:#c0c0c0')
+  })
+})

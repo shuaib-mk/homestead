@@ -1,9 +1,10 @@
 import { Check } from 'lucide-react'
 import type { FontPair, Neighbourhood, Pattern, Theme } from '../../types'
+import ColorField from './ColorField'
 import { FONT_PAIRS, patternStyle, readableOn } from '../../lib/theme'
 
 const PATTERNS: { id: Pattern; label: string }[] = [
-  { id: 'starfield', label: 'Starfield' }, { id: 'tiles', label: 'Tiles' }, { id: 'clouds', label: 'Clouds' }, { id: 'grid', label: 'Grid' }, { id: 'plain', label: 'Plain' },
+  { id: 'starfield', label: 'Starfield' }, { id: 'tiles', label: 'Tiles' }, { id: 'clouds', label: 'Clouds' }, { id: 'grid', label: 'Grid' }, { id: 'plain', label: 'Plain' }, { id: 'netscape', label: 'Netscape era' },
 ]
 const ACCENT_NAMES = ['Main', 'Second', 'Third']
 
@@ -20,6 +21,11 @@ export default function ThemePanel({ theme, hood, title, onTheme, onTitle }: {
         <label htmlFor="page-title" className="mb-1 block font-display text-xs uppercase">Page title</label>
         <input id="page-title" className="field" value={title} maxLength={80} onChange={(e) => onTitle(e.target.value)} />
         <p className="mt-1 text-sm text-neutral-700">Shown in the browser tab and in search results.</p>
+      </div>
+
+      <div>
+        <button type="button" className="btn btn-paper" onClick={() => onTheme({ ...theme, pattern: 'netscape', fontPair: 'netscape' })}>Netscape era preset</button>
+        <p className="mt-1 text-sm text-neutral-700">Browser-grey background with Times and Arial, like a 1996 home page. Uses fonts already on your computer.</p>
       </div>
 
       <fieldset>
@@ -55,16 +61,21 @@ export default function ThemePanel({ theme, hood, title, onTheme, onTitle }: {
         <legend className="mb-2 font-display text-xs uppercase">Accent colour</legend>
         <div className="flex gap-3">
           {[0, 1, 2].map((i) => {
-            const on = theme.accent === i
+            const on = !theme.customAccent && theme.accent === i
             return (
-              <button key={i} type="button" aria-pressed={on} aria-label={`${ACCENT_NAMES[i]} accent ${hood.palette[i]}`} onClick={() => onTheme({ ...theme, accent: i })}
+              <button key={i} type="button" aria-pressed={on} aria-label={`${ACCENT_NAMES[i]} accent ${hood.palette[i]}`} onClick={() => { const { customAccent: _c, ...rest } = theme; void _c; onTheme({ ...rest, accent: i }) }}
                 className={`${choice(on)} flex size-14 items-center justify-center`} style={{ background: hood.palette[i] }}>
                 {on && <Check aria-hidden size={24} strokeWidth={3} color={readableOn(hood.palette[i])} />}
               </button>
             )
           })}
         </div>
-        <p className="mt-2 text-sm text-neutral-700">Colours come from the {hood.name} palette.</p>
+        <p className="mt-2 text-sm text-neutral-700">Colours come from the {hood.name} palette. Each one is checked for readable text.</p>
+        <div className="mt-3">
+          <ColorField label="Custom accent colour" value={theme.customAccent} hint="Or type your own. We show how readable text is on it."
+            onChange={(customAccent) => onTheme({ ...theme, customAccent })}
+            onReset={() => { const { customAccent: _c, ...rest } = theme; void _c; onTheme(rest) }} />
+        </div>
       </fieldset>
     </section>
   )

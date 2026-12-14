@@ -3,7 +3,7 @@
 import { chromium } from 'playwright'
 import { spawn } from 'node:child_process'
 import assert from 'node:assert/strict'
-import { mkdirSync, readFileSync } from 'node:fs'
+import { mkdirSync, readFileSync, rmSync } from 'node:fs'
 import { resolve } from 'node:path'
 const srv = spawn('npx', ['vite', 'preview', '--port', '4175'], { stdio: 'ignore' })
 await new Promise((r) => setTimeout(r, 3000))
@@ -159,6 +159,167 @@ try {
   const small = await p.evaluate(() => [...document.querySelectorAll('a,button,input,select,textarea')].filter((e) => { const r = e.getBoundingClientRect(); return r.width && (r.height < 43.5 || r.width < 43.5) && !e.closest('.sr-only') && !e.closest('.hidden') && getComputedStyle(e).display !== 'none' }).map((e) => (e.getAttribute('aria-label') || e.textContent).trim().slice(0, 30)))
   if (small.length) console.log('small targets', small)
   await p.getByRole('tab', { name: 'Blocks' }).click(); await p.screenshot({ path: `${out}/builder-390.png` })
+
+  // ---- v2 builder flows, run at 1440 and 390 ----
+  const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64')
+  for (const W of [1440, 390]) {
+    await p.setViewportSize({ width: W, height: 900 })
+    const nm = `flow-${W}`
+    const show = async (t) => {
+      if (W < 1024) await p.getByRole('tab', { name: t, exact: true }).click()
+      else if (t === 'Theme') await p.getByRole('tab', { name: 'Theme', exact: true }).click()
+      else if (t === 'Edit') await p.getByRole('tab', { name: 'Selected block' }).click()
+      await p.waitForTimeout(120)
+    }
+    const row = (label, nth = 0) => p.locator('ul[aria-label="Page blocks"] > li').filter({ hasText: label }).nth(nth)
+    const open = async (label, nth = 0) => { await show('Blocks'); await row(label, nth).getByRole('button', { name: /^Edit /, exact: false }).first().click() }
+    const ann = async () => (await p.getByTestId('announce').textContent()) ?? ''
+
+    // claim with the Band template
+    await p.goto(B + '/new')
+    await p.getByLabel('2. Choose a name').fill(nm); await p.waitForTimeout(500)
+    await p.getByText('Band page', { exact: true }).click()
+    await p.getByRole('button', { name: 'Claim this address' }).click()
+    await p.waitForURL(`**/build/soho/${nm}`, { timeout: 6000 })
+    await p.waitForTimeout(500)
+    const n0 = await names()
+    assert.deepEqual(n0.slice(0, 2), ['Heading', 'Picture and text'], 'band template applied')
+    assert.equal(n0.length, 6)
+
+    // palette search
+    await show('Blocks')
+    await p.getByLabel('Search blocks').fill('divider')
+    assert.equal(await p.getByRole('button', { name: /^Add .* block$/ }).count(), 1)
+    await p.getByLabel('Search blocks').fill('zzzz')
+    assert.match(await p.getByText(/No block matches/).textContent(), /zzzz/)
+    await p.getByLabel('Search blocks').fill('')
+    assert.ok((await p.getByRole('button', { name: /^Add .* block$/ }).count()) >= 12)
+
+    // duplicate, undo, redo (keyboard and buttons)
+    await p.getByRole('button', { name: 'Duplicate Heading block' }).first().click()
+    assert.equal((await names()).length, 7)
+    await p.locator('body').press('Control+z'); await p.waitForTimeout(200)
+    assert.equal((await names()).length, 6, 'ctrl+z undoes duplicate')
+    await p.locator('body').press('Control+Shift+z'); await p.waitForTimeout(200)
+    assert.equal((await names()).length, 7, 'ctrl+shift+z redoes')
+    await p.getByRole('button', { name: 'Undo', exact: true }).click(); await p.waitForTimeout(200)
+    assert.equal((await names()).length, 6, 'undo button')
+    await p.getByRole('button', { name: 'Redo', exact: true }).click(); await p.waitForTimeout(200)
+    assert.equal((await names()).length, 7)
+
+    // keyboard move with live announcement (selected block is the new copy at position 2)
+    await p.locator('body').press('Alt+ArrowDown'); await p.waitForTimeout(300)
+    assert.match(await ann(), /moved to position 3 of 7/)
+    await p.getByRole('button', { name: 'Move Heading block up' }).last().click(); await p.waitForTimeout(300)
+    assert.match(await ann(), /moved to position 2 of 7/)
+
+    // bulk select, duplicate, delete
+    await show('Blocks')
+    await p.getByRole('checkbox', { name: /^Select Heading block/ }).first().check()
+    await p.getByRole('checkbox', { name: /^Select Divider block/ }).first().check()
+    assert.equal(await p.getByTestId('bulk-count').textContent(), '2 selected')
+    await p.getByRole('button', { name: 'Duplicate selected' }).click(); await p.waitForTimeout(200)
+    assert.equal((await names()).length, 9)
+    await p.getByRole('button', { name: 'Delete selected' }).click(); await p.getByRole('button', { name: /^Delete 2 for good/ }).click(); await p.waitForTimeout(200)
+    assert.equal((await names()).length, 7)
+
+    // copy / paste via the localStorage clipboard
+    await open('Guestbook')
+    await show('Blocks')
+    await p.getByRole('button', { name: /^Copy$/ }).click()
+    assert.match(await ann(), /Copied 1 block/)
+    await p.getByRole('button', { name: /^Paste/ }).click(); await p.waitForTimeout(200)
+    assert.equal((await names()).length, 8)
+    assert.ok(await p.evaluate(() => (localStorage.getItem('homestead:v1:clipboard') || '').includes('guestbook')))
+
+    // per-block colour and spacing
+    await open('Picture and text')
+    await p.locator('aside').getByLabel('Background colour', { exact: true }).fill('#16301f')
+    assert.match(await p.locator('aside').textContent(), /White text on this colour: \d+\.\d to 1\. Passes WCAG AA/)
+    await p.locator('aside').getByRole('button', { name: 'Roomy' }).click()
+    await p.locator('aside').getByLabel('Background colour', { exact: true }).fill('#777777')
+    assert.match(await p.locator('aside').textContent(), /Below WCAG AA/)
+    await p.locator('aside').getByLabel('Background colour', { exact: true }).fill('#16301f')
+    await show('Preview')
+    assert.ok((await p.locator('.hs-override').count()) >= 1 && (await p.locator('.hs-sp-roomy').count()) >= 1, 'override classes in preview')
+    assert.equal(await p.locator('.hs-override > .hs-card').first().evaluate((el) => getComputedStyle(el).backgroundColor), 'rgb(22, 48, 31)')
+
+    // preview width toggle
+    await p.getByRole('button', { name: 'Mobile', exact: true }).click()
+    const fw = await p.getByTestId('preview-frame').evaluate((el) => el.getBoundingClientRect().width)
+    assert.ok(fw <= 391, `mobile preview width ${fw}`)
+    assert.equal(await p.getByTestId('preview-frame').getAttribute('data-mode'), 'mobile')
+    await p.getByRole('button', { name: 'Desktop', exact: true }).click()
+    assert.equal(await p.getByTestId('preview-frame').getAttribute('data-mode'), 'desktop')
+
+    // image: choose a file (resized to a data URL), then a broken address with retry
+    await show('Blocks')
+    await p.getByRole('button', { name: 'Add Image block', exact: true }).click(); await p.waitForTimeout(150)
+    await p.locator('aside').getByLabel('Choose a picture file').setInputFiles({ name: 'dot.png', mimeType: 'image/png', buffer: PNG })
+    await p.locator('aside').getByText(/uploaded picture/).waitFor({ timeout: 5000 })
+    await p.waitForFunction(() => { const i = document.querySelector('[data-testid="image-preview"] img'); return i && i.complete && i.naturalWidth > 0 })
+    assert.ok((await p.locator('[data-testid="image-preview"] img').getAttribute('src')).startsWith('data:image/jpeg;base64,'))
+    await p.locator('aside').getByRole('button', { name: 'Remove' }).click()
+    await p.locator('aside').getByLabel('Image web address').fill('https://localhost:9/nope.png')
+    await p.locator('aside').getByText('This image could not be loaded.').waitFor({ timeout: 6000 })
+    await p.locator('aside').getByRole('button', { name: 'Try again' }).click(); await p.waitForTimeout(300)
+    await p.locator('aside').getByText('This image could not be loaded.').waitFor({ timeout: 6000 })
+    await p.locator('aside').getByLabel('Choose a picture file').setInputFiles({ name: 'x.svg', mimeType: 'image/svg+xml', buffer: Buffer.from('<svg/>') })
+    await p.locator('aside').getByText(/JPEG, PNG or WebP/).waitFor()
+
+    // link checker is honest about its limits
+    await show('Blocks')
+    await p.getByRole('button', { name: 'Add Link list block', exact: true }).click(); await p.waitForTimeout(150)
+    await p.locator('aside').getByLabel('Web address').first().fill('http://example.test')
+    await p.locator('aside').getByRole('button', { name: 'Check my links' }).click()
+    assert.match(await p.getByRole('status', { name: 'Link check results' }).textContent(), /uses http/)
+    assert.match(await p.locator('aside').textContent(), /cannot tell whether the other website is online/)
+
+    // theme: custom accent contrast, Netscape preset
+    await show('Theme')
+    await p.getByLabel('Custom accent colour', { exact: true }).fill('#ffd23f')
+    assert.match(await p.locator('aside').textContent(), /Dark text on this colour: 1\d\.\d to 1\. Passes WCAG AA/)
+    await p.getByRole('button', { name: 'Netscape era preset' }).click()
+    await show('Preview')
+    assert.equal(await p.locator('.hs-page').evaluate((el) => getComputedStyle(el).backgroundColor), 'rgb(192, 192, 192)')
+    assert.match(await p.locator('.hs-page').getAttribute('style'), /--hs-accent:\s*#ffd23f/)
+
+    // templates: apply Recipe, undo, export JSON, import JSON, snapshots
+    await show('Theme')
+    const countBefore = (await names()).length
+    await p.getByRole('button', { name: 'Use the Recipe page template' }).click()
+    await p.getByRole('button', { name: 'Replace my page' }).click(); await p.waitForTimeout(200)
+    assert.equal((await names())[0], 'Heading'); assert.ok((await names()).includes('Image')); assert.equal((await names()).length, 5)
+    await p.locator('body').press('Control+z'); await p.waitForTimeout(200)
+    assert.equal((await names()).length, countBefore, 'undo restores the page after a template')
+    await p.getByLabel('Snapshot name').fill('before-json'); await p.getByRole('button', { name: 'Save', exact: true }).click()
+    assert.equal(await p.getByRole('list', { name: 'Saved snapshots' }).getByRole('listitem').count(), 1)
+    const [jd] = await Promise.all([p.waitForEvent('download'), p.getByRole('button', { name: 'Export JSON' }).click()])
+    assert.equal(jd.suggestedFilename(), `${nm}-template.json`)
+    const jpath = resolve(`docs/.tmp-${nm}.json`); await jd.saveAs(jpath)
+    const parsed = JSON.parse(readFileSync(jpath, 'utf8'))
+    assert.equal(parsed.format, 'homestead-template'); assert.equal(parsed.blocks.length, countBefore); assert.ok(!JSON.stringify(parsed).includes('edit_token'))
+    await p.getByRole('button', { name: 'Use the Project page template' }).click(); await p.getByRole('button', { name: 'Replace my page' }).click(); await p.waitForTimeout(200)
+    assert.equal((await names()).length, 6)
+    await p.locator('input[type=file][accept*="json"]').setInputFiles(jpath); await p.waitForTimeout(400)
+    assert.equal((await names()).length, countBefore, 'imported JSON restores blocks')
+    await p.locator('input[type=file][accept*="json"]').setInputFiles({ name: 'bad.json', mimeType: 'application/json', buffer: Buffer.from('{nope') })
+    await p.getByText('That file is not valid JSON.').waitFor()
+    await p.getByRole('button', { name: 'Restore snapshot before-json' }).click(); await p.waitForTimeout(200)
+    assert.equal((await names()).length, countBefore)
+    await p.getByRole('button', { name: 'Restore last saved' }).click(); await p.waitForTimeout(200)
+    assert.deepEqual((await names()).slice(0, 2), ['Heading', 'Picture and text'], 'restore last saved returns the opened page')
+    rmSync(jpath)
+
+    // shortcuts dialog
+    await p.locator('body').press('?'); await p.waitForTimeout(150)
+    assert.ok(await p.getByRole('heading', { name: 'Keyboard shortcuts' }).isVisible())
+    await p.keyboard.press('Escape'); await p.waitForTimeout(150)
+    assert.ok(!(await p.getByRole('heading', { name: 'Keyboard shortcuts' }).isVisible()))
+    assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), `overflow at ${W}`)
+    console.log(`v2 flows OK @${W}`)
+  }
+  await p.setViewportSize({ width: 1440, height: 900 })
   console.log('OK')
 } catch (e) { console.error('FAIL', e.message); errs.push('assert') }
 console.log('console errors:', errs); await b.close(); srv.kill(); process.exit(errs.length ? 1 : 0)

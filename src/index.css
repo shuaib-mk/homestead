@@ -126,6 +126,6 @@ a.hs-link:active { transform: translate(2px, 2px); box-shadow: none; }
 .confetti { position: fixed; top: 0; width: 10px; height: 14px; animation: confetti 1400ms ease-in forwards; pointer-events: none; }
 
 /* Per-block overrides (builder: colour and spacing controls) */
-.hs-override > .hs-card { background: var(--hs-bg) !important; color: var(--hs-bg-text); }
+.hs-override > .hs-card { background: var(--hs-bg) !important; color: var(--hs-bg-text) !important; }
 .hs-sp-tight { margin-block: -0.5rem; }
 .hs-sp-roomy { padding-block: 1rem; }

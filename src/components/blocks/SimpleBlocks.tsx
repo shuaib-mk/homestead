@@ -27,23 +27,23 @@ export function TextBlock({ block }: { block: Of<'text'> }) {
 }
 
 export function SafeImg({ url, alt, className }: { url: string; alt: string; className?: string }) {
-  const [failed, setFailed] = useState(false)
+  const [failedFor, setFailedFor] = useState<string | null>(null)
   const [attempt, setAttempt] = useState(0)
   const src = safeImageUrl(url)
-  if (!src || failed) {
+  if (!src || failedFor === src) {
     return (
       <div className={`flex h-full min-h-32 flex-col items-center justify-center gap-2 bg-neutral-100 p-4 text-center text-sm text-neutral-700 ${className ?? ''}`} role="img" aria-label={alt || 'Image unavailable'}>
         <ImageOff aria-hidden size={28} />
         <span>{src ? 'This image could not be loaded.' : 'No image yet.'}</span>
         {src && (
-          <button type="button" className="btn btn-paper !min-h-11 !px-3 !text-xs" onClick={() => { setFailed(false); setAttempt((n) => n + 1) }}>
+          <button type="button" className="btn btn-paper !min-h-11 !px-3 !text-xs" onClick={() => { setFailedFor(null); setAttempt((n) => n + 1) }}>
             <RotateCw aria-hidden size={14} /> Try again
           </button>
         )}
       </div>
     )
   }
-  return <img key={attempt} src={src} alt={alt} loading="lazy" onError={() => setFailed(true)} className={`block h-full w-full object-cover ${className ?? ''}`} />
+  return <img key={attempt} src={src} alt={alt} loading="lazy" onError={() => setFailedFor(src)} className={`block h-full w-full object-cover ${className ?? ''}`} />
 }
 
 export function ImageBlock({ block }: { block: Of<'image'> }) {

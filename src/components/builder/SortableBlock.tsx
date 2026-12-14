@@ -1,6 +1,6 @@
 import { useSortable } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
-import { ArrowDown, ArrowUp, GripVertical, Pencil, Trash2 } from 'lucide-react'
+import { ArrowDown, ArrowUp, Copy, GripVertical, Pencil, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import type { Block } from '../../types'
 import { BLOCK_META, blockSummary } from './blockMeta'
@@ -10,6 +10,9 @@ interface Props {
   index: number
   count: number
   selected: boolean
+  checked: boolean
+  onCheck: () => void
+  onDuplicate: () => void
   onSelect: () => void
   onMove: (dir: -1 | 1) => void
   onDelete: () => void
@@ -17,7 +20,7 @@ interface Props {
 
 const iconBtn = 'inline-flex size-11 items-center justify-center rounded-chunk border-[3px] border-ink bg-white transition-[transform,background-color,box-shadow] duration-150 hover:bg-sun active:translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-white'
 
-export default function SortableBlock({ block, index, count, selected, onSelect, onMove, onDelete }: Props) {
+export default function SortableBlock({ block, index, count, selected, checked, onCheck, onDuplicate, onSelect, onMove, onDelete }: Props) {
   const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } = useSortable({ id: block.id })
   const [confirming, setConfirming] = useState(false)
   const { label, Icon } = BLOCK_META[block.type]
@@ -33,6 +36,9 @@ export default function SortableBlock({ block, index, count, selected, onSelect,
           className={`${iconBtn} touch-none cursor-grab active:cursor-grabbing`}>
           <GripVertical aria-hidden size={18} />
         </button>
+        <label className={`${iconBtn} cursor-pointer has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 ${checked ? '!bg-sun' : ''}`} title="Select for bulk actions">
+          <input type="checkbox" checked={checked} onChange={onCheck} aria-label={`Select ${label} block, position ${index + 1}`} className="size-5 cursor-pointer accent-[var(--color-ink)]" />
+        </label>
         <button type="button" onClick={onSelect} aria-pressed={selected} aria-label={`Edit ${label} block: ${summary.slice(0, 40)}`}
           className="flex min-h-11 min-w-0 flex-1 items-center gap-2 rounded-chunk px-2 text-left transition-colors duration-150 hover:bg-sun/60 active:bg-sun">
           <Icon aria-hidden size={18} className="shrink-0" />
@@ -45,6 +51,7 @@ export default function SortableBlock({ block, index, count, selected, onSelect,
       <div className="mt-1 flex flex-wrap items-center gap-1 pl-12">
         <button type="button" className={iconBtn} onClick={() => onMove(-1)} disabled={index === 0} aria-label={`Move ${label} block up`}><ArrowUp aria-hidden size={18} /></button>
         <button type="button" className={iconBtn} onClick={() => onMove(1)} disabled={index === count - 1} aria-label={`Move ${label} block down`}><ArrowDown aria-hidden size={18} /></button>
+        <button type="button" className={iconBtn} onClick={onDuplicate} aria-label={`Duplicate ${label} block`}><Copy aria-hidden size={18} /></button>
         <button type="button" className={iconBtn} onClick={onSelect} aria-label={`Open editor for ${label} block`}><Pencil aria-hidden size={18} /></button>
         {confirming ? (
           <span role="group" aria-label="Confirm delete" className="flex flex-wrap items-center gap-1">
