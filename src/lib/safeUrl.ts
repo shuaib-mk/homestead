@@ -9,3 +9,14 @@ export function safeUrl(raw: string): string | null {
     return null
   }
 }
+
+/** Largest data: image URL (characters) we accept in a block. Keeps a page well under the 500 kB server limit. */
+export const DATA_IMAGE_MAX = 200_000
+const DATA_IMAGE = /^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/]+=*$/
+
+/** Like safeUrl, but also lets small base64 jpeg/png/webp data URLs through (images dropped into the builder). */
+export function safeImageUrl(raw: string): string | null {
+  const v = raw.trim()
+  if (v.startsWith('data:')) return v.length <= DATA_IMAGE_MAX && DATA_IMAGE.test(v) ? v : null
+  return safeUrl(v)
+}

@@ -1,5 +1,5 @@
 import {
-  BookOpen, Hash, HardHat, Heading1, Image, Images, Link, Link2, Minus, Stamp, Type, type LucideIcon,
+  BookOpen, Hash, HardHat, Columns2, Heading1, Image, Images, Link, Link2, Minus, Stamp, Type, type LucideIcon,
 } from 'lucide-react'
 import type { Block, BlockType } from '../../types'
 
@@ -15,9 +15,10 @@ export const BLOCK_META: Record<BlockType, { label: string; hint: string; Icon: 
   divider: { label: 'Divider', hint: 'A line to separate sections', Icon: Minus },
   construction: { label: 'Under construction', hint: 'Hazard stripes, very 1998', Icon: HardHat },
   stamps: { label: 'Stamp wall', hint: 'Little badges of honour', Icon: Stamp },
+  columns: { label: 'Picture and text', hint: 'Picture on one side, words on the other', Icon: Columns2 },
 }
 
-export const BLOCK_ORDER: BlockType[] = ['header', 'text', 'image', 'gallery', 'linklist', 'guestbook', 'counter', 'webring', 'divider', 'construction', 'stamps']
+export const BLOCK_ORDER: BlockType[] = ['header', 'text', 'image', 'gallery', 'linklist', 'guestbook', 'counter', 'webring', 'divider', 'construction', 'stamps', 'columns']
 
 /** One short line describing a block's content, for the block list. */
 export function blockSummary(b: Block): string {
@@ -33,5 +34,6 @@ export function blockSummary(b: Block): string {
     case 'divider': return `${b.style} style`
     case 'construction': return b.message
     case 'stamps': return `${b.stamps.length} stamp${b.stamps.length === 1 ? '' : 's'}`
+    case 'columns': return b.body.replace(/\s+/g, ' ')
   }
 }

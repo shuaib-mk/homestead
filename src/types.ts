@@ -1,8 +1,8 @@
 export type NeighbourhoodSlug =
   | 'siliconvalley' | 'heartland' | 'soho' | 'sunsetstrip' | 'enchantedforest' | 'motorcity'
 
-export type Pattern = 'starfield' | 'tiles' | 'clouds' | 'grid' | 'plain'
-export type FontPair = 'press' | 'zine' | 'typewriter'
+export type Pattern = 'starfield' | 'tiles' | 'clouds' | 'grid' | 'plain' | 'netscape'
+export type FontPair = 'press' | 'zine' | 'typewriter' | 'netscape'
 export type DividerStyle = 'line' | 'dots' | 'rainbow' | 'zigzag'
 
 export interface Neighbourhood {
@@ -20,12 +20,22 @@ export interface Theme {
   fontPair: FontPair
   /** index into neighbourhood palette (0-2) */
   accent: number
+  /** Optional custom accent as '#rrggbb'. Overrides the palette accent when set. */
+  customAccent?: string
 }
 
 export interface LinkItem { label: string; url: string }
 export interface GalleryImage { url: string; alt: string }
 
-interface BaseBlock { id: string }
+export type BlockSpacing = 'tight' | 'normal' | 'roomy'
+
+interface BaseBlock {
+  id: string
+  /** Optional '#rrggbb' background override for the block's card. */
+  bg?: string
+  /** Vertical breathing room around the block. Default is normal. */
+  space?: BlockSpacing
+}
 export type Block =
   | (BaseBlock & { type: 'header'; title: string; subtitle: string })
   | (BaseBlock & { type: 'text'; body: string })
@@ -38,6 +48,7 @@ export type Block =
   | (BaseBlock & { type: 'divider'; style: DividerStyle })
   | (BaseBlock & { type: 'construction'; message: string })
   | (BaseBlock & { type: 'stamps'; stamps: string[] })
+  | (BaseBlock & { type: 'columns'; side: 'left' | 'right'; url: string; alt: string; body: string })
 
 export type BlockType = Block['type']
 

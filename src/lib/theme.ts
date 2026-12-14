@@ -1,12 +1,9 @@
 import type { CSSProperties } from 'react'
+import { bestText, normalizeHex } from './contrast'
 import type { FontPair, Neighbourhood, Pattern, Theme } from '../types'
 
-export function readableOn(hex: string): string {
-  const n = parseInt(hex.slice(1), 16)
-  const lin = (v: number) => { const c = v / 255; return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4 }
-  const l = 0.2126 * lin((n >> 16) & 255) + 0.7152 * lin((n >> 8) & 255) + 0.0722 * lin(n & 255)
-  return l > 0.28 ? '#1a1a1a' : '#ffffff'
-}
+/** Text colour with the higher WCAG contrast on this background. */
+export const readableOn = bestText
 
 export function patternStyle(pattern: Pattern, p: Neighbourhood['palette']): CSSProperties {
   const tint = p[4]
@@ -20,6 +17,9 @@ export function patternStyle(pattern: Pattern, p: Neighbourhood['palette']): CSS
       return { backgroundColor: tint, backgroundImage: `radial-gradient(ellipse 60px 24px at 30px 30px, #ffffffcc 98%, transparent), radial-gradient(ellipse 80px 28px at 110px 90px, #ffffffcc 98%, transparent)`, backgroundSize: '160px 120px' }
     case 'grid':
       return { backgroundColor: tint, backgroundImage: `linear-gradient(${mark}33 1px, transparent 1px), linear-gradient(90deg, ${mark}33 1px, transparent 1px)`, backgroundSize: '28px 28px' }
+    case 'netscape':
+      // Browser-grey with a fine dither, like the default background of a 1996 browser.
+      return { backgroundColor: '#c0c0c0', backgroundImage: 'linear-gradient(45deg, #b4b4b4 25%, transparent 25% 75%, #b4b4b4 75%), linear-gradient(45deg, #b4b4b4 25%, transparent 25% 75%, #b4b4b4 75%)', backgroundSize: '4px 4px', backgroundPosition: '0 0, 2px 2px' }
     default:
       return { backgroundColor: tint }
   }
@@ -28,13 +28,14 @@ export function patternStyle(pattern: Pattern, p: Neighbourhood['palette']): CSS
 export const FONT_PAIRS: Record<FontPair, { label: string; heading: string; body: string }> = {
   press: { label: 'Printing press', heading: 'var(--font-display)', body: 'var(--font-body)' },
   zine: { label: 'Zine', heading: '"Lora", Georgia, serif', body: '"Lora", Georgia, serif' },
+  netscape: { label: 'Netscape era', heading: '"Times New Roman", Times, serif', body: 'Arial, Helvetica, sans-serif' },
   typewriter: { label: 'Typewriter', heading: '"Courier Prime", "Courier New", monospace', body: '"Courier Prime", "Courier New", monospace' },
 }
 
 /** Page wrapper style: pattern background plus CSS variables the block components read. */
 export function pageStyle(hood: Neighbourhood, theme: Theme): CSSProperties {
   const p = hood.palette
-  const accent = p[Math.min(2, Math.max(0, theme.accent))]
+  const accent = (theme.customAccent && normalizeHex(theme.customAccent)) || p[Math.min(2, Math.max(0, theme.accent))]
   const fonts = FONT_PAIRS[theme.fontPair] ?? FONT_PAIRS.press
   return {
     ...patternStyle(theme.pattern, p),

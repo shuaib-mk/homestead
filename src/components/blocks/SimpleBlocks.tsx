@@ -1,6 +1,6 @@
-import { ExternalLink, HardHat, ImageOff } from 'lucide-react'
+import { ExternalLink, HardHat, ImageOff, RotateCw } from 'lucide-react'
 import { useState } from 'react'
-import { safeUrl } from '../../lib/safeUrl'
+import { safeImageUrl, safeUrl } from '../../lib/safeUrl'
 import type { Block } from '../../types'
 import { getStamp } from './stamps'
 
@@ -9,8 +9,8 @@ type Of<T extends Block['type']> = Extract<Block, { type: T }>
 export function HeaderBlock({ block, level }: { block: Of<'header'>; level: 1 | 2 }) {
   const H = level === 1 ? 'h1' : 'h2'
   return (
-    <div className="hs-card hs-accent p-6 text-center sm:p-8">
-      <H className="text-2xl uppercase leading-tight sm:text-4xl" style={{ fontFamily: 'var(--hs-heading)' }}>{block.title}</H>
+    <div className="hs-card hs-accent p-6 text-center @2xl:p-8">
+      <H className="text-2xl uppercase leading-tight @2xl:text-4xl" style={{ fontFamily: 'var(--hs-heading)' }}>{block.title}</H>
       {block.subtitle && <p className="mt-2 text-lg opacity-90">{block.subtitle}</p>}
     </div>
   )
@@ -19,25 +19,31 @@ export function HeaderBlock({ block, level }: { block: Of<'header'>; level: 1 | 
 export function TextBlock({ block }: { block: Of<'text'> }) {
   const paras = block.body.split(/\n{2,}/).filter((p) => p.trim())
   return (
-    <div className="hs-card bg-white p-5 sm:p-6">
+    <div className="hs-card bg-white p-5 @2xl:p-6">
       {paras.length === 0 && <p className="text-neutral-600">Nothing written here yet.</p>}
       {paras.map((p, i) => <p key={i} className="whitespace-pre-line text-lg leading-relaxed [&:not(:first-child)]:mt-4">{p}</p>)}
     </div>
   )
 }
 
-function SafeImg({ url, alt, className }: { url: string; alt: string; className?: string }) {
+export function SafeImg({ url, alt, className }: { url: string; alt: string; className?: string }) {
   const [failed, setFailed] = useState(false)
-  const src = safeUrl(url)
+  const [attempt, setAttempt] = useState(0)
+  const src = safeImageUrl(url)
   if (!src || failed) {
     return (
-      <div className={`flex min-h-32 flex-col items-center justify-center gap-2 bg-neutral-100 p-4 text-center text-sm text-neutral-600 ${className ?? ''}`} role="img" aria-label={alt || 'Image unavailable'}>
+      <div className={`flex h-full min-h-32 flex-col items-center justify-center gap-2 bg-neutral-100 p-4 text-center text-sm text-neutral-700 ${className ?? ''}`} role="img" aria-label={alt || 'Image unavailable'}>
         <ImageOff aria-hidden size={28} />
         <span>{src ? 'This image could not be loaded.' : 'No image yet.'}</span>
+        {src && (
+          <button type="button" className="btn btn-paper !min-h-11 !px-3 !text-xs" onClick={() => { setFailed(false); setAttempt((n) => n + 1) }}>
+            <RotateCw aria-hidden size={14} /> Try again
+          </button>
+        )}
       </div>
     )
   }
-  return <img src={src} alt={alt} loading="lazy" onError={() => setFailed(true)} className={`block h-full w-full object-cover ${className ?? ''}`} />
+  return <img key={attempt} src={src} alt={alt} loading="lazy" onError={() => setFailed(true)} className={`block h-full w-full object-cover ${className ?? ''}`} />
 }
 
 export function ImageBlock({ block }: { block: Of<'image'> }) {
@@ -52,7 +58,7 @@ export function ImageBlock({ block }: { block: Of<'image'> }) {
 export function GalleryBlock({ block }: { block: Of<'gallery'> }) {
   const images = block.images.slice(0, 6)
   return (
-    <div className="hs-card grid grid-cols-2 gap-3 bg-white p-3 sm:grid-cols-3">
+    <div className="hs-card grid grid-cols-2 gap-3 bg-white p-3 @2xl:grid-cols-3">
       {images.map((img, i) => (
         <div key={i} className="aspect-square overflow-hidden rounded-chunk border-[3px] border-ink"><SafeImg url={img.url} alt={img.alt} /></div>
       ))}
@@ -62,7 +68,7 @@ export function GalleryBlock({ block }: { block: Of<'gallery'> }) {
 
 export function LinkListBlock({ block }: { block: Of<'linklist'> }) {
   return (
-    <div className="hs-card bg-white p-5 sm:p-6">
+    <div className="hs-card bg-white p-5 @2xl:p-6">
       <h2 className="mb-3 text-xl uppercase" style={{ fontFamily: 'var(--hs-heading)' }}>{block.heading}</h2>
       <ul className="grid gap-2">
         {block.links.map((l, i) => {
@@ -98,7 +104,7 @@ export function ConstructionBlock({ block }: { block: Of<'construction'> }) {
   return (
     <div className="hs-card hs-hazard flex items-center justify-center gap-3 p-4 text-center">
       <HardHat aria-hidden size={28} className="shrink-0" />
-      <p className="font-display text-sm uppercase sm:text-base">{block.message}</p>
+      <p className="font-display text-sm uppercase @2xl:text-base">{block.message}</p>
     </div>
   )
 }
@@ -114,6 +120,19 @@ export function StampsBlock({ block }: { block: Of<'stamps'> }) {
           <Icon aria-hidden size={28} strokeWidth={2.5} />
         </span>
       ))}
+    </div>
+  )
+}
+
+export function ColumnsBlock({ block }: { block: Of<'columns'> }) {
+  const paras = block.body.split(/\n{2,}/).filter((p) => p.trim())
+  return (
+    <div className={`hs-card grid items-center gap-4 bg-white p-4 @2xl:grid-cols-2 @2xl:p-5 ${block.side === 'right' ? '@2xl:[&>*:first-child]:order-2' : ''}`}>
+      <div className="aspect-[4/3] overflow-hidden rounded-chunk border-[3px] border-ink bg-neutral-100"><SafeImg url={block.url} alt={block.alt} /></div>
+      <div>
+        {paras.length === 0 && <p className="text-neutral-600">Nothing written here yet.</p>}
+        {paras.map((p, i) => <p key={i} className="whitespace-pre-line text-lg leading-relaxed [&:not(:first-child)]:mt-4">{p}</p>)}
+      </div>
     </div>
   )
 }

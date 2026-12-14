@@ -2,7 +2,7 @@ import type { Block } from '../../types'
 import GuestbookBlock from './GuestbookBlock'
 import HitCounter from './HitCounter'
 import {
-  ConstructionBlock, DividerBlock, GalleryBlock, HeaderBlock, ImageBlock, LinkListBlock, StampsBlock, TextBlock,
+  ColumnsBlock, ConstructionBlock, DividerBlock, GalleryBlock, HeaderBlock, ImageBlock, LinkListBlock, StampsBlock, TextBlock,
 } from './SimpleBlocks'
 import type { BlockCtx } from './types'
 import WebringBlock from './WebringBlock'
@@ -21,5 +21,6 @@ export default function BlockRenderer({ block, ctx }: { block: Block; ctx: Block
     case 'divider': return <DividerBlock block={block} />
     case 'construction': return <ConstructionBlock block={block} />
     case 'stamps': return <StampsBlock block={block} />
+    case 'columns': return <ColumnsBlock block={block} />
   }
 }

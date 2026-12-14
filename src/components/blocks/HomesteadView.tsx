@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import { Hammer } from 'lucide-react'
+import { blockWrap } from '../../lib/blockStyle'
 import { pageStyle } from '../../lib/theme'
 import type { Homestead, Neighbourhood } from '../../types'
 import BlockRenderer from './BlockRenderer'
@@ -10,15 +11,18 @@ export default function HomesteadView({ homestead, hood, views }: { homestead: H
   const firstHeaderId = homestead.blocks.find((b) => b.type === 'header')?.id
   const ctx = { homestead, hood, views, firstHeaderId }
   return (
-    <div className="hs-page px-4 py-8 sm:py-12" style={pageStyle(hood, homestead.theme)}>
+    <div className="hs-page @container px-4 py-8 sm:py-12" style={pageStyle(hood, homestead.theme)}>
       <div className="mx-auto grid max-w-2xl gap-5">
         <StreetSign hood={hood} name={homestead.name} />
         {!firstHeaderId && <h1 className="sr-only">{homestead.title}</h1>}
-        {homestead.blocks.map((b, i) => (
-          <div key={b.id} className="anim-pop" style={{ animationDelay: `${Math.min(i, 8) * 40}ms` }}>
-            <BlockRenderer block={b} ctx={ctx} />
-          </div>
-        ))}
+        {homestead.blocks.map((b, i) => {
+          const w = blockWrap(b)
+          return (
+            <div key={b.id} className={`anim-pop ${w.className}`} style={{ animationDelay: `${Math.min(i, 8) * 40}ms`, ...w.style }}>
+              <BlockRenderer block={b} ctx={ctx} />
+            </div>
+          )
+        })}
         {homestead.blocks.length === 0 && (
           <div className="hs-card bg-white p-6 text-center">This page has no blocks yet.</div>
         )}

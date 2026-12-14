@@ -124,3 +124,8 @@ a.hs-link:active { transform: translate(2px, 2px); box-shadow: none; }
 .road { height: 12px; background: repeating-linear-gradient(90deg, var(--color-sun) 0 24px, transparent 24px 48px) 0 50% / 80px 4px repeat-x, var(--color-ink); animation: road 400ms linear infinite; }
 .driver { animation: drive 900ms var(--ease-snap) infinite alternate; }
 .confetti { position: fixed; top: 0; width: 10px; height: 14px; animation: confetti 1400ms ease-in forwards; pointer-events: none; }
+
+/* Per-block overrides (builder: colour and spacing controls) */
+.hs-override > .hs-card { background: var(--hs-bg) !important; color: var(--hs-bg-text); }
+.hs-sp-tight { margin-block: -0.5rem; }
+.hs-sp-roomy { padding-block: 1rem; }
