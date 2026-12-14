@@ -62,7 +62,7 @@ export default function TemplatePanel({ h, savedCopy, onReplace }: Props) {
                 <button type="button" className="btn btn-paper !px-3 !text-xs" onClick={() => setConfirmTpl(null)}>Keep my page</button>
               </div>
             ) : (
-              <button type="button" className="btn btn-paper mt-2 !px-3 !text-xs" onClick={() => setConfirmTpl(t)} aria-label={`Use the ${t.label} template`}>Use this template</button>
+              <button type="button" className="btn btn-paper mt-2 !px-3 !text-xs" onClick={() => setConfirmTpl(t)} aria-label={`Use this template: ${t.label}`}>Use this template</button>
             )}
           </li>
         ))}

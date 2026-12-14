@@ -95,3 +95,8 @@
 - [x] 79. Guestbook CSV (`csv.ts`), moving-box label `/…/box`, text-only view `/…/text` (`blockText.ts`)
 - [x] 80. Page language setting and RTL; JSON-LD on the public page (`language.ts`, `jsonLd.ts`, `useJsonLd.ts`)
 - [x] 81. Budget script counts preloaded chunks; e2e flows (offline with network blocked, key restore in a fresh browser, zip and HTML import, CSV, RTL, views, print); docs
+- [x] 82. Display preferences `lib/prefs.ts` with tests: reduced motion and high contrast, saved locally, defaulting from `prefers-*`; CSS for both; header toggles
+- [x] 83. Focus restoration after deleting blocks and guestbook entries; delete announcement; confirm step focus handling
+- [x] 84. `scripts/a11y.mjs` (axe-core devDependency) at 390 and 1440; fixes: contrast on moss, label-in-name on three buttons, heading order
+- [x] 85. `scripts/visual.mjs` (pngjs devDependency) with baselines in `docs/visual/`; a11y and visual steps and diff artefact in `.github/workflows/ci.yml`
+- [x] 86. Updated e2e scripts for new button names; docs (README, QA, STATUS, BLOCKERS)

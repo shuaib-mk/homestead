@@ -30,7 +30,7 @@ try {
   assert.equal((await names()).length, 13)
 
   // edit each type via side panel
-  const edit = async (label, nth = 0) => { await p.locator('ul[aria-label="Page blocks"] > li').filter({ hasText: label }).nth(nth).getByRole('button', { name: /^Edit /, exact: false }).first().click() }
+  const edit = async (label, nth = 0) => { await p.locator('ul[aria-label="Page blocks"] > li').filter({ hasText: label }).nth(nth).getByRole('button', { name: /, edit$/, exact: false }).first().click() }
   await edit('Heading', 0); await p.locator('aside').getByLabel('Title', { exact: true }).fill('Edited Title')
   await edit('Text', 0); await p.locator('aside').getByLabel('Text', { exact: true }).fill('Edited body para.\n\nSecond para.')
   await edit('Image'); await p.locator('aside').getByLabel('Image web address').fill('https://picsum.photos/seed/x/600/400'); await p.locator('aside').getByLabel('Alt text').fill('Seeded photo'); await p.locator('aside').getByLabel('Caption').fill('My caption')
@@ -190,7 +190,7 @@ try {
       await p.waitForTimeout(120)
     }
     const row = (label, nth = 0) => p.locator('ul[aria-label="Page blocks"] > li').filter({ hasText: label }).nth(nth)
-    const open = async (label, nth = 0) => { await show('Blocks'); await row(label, nth).getByRole('button', { name: /^Edit /, exact: false }).first().click() }
+    const open = async (label, nth = 0) => { await show('Blocks'); await row(label, nth).getByRole('button', { name: /, edit$/, exact: false }).first().click() }
     const ann = async () => (await p.getByTestId('announce').textContent()) ?? ''
 
     // claim with the Band template
@@ -305,7 +305,7 @@ try {
     // templates: apply Recipe, undo, export JSON, import JSON, snapshots
     await show('Theme')
     const countBefore = (await names()).length
-    await p.getByRole('button', { name: 'Use the Recipe page template' }).click()
+    await p.getByRole('button', { name: 'Use this template: Recipe page' }).click()
     await p.getByRole('button', { name: 'Replace my page' }).click(); await p.waitForTimeout(200)
     assert.equal((await names())[0], 'Heading'); assert.ok((await names()).includes('Image')); assert.equal((await names()).length, 5)
     await p.locator('body').press('Control+z'); await p.waitForTimeout(200)
@@ -317,7 +317,7 @@ try {
     const jpath = resolve(`docs/.tmp-${nm}.json`); await jd.saveAs(jpath)
     const parsed = JSON.parse(readFileSync(jpath, 'utf8'))
     assert.equal(parsed.format, 'homestead-template'); assert.equal(parsed.blocks.length, countBefore); assert.ok(!JSON.stringify(parsed).includes('edit_token'))
-    await p.getByRole('button', { name: 'Use the Project page template' }).click(); await p.getByRole('button', { name: 'Replace my page' }).click(); await p.waitForTimeout(200)
+    await p.getByRole('button', { name: 'Use this template: Project page' }).click(); await p.getByRole('button', { name: 'Replace my page' }).click(); await p.waitForTimeout(200)
     assert.equal((await names()).length, 6)
     await p.locator('input[type=file][accept="application/json,.json"]').setInputFiles(jpath); await p.waitForTimeout(400)
     assert.equal((await names()).length, countBefore, 'imported JSON restores blocks')

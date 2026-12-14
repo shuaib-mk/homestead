@@ -44,7 +44,7 @@ try {
   await p.getByRole('button', { name: 'Add Divider block', exact: true }).click()
   await p.getByRole('button', { name: 'Add Webring block', exact: true }).click()
   assert.equal((await names()).length, n0 + 3)
-  await p.locator('ul[aria-label="Page blocks"] > li').filter({ hasText: 'Heading' }).last().getByRole('button', { name: /^Edit /, exact: false }).first().click()
+  await p.locator('ul[aria-label="Page blocks"] > li').filter({ hasText: 'Heading' }).last().getByRole('button', { name: /, edit$/, exact: false }).first().click()
   await p.locator('aside').getByLabel('Title', { exact: true }).fill('QA Garage Rocks')
   await p.getByRole('button', { name: 'Move Heading block down' }).last().click().catch(() => {})
   await p.waitForTimeout(300)

@@ -1,5 +1,5 @@
 import { Eye, EyeOff, MessageSquareReply, Pin, PinOff, Trash2, PenLine, Mail } from 'lucide-react'
-import { useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { AUTHOR_MAX, MESSAGE_MAX, toPlainText, checkEntry, friendlyTime } from '../../lib/guestbook'
 import { RepoError, repo } from '../../lib/repo'
 import type { GuestbookEntry } from '../../types'
@@ -32,6 +32,20 @@ export default function GuestbookBlock({ heading, ctx }: { heading: string; ctx:
   const [replyText, setReplyText] = useState('')
   const [reacted, setReacted] = useState<Set<string>>(() => reactedSet())
   const [showHidden, setShowHidden] = useState(false)
+  // Where focus goes once a delete or a confirm step has re-rendered: an entry id, or 'form' for the name field.
+  const [focusTarget, setFocusTarget] = useState<{ id: string; kind: 'delete' | 'confirm' | 'form' } | null>(null)
+  const root = useRef<HTMLDivElement>(null)
+  const [status, setStatus] = useState('')
+
+  useEffect(() => {
+    if (!focusTarget) return
+    const { id, kind } = focusTarget
+    const el = kind === 'form'
+      ? document.getElementById(`gb-a-${hid}`)
+      : root.current?.querySelector<HTMLElement>(`[data-gb-entry="${CSS.escape(id)}"] [data-gb-${kind}]`)
+    el?.focus()
+    setFocusTarget(null)
+  }, [focusTarget, hid])
 
   useEffect(() => {
     let live = true
@@ -57,7 +71,12 @@ export default function GuestbookBlock({ heading, ctx }: { heading: string; ctx:
   async function remove(id: string) {
     try {
       await repo.deleteGuestbookEntry(id, hid)
+      const ids = (shown ?? []).map((x) => x.id)
+      const i = ids.indexOf(id)
+      const next = ids[i + 1] ?? ids[i - 1]
       setEntries((prev) => (prev ?? []).filter((x) => x.id !== id))
+      setFocusTarget(next ? { id: next, kind: 'delete' } : { id: '', kind: 'form' })
+      setStatus('Entry deleted.')
     } catch {
       setErrors({ form: 'Could not delete that entry. Please try again.' })
     }
@@ -122,7 +141,8 @@ export default function GuestbookBlock({ heading, ctx }: { heading: string; ctx:
         </div>
       </form>
 
-      <div className="mt-5" aria-live="polite">
+      <div className="mt-5" aria-live="polite" ref={root}>
+        <p role="status" className="sr-only">{status}</p>
         {entries === null && <div className="skeleton h-24" role="status" aria-label="Loading guestbook" />}
         {owner && entries !== null && (
           <div className="mb-3 flex flex-wrap items-center gap-3">
@@ -145,7 +165,7 @@ export default function GuestbookBlock({ heading, ctx }: { heading: string; ctx:
         {shown !== null && shown.length > 0 && (
           <ul className="grid gap-3">
             {shown.map((en) => (
-              <li key={en.id} className={`rounded-chunk border-[3px] border-ink bg-[var(--hs-tint)] p-3 ${en.id === freshId ? 'anim-stamp' : ''} ${en.hidden ? 'opacity-60' : ''}`}>
+              <li key={en.id} data-gb-entry={en.id} className={`rounded-chunk border-[3px] border-ink bg-[var(--hs-tint)] p-3 ${en.id === freshId ? 'anim-stamp' : ''} ${en.hidden ? 'opacity-60' : ''}`}>
                 <div className="flex flex-wrap items-baseline justify-between gap-x-3">
                   <p className="font-display text-sm uppercase break-all">
                     {en.pinned && <Pin aria-label="Pinned" size={14} className="mr-1 inline" />}
@@ -203,11 +223,11 @@ export default function GuestbookBlock({ heading, ctx }: { heading: string; ctx:
                     </button>
                     {confirmId === en.id ? (
                       <>
-                        <button type="button" className="btn btn-brick" onClick={() => remove(en.id)}>Yes, delete</button>
-                        <button type="button" className="btn btn-paper" onClick={() => setConfirmId(null)}>Keep it</button>
+                        <button type="button" data-gb-confirm className="btn btn-brick" onClick={() => remove(en.id)}>Yes, delete</button>
+                        <button type="button" className="btn btn-paper" onClick={() => { setConfirmId(null); setFocusTarget({ id: en.id, kind: 'delete' }) }}>Keep it</button>
                       </>
                     ) : (
-                      <button type="button" className="btn btn-paper" onClick={() => setConfirmId(en.id)} aria-label={`Delete entry from ${en.author}`}>
+                      <button type="button" data-gb-delete className="btn btn-paper" onClick={() => { setConfirmId(en.id); setFocusTarget({ id: en.id, kind: 'confirm' }) }} aria-label={`Delete entry from ${en.author}`}>
                         <Trash2 aria-hidden size={16} /> Delete
                       </button>
                     )}

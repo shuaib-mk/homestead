@@ -40,7 +40,7 @@ function ShareButton({ title }: { title: string }) {
   return (
     <span className="inline-flex items-center gap-2">
       <button type="button" className="btn btn-paper" onClick={share} aria-label={`Copy link to ${title}`}>
-        {state === 'copied' ? <Check aria-hidden size={16} /> : <Share2 aria-hidden size={16} />} Share
+        {state === 'copied' ? <Check aria-hidden size={16} /> : <Share2 aria-hidden size={16} />} Copy link
       </button>
       <span role="status" className="text-sm font-medium">{state === 'copied' ? 'Link copied' : state === 'failed' ? 'Copy the address from your browser bar' : ''}</span>
     </span>

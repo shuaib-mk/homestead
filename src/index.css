@@ -68,9 +68,23 @@ h1, h2, h3, .font-display { font-family: var(--font-display); letter-spacing: 0.
   border: 3px solid var(--color-ink); border-radius: var(--radius-chunk);
 }
 
+/* Reduced motion: the OS setting, unless the visitor chose "full" with the header toggle; or the toggle itself (data-motion="reduce") */
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; scroll-behavior: auto !important; }
+  :root:not([data-motion="full"]) *, :root:not([data-motion="full"]) *::before, :root:not([data-motion="full"]) *::after { animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; scroll-behavior: auto !important; }
 }
+:root[data-motion="reduce"] *, :root[data-motion="reduce"] *::before, :root[data-motion="reduce"] *::after { animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; scroll-behavior: auto !important; }
+:root[data-motion="reduce"] .hs-trail { display: none; }
+:root[data-motion="reduce"] .hs-dial { animation: none; width: 100%; }
+:root[data-motion="reduce"] .road, :root[data-motion="reduce"] .driver, :root[data-motion="reduce"] .skeleton { animation: none; }
+
+/* High contrast: pure white and black, no tinted hover fills, heavier focus ring, underlined links in prose. */
+:root[data-contrast="high"] { --color-paper: #fff; --color-sun: #ffe14d; --color-ink: #000; }
+:root[data-contrast="high"] body { background: #fff; color: #000; }
+:root[data-contrast="high"] .text-neutral-600, :root[data-contrast="high"] .text-neutral-700, :root[data-contrast="high"] .text-neutral-500 { color: #000; }
+:root[data-contrast="high"] .field { border-color: #000; background: #fff; }
+:root[data-contrast="high"] :focus-visible { outline: 4px solid #000; outline-offset: 3px; box-shadow: 0 0 0 8px #ffe14d, 0 0 0 10px #000; }
+:root[data-contrast="high"] main a:not(.btn):not(.hs-link):not(.hs-pill) { text-decoration: underline; }
+:root[data-contrast="high"] .btn-brick { background: #ff8a6b; }
 
 /* Public page theme (variables come from lib/theme.ts pageStyle) */
 .hs-page { min-height: 70vh; }
@@ -138,10 +152,10 @@ a.hs-link:active { transform: translate(2px, 2px); box-shadow: none; }
   font-family: var(--font-display); text-transform: uppercase; font-size: .8rem; border: 3px solid var(--color-ink); box-shadow: var(--shadow-hard-sm); }
 .hs-trail { position: fixed; z-index: 40; width: 8px; height: 8px; pointer-events: none; background: var(--hs-accent); border: 2px solid var(--color-ink); animation: hs-trail 600ms ease-out forwards; }
 @keyframes hs-trail { to { opacity: 0; transform: translateY(14px) scale(.4); } }
-@media (prefers-reduced-motion: reduce) { .hs-trail { display: none; } }
+@media (prefers-reduced-motion: reduce) { :root:not([data-motion="full"]) .hs-trail { display: none; } }
 .hs-dial { width: 0; animation: hs-dial 3s steps(12, end) forwards; }
 @keyframes hs-dial { to { width: 100%; } }
-@media (prefers-reduced-motion: reduce) { .hs-dial { animation: none; width: 100%; } }
+@media (prefers-reduced-motion: reduce) { :root:not([data-motion="full"]) .hs-dial { animation: none; width: 100%; } }
 
 /* Print: plain paper, no patterns or shadows, cards kept whole, link addresses written out. Also applies to saved copies. */
 @media print {

@@ -55,3 +55,9 @@ No QA item is failing. Both review issues from the earlier review are addressed 
 - **Built-in labels are English.** Page language sets `lang` and `dir` for the owner's content; labels such as "Last updated" and "Visitor no." are not translated.
 - **QR cross-check needs Python packages** (`qrcode`, `opencv-python-headless`), so `scripts/qr-crosscheck.mjs` is not in CI. The Vitest golden test is.
 - **Printing checked by emulation only.** `e2e-public.mjs` emulates print media; no real printer or PDF output was checked.
+
+## Added in feat/a11y-craft
+- **Visual baselines were made in the sandbox.** `docs/visual/*.png` use the fallback fonts installed here, because the script blocks Google Fonts to be repeatable. The GitHub runner may have different fallback fonts; if `visual.mjs` fails in CI with no design change, download the `visual-diff` artefact, check it, then run `node scripts/visual.mjs --update` on a matching machine and commit. Not checked on a runner from here.
+- **No screen reader run.** axe-core plus keyboard tests cover rules and focus order. Real speech output (NVDA, JAWS, VoiceOver) was not tested.
+- **axe cannot judge everything.** Colour contrast over images and gradients, meaningful alt text and reading order need a person. Seeded pages are audited; custom pages are not.
+- **Saved copies ignore the toggles.** The offline HTML has no script, so the Reduce motion and High contrast choice does not travel with it.

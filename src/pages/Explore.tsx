@@ -1,4 +1,5 @@
 import { ArrowRight, Car, Shuffle, Trophy, Sparkles } from 'lucide-react'
+import { motionReduced } from '../lib/prefs'
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { NEIGHBOURHOODS, getNeighbourhood } from '../data/neighbourhoods'
@@ -75,7 +76,7 @@ export default function Explore() {
     return () => { live = false }
   }, [])
 
-  const reduced = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+  const reduced = typeof window !== 'undefined' && motionReduced()
   useEffect(() => {
     if (!travelTo) return
     const t = setTimeout(() => navigate(`/${travelTo.neighbourhood}/${travelTo.name}`), reduced ? 300 : 1400)
