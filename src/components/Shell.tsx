@@ -9,6 +9,7 @@ export default function Shell() {
   const bare = pathname.startsWith('/build/')
   return (
     <div className="flex min-h-screen flex-col">
+      <a href="#main" className="skip-link">Skip to content</a>
       <header className="border-b-4 border-ink bg-sun">
         <nav className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-2" aria-label="Main">
           <Link to="/" className="inline-flex min-h-11 items-center gap-2 font-display text-xl uppercase hover:underline">
@@ -20,11 +21,12 @@ export default function Shell() {
           </div>
         </nav>
       </header>
-      <main className="flex-1"><Outlet /></main>
+      <main id="main" tabIndex={-1} className="flex-1 outline-none"><Outlet /></main>
       {!bare && (
         <footer className="border-t-4 border-ink bg-ink px-4 py-6 text-center text-sm text-paper">
           <p className="font-display uppercase">Homestead</p>
           <p>GeoCities (1994-2009), resurrected. This time, your page is yours.</p>
+          <p className="mx-auto mt-2 max-w-xl">Privacy: no tracking, no cookies, no ads. Your pages and edit key stay in this browser unless the site is connected to a database. <Link to="/errors" className="underline">Error log</Link></p>
         </footer>
       )}
     </div>

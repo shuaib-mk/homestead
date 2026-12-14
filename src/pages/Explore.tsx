@@ -60,7 +60,9 @@ export default function Explore() {
                 <span className={`block p-4 ${on ? 'bg-sun' : ''}`}>
                   <span className="flex items-baseline justify-between gap-2">
                     <span className="font-display text-lg uppercase">{n.name}</span>
-                    <span className="chip bg-white">{all ? `${counts(n.slug)} ${counts(n.slug) === 1 ? 'page' : 'pages'}` : '...'}</span>
+                    {all
+                      ? <span className="chip bg-white">{counts(n.slug)} {counts(n.slug) === 1 ? 'page' : 'pages'}</span>
+                      : <span className="skeleton inline-block h-6 w-16" role="status" aria-label="Loading count" />}
                   </span>
                   <span className="mt-1 block">{n.tagline}</span>
                 </span>
