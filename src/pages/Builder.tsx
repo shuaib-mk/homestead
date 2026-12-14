@@ -188,6 +188,14 @@ export default function Builder() {
     setBlocks(rest)
     if (selectedId === id) setSelectedId(rest[Math.min(i, rest.length - 1)]?.id ?? null)
     setChecked((c) => { const n = new Set(c); n.delete(id); return n })
+    const label = BLOCK_META[h!.blocks[i].type].label
+    setAnnounce(`${label} block deleted. ${rest.length} ${rest.length === 1 ? 'block' : 'blocks'} left.`)
+    // Put focus on the block that took its place (or the one before it), else on the Blocks tab/heading area.
+    setTimeout(() => {
+      const items = document.querySelectorAll<HTMLElement>('ul[aria-label="Page blocks"] > li')
+      const target = items[Math.min(i, items.length - 1)]?.querySelector<HTMLElement>('button[aria-pressed]')
+      ;(target ?? document.getElementById('main'))?.focus()
+    }, 0)
   }
   function duplicate(ids: string[]) {
     const src = h!.blocks.filter((b) => ids.includes(b.id))
@@ -277,7 +285,7 @@ export default function Builder() {
             <SaveStatus state={save} onRetry={() => void flush()} />
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <span className={`chip ${h.published ? 'bg-moss text-white' : 'bg-neutral-200'}`} data-testid="publish-state">
+            <span className={`chip ${h.published ? 'bg-moss text-ink' : 'bg-neutral-200'}`} data-testid="publish-state">
               {h.published ? <Globe aria-hidden size={14} /> : <EyeOff aria-hidden size={14} />}
               {h.published ? 'Published' : 'Draft'}
             </span>
@@ -362,6 +370,7 @@ export default function Builder() {
         </div>
 
         <aside aria-label="Settings" className={`${view === 'block' || view === 'theme' ? 'block' : 'hidden'} min-w-0 lg:sticky lg:top-2 lg:block lg:max-h-[calc(100vh-1rem)] lg:self-start lg:overflow-y-auto lg:pr-1`}>
+          <h2 className="sr-only">Settings</h2>
           <div role="tablist" aria-label="Settings sections" className="mb-3 hidden grid-cols-2 gap-2 lg:grid">
             {(['block', 'theme'] as const).map((t) => (
               <button key={t} type="button" role="tab" aria-selected={rightTab === t} onClick={() => setView(t)}

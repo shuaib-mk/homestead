@@ -1,4 +1,5 @@
 import { Clock, Wifi } from 'lucide-react'
+import { motionReduced } from '../../lib/prefs'
 import { useEffect, useRef, useState } from 'react'
 import { ymd } from '../../lib/blockLogic'
 import type { Homestead } from '../../types'
@@ -22,7 +23,7 @@ export function PageMeta({ homestead, views }: { homestead: Homestead; views: nu
   )
 }
 
-const reduced = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches
+const reduced = motionReduced
 
 /** Opt-in pixel trail behind the pointer. Off under prefers-reduced-motion. */
 export function CursorTrail() {

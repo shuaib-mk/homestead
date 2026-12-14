@@ -1,3 +1,4 @@
+import { motionReduced } from '../../lib/prefs'
 import {
   DndContext, KeyboardSensor, PointerSensor, closestCenter, useSensor, useSensors, type DragEndEvent,
 } from '@dnd-kit/core'
@@ -37,7 +38,7 @@ export default function BlockList({ blocks, selectedId, onSelect, onReorder, onD
       const top = li.getBoundingClientRect().top
       next.set(li.dataset.id!, top)
       const prev = rects.current.get(li.dataset.id!)
-      if (flip.current && prev !== undefined && Math.abs(prev - top) > 1 && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      if (flip.current && prev !== undefined && Math.abs(prev - top) > 1 && !motionReduced()) {
         li.animate([{ transform: `translateY(${prev - top}px)` }, { transform: 'none' }], { duration: 240, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' })
       }
     })

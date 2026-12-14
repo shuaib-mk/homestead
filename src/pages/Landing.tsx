@@ -112,7 +112,7 @@ export default function Landing() {
           <h2 className="mt-3 text-2xl uppercase">Webrings, the original social network</h2>
           <p className="mt-2">Every page can carry a webring badge. Hit Previous, Random or Next to hop between neighbours in the same neighbourhood. No feed, no algorithm, just doors to knock on.</p>
         </div>
-        <div className="card p-6" style={{ background: 'var(--color-moss)', color: '#fff' }}>
+        <div className="card p-6" style={{ background: 'var(--color-moss)', color: 'var(--color-ink)' }}>
           <Download aria-hidden size={32} />
           <h2 className="mt-3 text-2xl uppercase">This time, your page is yours</h2>
           <p className="mt-2">Export your homestead as a single HTML file at any time. Host it anywhere, keep it forever. Nobody can switch it off on you.</p>

@@ -27,3 +27,13 @@ jobs:
       - run: node scripts/e2e-builder.mjs
       - run: node scripts/qa.mjs
       - run: node scripts/smoke.mjs
+      - run: node scripts/a11y.mjs
+      # Baselines in docs/visual were made with the fallback fonts of the machine that generated them (Google Fonts is blocked
+      # in the script). If fonts on the runner differ, regenerate once with `node scripts/visual.mjs --update` and commit.
+      - run: node scripts/visual.mjs
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: visual-diff
+          path: docs/visual/diff
+          if-no-files-found: ignore

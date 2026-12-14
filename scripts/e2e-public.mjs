@@ -144,7 +144,7 @@ try {
   assert.equal(await p.locator('header').first().isVisible(), false, 'site header hidden in print')
   assert.equal(await p.getByRole('button', { name: 'Print this label' }).isVisible(), false, 'print button hidden in print')
   await p.goto(B + '/soho/lenses-by-mara'); await p.waitForTimeout(500)
-  assert.equal(await p.getByRole('button', { name: /Share/ }).isVisible(), false, 'page toolbar hidden in print')
+  assert.equal(await p.getByRole('button', { name: /Copy link/ }).isVisible(), false, 'page toolbar hidden in print')
   assert.equal(await p.locator('.hs-page').evaluate((e) => getComputedStyle(e).backgroundImage), 'none', 'no pattern in print')
   await p.emulateMedia({ media: 'screen' })
   // 404 + mobile overflow
