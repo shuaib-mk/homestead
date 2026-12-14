@@ -12,6 +12,7 @@ import ErrorLog from './pages/ErrorLog'
 // Read-only views that few visitors open: separate chunks, outside the entry bundle.
 const TextView = lazy(() => import('./pages/TextView'))
 const BoxView = lazy(() => import('./pages/BoxView'))
+const BuiltWithKiro = lazy(() => import('./pages/BuiltWithKiro'))
 const loading = <div className="mx-auto max-w-2xl px-4 py-10" role="status" aria-label="Loading page"><div className="skeleton h-40" /></div>
 
 export default function App() {
@@ -21,6 +22,7 @@ export default function App() {
         <Route path="/" element={<Landing />} />
         <Route path="/explore" element={<Explore />} />
         <Route path="/new" element={<Claim />} />
+        <Route path="/built-with-kiro" element={<Suspense fallback={loading}><BuiltWithKiro /></Suspense>} />
         <Route path="/errors" element={<ErrorLog />} />
         <Route path="/build/:neighbourhood/:name" element={<Builder />} />
         <Route path="/:neighbourhood/:name" element={<PublicPage />} />

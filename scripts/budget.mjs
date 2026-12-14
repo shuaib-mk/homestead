@@ -4,7 +4,8 @@ import zlib from 'node:zlib'
 const dir = new URL('../dist/assets/', import.meta.url)
 const KB = 1024
 // Limits are about 25% above the sizes at the time of writing, so growth is noticed without flaking.
-const LIMITS = { entryJs: 160 * KB, anyJs: 90 * KB, totalJs: 260 * KB, css: 20 * KB }
+// totalJs raised 260 -> 290 kB when the lazy Built with Kiro route (about 20 kB gzip of spec text) was added; the entry limit is unchanged.
+const LIMITS = { entryJs: 160 * KB, anyJs: 90 * KB, totalJs: 290 * KB, css: 20 * KB }
 if (!fs.existsSync(dir)) { console.error('dist/assets missing: run npm run build first'); process.exit(1) }
 const files = fs.readdirSync(dir).map((f) => ({ f, gz: zlib.gzipSync(fs.readFileSync(new URL(f, dir))).length }))
 const js = files.filter((x) => x.f.endsWith('.js'))

@@ -220,6 +220,7 @@ export const localRepo: Repo = {
     if (!home) throw new RepoError('That homestead no longer exists.')
     const others = read<Bulletin[]>('bulletins', []).filter((b) => b.neighbourhood !== home.neighbourhood)
     if (!check.value) { write('bulletins', others); return }
+    if (!home.published) throw new RepoError('Publish your page before pinning a bulletin.')
     if (check.value.length > BULLETIN_MAX) throw new RepoError('That note is too long.')
     rateCheck(home.neighbourhood, 'bulletin', 3, 20)
     write('bulletins', [...others, { neighbourhood: home.neighbourhood, note: check.value, homesteadId, updatedAt: new Date().toISOString() }])

@@ -45,7 +45,7 @@ export default function Shell() {
         <footer className="border-t-4 border-ink bg-ink px-4 py-6 text-center text-sm text-paper print:hidden">
           <p className="font-display uppercase">Homestead</p>
           <p>GeoCities (1994-2009), resurrected. This time, your page is yours.</p>
-          <p className="mx-auto mt-2 max-w-xl">Privacy: no tracking, no cookies, no ads. Your pages and edit key stay in this browser unless the site is connected to a database. <Link to="/errors" className="inline-flex min-h-11 items-center px-2 underline">Error log</Link></p>
+          <p className="mx-auto mt-2 max-w-xl">Privacy: no tracking, no cookies, no ads. Your pages and edit key stay in this browser unless the site is connected to a database. <Link to="/errors" className="inline-flex min-h-11 items-center px-2 underline">Error log</Link> <Link to="/built-with-kiro" className="inline-flex min-h-11 items-center px-2 underline">Built with Kiro</Link></p>
         </footer>
       )}
     </div>

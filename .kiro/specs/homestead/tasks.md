@@ -100,3 +100,9 @@
 - [x] 84. `scripts/a11y.mjs` (axe-core devDependency) at 390 and 1440; fixes: contrast on moss, label-in-name on three buttons, heading order
 - [x] 85. `scripts/visual.mjs` (pngjs devDependency) with baselines in `docs/visual/`; a11y and visual steps and diff artefact in `.github/workflows/ci.yml`
 - [x] 86. Updated e2e scripts for new button names; docs (README, QA, STATUS, BLOCKERS)
+- [x] 87. `pages/BuiltWithKiro.tsx`: lazy route `/built-with-kiro`, `.kiro` files bundled with `?raw`, footer link
+- [x] 88. Coverage: `a11y.mjs` (closed and all open), `visual.mjs` baselines (`built-with-kiro`, `notfound` refreshed for the new footer link), `e2e-public.mjs`; total-JS budget 260 to 290 kB
+- [x] 89. `scripts/demo-strip.mjs` and `docs/screenshots/demo-strip.png` (real frames, still image)
+- [x] 90. README: 60-second demo script, Mermaid architecture, feature list, screenshot strip, checklist
+- [x] 91. STATUS.md Built / Not built table, consolidated BLOCKERS.md
+- [x] 92. Full rerun of every check; QA.md evidence with numbers; spec files R19, design, tasks 87-92

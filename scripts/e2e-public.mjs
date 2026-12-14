@@ -171,6 +171,15 @@ try {
   await q.getByRole('link', { name: 'See error log' }).click(); await q.waitForTimeout(300)
   assert.match(await q.locator('main').textContent(), /render/)
   await ctx2.close()
+  // Built with Kiro: reached from the footer, shows the real .kiro files as text
+  await p.goto(B + '/'); await p.getByRole('link', { name: 'Built with Kiro' }).click(); await p.waitForURL(/\/built-with-kiro$/)
+  await p.getByRole('heading', { level: 1, name: 'Built with Kiro' }).waitFor()
+  for (const f of ['requirements.md', 'design.md', 'tasks.md', 'product.md', 'tech.md', 'spec-task-build.kiro.hook']) assert.ok(await p.locator('summary', { hasText: f }).count(), `lists ${f}`)
+  await p.locator('summary', { hasText: 'Build check on spec task completion' }).click()
+  assert.match(await p.getByLabel('Contents of .kiro/hooks/spec-task-build.kiro.hook').textContent(), /"fileEdited"/)
+  await p.locator('summary', { hasText: 'User stories and acceptance criteria' }).click()
+  assert.match(await p.getByLabel('Contents of .kiro/specs/homestead/requirements.md').textContent(), /# Requirements: Homestead/)
+  console.log('PASS built with kiro page')
   console.log('OK')
 } catch (e) { console.error('FAIL', e.message); errs.push('assert') }
 console.log('console errors:', errs); await b.close(); srv.kill(); process.exit(errs.length ? 1 : 0)

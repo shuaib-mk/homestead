@@ -8,6 +8,43 @@ From 1994 to 2009 GeoCities gave millions of people their first home on the web:
 
 ![Landing](docs/screenshots/landing-1440.png)
 
+**The flow at 390 px wide.** Five real frames from `node scripts/demo-strip.mjs`: land, claim an address, the builder, a published page, and the in-app Built with Kiro page. This is a still screenshot strip, not an animation: no screen recorder or GIF encoder is installed where this was built, so no GIF is claimed.
+
+![Screenshot strip: landing, claim, builder, published page, Built with Kiro](docs/screenshots/demo-strip.png)
+
+## 60-second demo script
+
+Open the [live site](https://homesteadd.vercel.app) (demo mode, nothing to sign in to). Times are a guide.
+
+| Time | Do | Say |
+|---|---|---|
+| 0:00 | Land on `/`. Scroll to the six neighbourhoods. | GeoCities closed in 2009. This brings the personal homepage back, and fixes the part that hurt: the page is yours. |
+| 0:10 | **Claim your address**, pick Soho, type a name, choose the Band template, **Claim this address**. | An address is `/<neighbourhood>/<name>`. Availability is checked as you type. |
+| 0:20 | In the builder add a Guestbook and a Hit counter, drag one block up, change the theme and accent. | One renderer draws this preview, the public page and the export. |
+| 0:35 | **Publish**, then **View page**. Sign the guestbook, watch the counter tick. | Spam checks run in the browser and, with Supabase, in SQL. |
+| 0:45 | Press **Export my page**, open the saved file with the network off. | One file, fonts and pictures inside, works offline. |
+| 0:52 | Open **Explore** and press **Surprise me**, then the footer link **Built with Kiro**. | The specs, steering and hook that built this are on the site as plain text. |
+
+## Architecture
+
+```mermaid
+flowchart LR
+  subgraph Browser
+    UI[React pages: Landing, Explore, Claim, Builder, Public, Text, Box, Built with Kiro]
+    R[BlockRenderer<br/>one renderer]
+    UI --> R
+    EX[Exporter: HTML, fonts, zip, QR<br/>lazy chunks]
+    R --> EX
+    UI --> REPO{{Repo interface}}
+  end
+  REPO -->|no env vars| LOCAL[(localRepo<br/>localStorage, demo mode)]
+  REPO -->|VITE_SUPABASE_*| SB[supabaseRepo]
+  SB --> RPC[RPCs with owner edit token]
+  RPC --> PG[(Postgres + RLS<br/>5 migrations)]
+  KIRO[.kiro specs, steering, hook] -.->|bundled as text at build| UI
+```
+
+
 ## Features
 
 - Landing page that tells the story, six neighbourhoods and sample homesteads
@@ -32,6 +69,7 @@ From 1994 to 2009 GeoCities gave millions of people their first home on the web:
 - Opt-in page extras (off by default, skipped for reduced motion): cursor trail and a skippable dial-up loading screen. Every page shows a Last updated date and a visitor number ribbon
 - Export and ownership: an edit key you can show, copy, download as a file or scan as a QR code (made by our own generator), and restore in another browser; a backup zip (page, JSON backup, README) from our own zip writer; import from that zip, the saved HTML page or the JSON; guestbook CSV; a printable moving-box label at `/<neighbourhood>/<name>/box` and a text-only view at `/<neighbourhood>/<name>/text`; per-page language with right-to-left layout for Arabic, Hebrew, Persian and Urdu
 - Community: owners mark entries seen, hide, pin and reply; visitors react with pixel stamps and stamp a guest passport; neighbours list with mutual links, a pinned bulletin per neighbourhood, random postcards, Cool Sites of the Week and leaderboards on Explore, a Share button on every page
+- Built with Kiro: an in-app page at `/built-with-kiro`, linked from every footer, that shows the specs, steering files and hook as plain text (read from `.kiro/` at build time, a lazy chunk)
 - Accessibility: Reduce motion and High contrast toggles in the header (saved in the browser, starting from your system setting), keyboard focus kept in place after deletes, and an automated axe-core audit and visual regression check in CI
 
 ![Builder](docs/screenshots/builder-1440.png)
@@ -48,6 +86,7 @@ Data goes through one `Repo` interface with two implementations: `localRepo` (lo
 - **Specs:** `.kiro/specs/homestead/` holds `requirements.md` (user stories with acceptance criteria), `design.md` and `tasks.md`, the build order ticked off as work landed.
 - **Steering:** `.kiro/steering/product.md`, `design.md` and `tech.md` keep product voice, design rules (no emoji icons, pixel font for headings and labels only) and stack conventions consistent.
 - **Hook:** `.kiro/hooks/spec-task-build.kiro.hook` runs `npm run build` whenever a task in `tasks.md` is ticked.
+- **On the site:** all of the above are shown at `/built-with-kiro` (in-app page, text copied from `.kiro/` when the site is built).
 - **MCP:** none configured, so the database schema is written as SQL in `supabase/migrations/` instead of being applied through an MCP server. The migrations were checked against an in-process Postgres (PGlite) instead. See `DECISIONS.md`.
 - **Autonomous build:** Kiro sub-agents implemented the plan feature by feature from the specs, ran the build, tests and Playwright scripts after each one, and kept `QA.md`, `STATUS.md` and `DECISIONS.md` current.
 
@@ -74,15 +113,15 @@ Leave both unset for **demo mode** (everything in the visitor's browser). Set bo
 
 ### Supabase mode and security
 
-Apply the migrations in `supabase/migrations/` in filename order: `20250101000000_init.sql`, then `20250102000000_owner_edit_token.sql`, then `20250103000001_guestbook_rate_limit.sql`, then `20250104000001_community.sql`, then `20250105000001_edit_key_check.sql`. The second one replaces the open update/delete rules with an owner edit token. At claim, the browser makes a random token, keeps it in localStorage and stores only its SHA-256 hash. Saving a page and deleting a guestbook entry go through RPCs (`update_homestead`, `delete_guestbook_entry`) that check the token. The anon role cannot update or delete rows directly and cannot read the hash.
+Apply the migrations in `supabase/migrations/` in filename order: `20250101000000_init.sql`, then `20250102000000_owner_edit_token.sql`, then `20250103000001_guestbook_rate_limit.sql`, then `20250104000001_community.sql`, then `20250105000001_edit_key_check.sql`, then `20250106000001_review_fixes.sql`, then `20250107000001_seed_guestbook.sql` (a security-definer `seed_guestbook_entries` for the sample pages, which only writes to token-less pages with no entries, plus clearing a bulletin from an unpublished page). The second one replaces the open update/delete rules with an owner edit token. At claim, the browser makes a random token, keeps it in localStorage and stores only its SHA-256 hash. Saving a page and deleting a guestbook entry go through RPCs (`update_homestead`, `delete_guestbook_entry`) that check the token. The anon role cannot update or delete rows directly and cannot read the hash.
 
-**Edit key.** The builder's Theme tab shows the token as an edit key (`homestead-key:1:...`) you can copy, download as a key file or show as a QR code. Keep it somewhere private: **anyone who has the key can edit the page**. The key is stored only in your browser; the server keeps only the hash and cannot show it again. To edit from another browser, open `/build/<neighbourhood>/<name>` there and choose "I have an edit key". The fifth migration adds `check_edit_token(hid, token)`, which answers true or false (never the hash) and is rate limited to 10 checks per page per 10 minutes and 50 per day. In demo mode pages live in one browser, so the key only restores ownership in that same browser.
+**Edit key.** The builder's Theme tab shows the token as an edit key (`homestead-key:1:...`) you can copy, download as a key file or show as a QR code. Keep it somewhere private: **anyone who has the key can edit the page**. The key is stored only in your browser; the server keeps only the hash and cannot show it again. To edit from another browser, open `/build/<neighbourhood>/<name>` there and choose "I have an edit key". The fifth migration adds `check_edit_token(hid, token)`, which answers true or false (never the hash) and has no rate limit (the token is 256 random bits, and a per-page quota would let anyone lock the owner out of restore; the first version had one and `20250106000001` removed it). In demo mode pages live in one browser, so the key only restores ownership in that same browser.
 
 What this cannot protect: if you lose the key and clear browser storage, the page can no longer be edited (export your page to keep a copy). Anyone who gets the key is the owner. Anyone can still claim a free address, post guestbook entries within the length limits (the signing cooldown is client-side), and bump counters. Sample pages have no token and are read-only. Pages claimed before the second migration become read-only. Details are in `.kiro/specs/homestead/design.md` and `BLOCKERS.md`.
 
 On first load against a database, the app inserts the five sample homesteads, their guestbook entries and starting counters if they are missing. This is safe to repeat.
 
-The fourth migration (community) adds owner moderation RPCs (`set_entry_flags`, `reply_to_entry`, `list_guestbook_owner`, `set_bulletin`, all token checked) and anonymous RPCs for reactions and passport stamps (`react_to_entry`, `stamp_page`) that validate input and rate limit per page (30 reactions and 10 stamps per 10 minutes). Hidden guestbook entries are not readable by anon. Visitors can no longer insert moderation columns.
+The fourth migration (community) adds owner moderation RPCs (`set_entry_flags`, `reply_to_entry`, `list_guestbook_owner`, `set_bulletin`, all token checked; note a token costs nothing to get, because claiming a free address is anonymous, so the bulletin can be replaced by anyone who has published a page in that neighbourhood) and anonymous RPCs for reactions and passport stamps (`react_to_entry`, `stamp_page`) that validate input and rate limit per page (30 reactions and 10 stamps per 10 minutes). Reaction counts are not trustworthy: a script can raise any count. The limiters take a per-scope advisory lock so parallel requests cannot exceed a quota. Hidden guestbook entries are not readable by anon. Visitors can no longer insert moderation columns.
 
 The third migration adds a server-side guestbook guard: the same spam rules as the browser (more than 2 links, mostly a link, one character 12+ times in a row, one word 4+ times in a row) and a rate limit of 10 entries per page per 10 minutes and 100 per day. It is per page, not per visitor, because visitors are anonymous. Optional cleanup of old rate events: enable `pg_cron` and run `select cron.schedule('homestead-rate-cleanup', '17 * * * *', $$select public.cleanup_guestbook_rate_events()$$);`. Without it the trigger prunes on its own.
 
@@ -101,14 +140,14 @@ Test the migrations without a Supabase project: `node scripts/migration-test.mjs
 
 ## Checks
 
-`npm run build`, `node scripts/budget.mjs` (bundle size; counts chunks the HTML preloads as part of the entry), `npm test`, `node scripts/migration-test.mjs`, `node scripts/zip-crosscheck.mjs` (our zip against Python's zipfile), `node scripts/a11y.mjs` (axe-core at 390 and 1440, keyboard focus checks), `node scripts/visual.mjs` (pixel diff against `docs/visual/`; `--update` rewrites the baselines after an intended design change), then the browser scripts `smoke`, `e2e-public`, `e2e-builder`, `qa` (all run in CI). `node scripts/prod-check.mjs [url]` checks the live site. `scripts/qr-crosscheck.mjs` compares the QR generator with the Python `qrcode` library and decodes with OpenCV (needs `pip install qrcode opencv-python-headless numpy`, so it is not in CI). `node scripts/sitemap.mjs` and `node scripts/og-png.mjs` regenerate `public/sitemap.xml` and `public/og.png`.
+`npm run build`, `node scripts/budget.mjs` (bundle size; counts chunks the HTML preloads as part of the entry), `npm test`, `node scripts/migration-test.mjs`, `node scripts/zip-crosscheck.mjs` (our zip against Python's zipfile), `node scripts/a11y.mjs` (axe-core at 390 and 1440, keyboard focus checks), `node scripts/demo-strip.mjs` (rebuilds the README screenshot strip), `node scripts/visual.mjs` (pixel diff against `docs/visual/`; `--update` rewrites the baselines after an intended design change), then the browser scripts `smoke`, `e2e-public`, `e2e-builder`, `qa` (all run in CI). `node scripts/prod-check.mjs [url]` checks the live site. `scripts/qr-crosscheck.mjs` compares the QR generator with the Python `qrcode` library and decodes with OpenCV (needs `pip install qrcode opencv-python-headless numpy`, so it is not in CI). `node scripts/sitemap.mjs` and `node scripts/og-png.mjs` regenerate `public/sitemap.xml` and `public/og.png`.
 
 ## Deploy to Vercel
 
 1. Push the repo to GitHub. In Vercel choose **Add New > Project**, import `shuaib-mk/homestead`, framework preset **Vite**.
 2. Build command `npm run build`. Output directory `dist`. Install command `npm install`.
 3. Environment variables: none are required. To use Supabase add `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` (Project settings > API) for Production and Preview.
-4. Supabase only: create a project, open the SQL editor, and run the two migration files in order (`20250101000000_init.sql`, then `20250102000000_owner_edit_token.sql`). Then redeploy so the build picks up the env vars.
+4. Supabase only: create a project, open the SQL editor, and run the five migration files in filename order (see Supabase mode above). Then redeploy so the build picks up the env vars.
 5. Deploy. `vercel.json` rewrites every path to `index.html`, so deep links like `/soho/lenses-by-mara` work.
 6. To stay in demo mode, leave both variables unset (or delete them and redeploy). The variables are read at build time, so any change needs a redeploy.
 7. Verify: open the live URL, claim an address, edit, publish, sign the guestbook, reload and check the counter.
@@ -120,8 +159,8 @@ Test the migrations without a Supabase project: `node scripts/migration-test.mjs
 - [x] Live URL: https://homesteadd.vercel.app (deep links such as `/soho/lenses-by-mara` and the 404 page work)
 - [ ] If using Supabase: migrations applied in order, env vars set, one click-through of claim, save, sign, delete entry
 - [x] Run `npm run build`, `npm test` and the scripts in `scripts/`; see `QA.md`
-- [ ] Demo video notes: land, claim an address, add and reorder blocks, change the theme, publish, sign the guestbook, watch the counter tick, hop the webring, export and open the file; mention the Kiro specs, steering and hook
-- [ ] Add the video link to this README
+- [x] Demo script: see the 60-second demo script above (land, claim, build, publish, sign, export, Built with Kiro)
+- [ ] Demo video: none recorded (no recorder available here); add a link here if you record one
 
 ## More
 
