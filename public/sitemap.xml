@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://homesteadd.vercel.app/</loc></url>
+  <url><loc>https://homesteadd.vercel.app/explore</loc></url>
+  <url><loc>https://homesteadd.vercel.app/new</loc></url>
+  <url><loc>https://homesteadd.vercel.app/explore?hood=siliconvalley</loc></url>
+  <url><loc>https://homesteadd.vercel.app/explore?hood=heartland</loc></url>
+  <url><loc>https://homesteadd.vercel.app/explore?hood=soho</loc></url>
+  <url><loc>https://homesteadd.vercel.app/explore?hood=sunsetstrip</loc></url>
+  <url><loc>https://homesteadd.vercel.app/explore?hood=enchantedforest</loc></url>
+  <url><loc>https://homesteadd.vercel.app/explore?hood=motorcity</loc></url>
+  <url><loc>https://homesteadd.vercel.app/siliconvalley/nullpointer</loc></url>
+  <url><loc>https://homesteadd.vercel.app/soho/lenses-by-mara</loc></url>
+  <url><loc>https://homesteadd.vercel.app/sunsetstrip/the-static-hearts</loc></url>
+  <url><loc>https://homesteadd.vercel.app/heartland/nana-june</loc></url>
+  <url><loc>https://homesteadd.vercel.app/enchantedforest/fern-and-flame</loc></url>
+</urlset>

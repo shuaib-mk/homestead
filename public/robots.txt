@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /build/
+Disallow: /errors
+
+Sitemap: https://homesteadd.vercel.app/sitemap.xml

@@ -1,0 +1,27 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: node scripts/budget.mjs
+      - run: npm test
+      - run: node scripts/migration-test.mjs
+      - run: npx playwright install --with-deps chromium
+      # each browser script starts its own vite preview server
+      - run: node scripts/e2e-public.mjs
+      - run: node scripts/e2e-builder.mjs
+      - run: node scripts/qa.mjs
+      - run: node scripts/smoke.mjs
