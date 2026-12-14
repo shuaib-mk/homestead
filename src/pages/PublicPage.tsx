@@ -59,7 +59,7 @@ export default function PublicPage() {
           <Link to={`/build/${state.neighbourhood}/${state.name}`} className="btn btn-paper"><Pencil aria-hidden size={16} /> Edit this page</Link>
         </div>
       )}
-      <HomesteadView homestead={state} hood={hood} views={views} />
+      <HomesteadView homestead={state} hood={hood} views={views} live />
     </>
   )
 }

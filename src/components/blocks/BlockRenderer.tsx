@@ -4,6 +4,9 @@ import HitCounter from './HitCounter'
 import {
   ColumnsBlock, ConstructionBlock, DividerBlock, GalleryBlock, HeaderBlock, ImageBlock, LinkListBlock, StampsBlock, TextBlock,
 } from './SimpleBlocks'
+import {
+  AvatarBlock, BookmarksBlock, ButtonsBlock, CountdownBlock, GuestMapBlock, LinkCardBlock, MoodBlock, NowPageBlock, NowPlayingBlock, PollBlock, QuoteBlock, RecipeBlock, SoundBlock, Top8Block,
+} from './NewBlocks'
 import type { BlockCtx } from './types'
 import WebringBlock from './WebringBlock'
 
@@ -22,5 +25,19 @@ export default function BlockRenderer({ block, ctx }: { block: Block; ctx: Block
     case 'construction': return <ConstructionBlock block={block} />
     case 'stamps': return <StampsBlock block={block} />
     case 'columns': return <ColumnsBlock block={block} />
+    case 'nowplaying': return <NowPlayingBlock block={block} />
+    case 'quote': return <QuoteBlock block={block} ctx={ctx} />
+    case 'mood': return <MoodBlock block={block} />
+    case 'countdown': return <CountdownBlock block={block} ctx={ctx} />
+    case 'recipe': return <RecipeBlock block={block} />
+    case 'bookmarks': return <BookmarksBlock block={block} />
+    case 'top8': return <Top8Block block={block} ctx={ctx} />
+    case 'nowpage': return <NowPageBlock block={block} />
+    case 'poll': return <PollBlock block={block} ctx={ctx} />
+    case 'guestmap': return <GuestMapBlock block={block} />
+    case 'linkcard': return <LinkCardBlock block={block} />
+    case 'avatar': return <AvatarBlock block={block} />
+    case 'buttons': return <ButtonsBlock block={block} />
+    case 'sound': return <SoundBlock block={block} ctx={ctx} />
   }
 }

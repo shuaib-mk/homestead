@@ -9,7 +9,7 @@ describe('filterBlocks', () => {
   })
   it('matches label and hint, case-insensitively', () => {
     expect(filterBlocks('PICTURE')).toEqual(expect.arrayContaining(['image', 'gallery', 'columns']))
-    expect(filterBlocks('guest')).toEqual(['guestbook'])
+    expect(filterBlocks('guest')).toEqual(['guestbook', 'guestmap'])
   })
   it('returns nothing for gibberish', () => {
     expect(filterBlocks('zzzzqq')).toEqual([])
