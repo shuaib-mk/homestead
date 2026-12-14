@@ -74,8 +74,9 @@ export const localRepo: Repo = {
   async saveHomestead(h) {
     const all = homesteads()
     if (!all.some((x) => x.id === h.id)) throw new RepoError('That homestead no longer exists.')
-    write('homesteads', all.map((x) => (x.id === h.id ? h : x)))
-    return h
+    const saved: Homestead = { ...h, theme: { ...h.theme, updatedAt: new Date().toISOString() } }
+    write('homesteads', all.map((x) => (x.id === h.id ? saved : x)))
+    return saved
   },
 
   isOwner(id) {

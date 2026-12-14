@@ -132,11 +132,12 @@ export function createSupabaseRepo(url: string, anonKey: string): Repo {
     async saveHomestead(h) {
       const token = getToken(h.id)
       if (!token) throw new RepoError('This browser does not hold the edit key for this page, so it cannot be changed here.')
+      const saved: Homestead = { ...h, theme: { ...h.theme, updatedAt: new Date().toISOString() } }
       const { error } = await db.rpc('update_homestead', {
-        hid: h.id, token, p_title: h.title, p_theme: h.theme, p_blocks: h.blocks, p_published: h.published,
+        hid: h.id, token, p_title: h.title, p_theme: saved.theme, p_blocks: h.blocks, p_published: h.published,
       })
       if (error) fail('save your page', error)
-      return h
+      return saved
     },
 
     isOwner: (id) => getToken(id) !== null,

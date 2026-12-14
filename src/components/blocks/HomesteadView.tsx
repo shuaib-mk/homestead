@@ -4,14 +4,17 @@ import { blockWrap } from '../../lib/blockStyle'
 import { pageStyle } from '../../lib/theme'
 import type { Homestead, Neighbourhood } from '../../types'
 import BlockRenderer from './BlockRenderer'
+import { CursorTrail, DialUp, PageMeta } from './PageExtras'
 import StreetSign from './StreetSign'
 
 /** The themed page: street sign, blocks, footer. Used by the public route and the builder preview. */
-export default function HomesteadView({ homestead, hood, views }: { homestead: Homestead; hood: Neighbourhood; views: number | null }) {
+export default function HomesteadView({ homestead, hood, views, live = false }: { homestead: Homestead; hood: Neighbourhood; views: number | null; /** True on the public page: turns on the opt-in cursor trail and dial-up screen. */ live?: boolean }) {
   const firstHeaderId = homestead.blocks.find((b) => b.type === 'header')?.id
   const ctx = { homestead, hood, views, firstHeaderId }
   return (
     <div className="hs-page @container px-4 py-8 sm:py-12" style={pageStyle(hood, homestead.theme)}>
+      {live && homestead.theme.dialup && <DialUp homesteadId={homestead.id} />}
+      {live && homestead.theme.cursorTrail && <CursorTrail />}
       <div className="mx-auto grid max-w-2xl gap-5">
         <StreetSign hood={hood} name={homestead.name} />
         {!firstHeaderId && <h1 className="sr-only">{homestead.title}</h1>}
@@ -26,6 +29,7 @@ export default function HomesteadView({ homestead, hood, views }: { homestead: H
         {homestead.blocks.length === 0 && (
           <div className="hs-card bg-white p-6 text-center">This page has no blocks yet.</div>
         )}
+        <PageMeta homestead={homestead} views={views} />
         <p className="pb-2 text-center">
           <Link to="/new" className="hs-pill"><Hammer aria-hidden size={16} /> A Homestead page. Build yours</Link>
         </p>

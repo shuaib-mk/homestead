@@ -95,6 +95,7 @@ export function LinkListBlock({ block }: { block: Of<'linklist'> }) {
 
 const DIVIDERS: Record<Of<'divider'>['style'], string> = {
   line: 'hs-div-line', dots: 'hs-div-dots', rainbow: 'hs-div-rainbow', zigzag: 'hs-div-zigzag',
+  dashed: 'hs-div-dashed', checker: 'hs-div-checker', wave: 'hs-div-wave', stars: 'hs-div-stars',
 }
 export function DividerBlock({ block }: { block: Of<'divider'> }) {
   return <div role="separator" className={`h-4 ${DIVIDERS[block.style] ?? DIVIDERS.line}`} />

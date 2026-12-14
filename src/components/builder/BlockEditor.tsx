@@ -1,37 +1,15 @@
 import { Link2, Plus, Trash2 } from 'lucide-react'
-import { useId, useState, type ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { checkLinks, type LinkResult } from '../../lib/linkCheck'
-import { safeUrl } from '../../lib/safeUrl'
 import type { Block, BlockSpacing, DividerStyle } from '../../types'
 import { STAMPS } from '../blocks/stamps'
 import { BLOCK_META } from './blockMeta'
 import ColorField from './ColorField'
+import { Field, TextInput, urlError } from './fields'
 import ImageSource from './ImageSource'
+import { Avatar, Bookmarks, Buttons, Countdown, GuestMap, LinkCard, Mood, NowPage, NowPlaying, Poll, Quotes, Recipe, SoundEd, Top8 } from './NewBlockEditors'
 
 type Of<T extends Block['type']> = Extract<Block, { type: T }>
-
-function Field({ label, hint, error, children }: { label: string; hint?: string; error?: string; children: (p: { id: string; describedBy?: string }) => ReactNode }) {
-  const id = useId()
-  const dId = `${id}-d`
-  const describedBy = error || hint ? dId : undefined
-  return (
-    <div>
-      <label htmlFor={id} className="mb-1 block font-display text-xs uppercase">{label}</label>
-      {children({ id, describedBy })}
-      {(error || hint) && <p id={dId} className={`mt-1 text-sm ${error ? 'font-medium text-red-700' : 'text-neutral-700'}`}>{error ?? hint}</p>}
-    </div>
-  )
-}
-
-function TextInput({ label, value, onChange, max = 120, hint, error, placeholder }: { label: string; value: string; onChange: (v: string) => void; max?: number; hint?: string; error?: string; placeholder?: string }) {
-  return (
-    <Field label={label} hint={hint} error={error}>
-      {({ id, describedBy }) => <input id={id} className="field" value={value} maxLength={max} placeholder={placeholder} aria-invalid={!!error} aria-describedby={describedBy} onChange={(e) => onChange(e.target.value)} />}
-    </Field>
-  )
-}
-
-const urlError = (v: string) => (v.trim() && !safeUrl(v) ? 'Use a full web address that starts with https:// or http://' : undefined)
 
 function Header({ b, set }: { b: Of<'header'>; set: (b: Block) => void }) {
   return (<>
@@ -103,6 +81,7 @@ function LinkList({ b, set }: { b: Of<'linklist'>; set: (b: Block) => void }) {
 
 const DIVIDER_STYLES: { id: DividerStyle; label: string }[] = [
   { id: 'line', label: 'Line' }, { id: 'dots', label: 'Dots' }, { id: 'rainbow', label: 'Rainbow' }, { id: 'zigzag', label: 'Zigzag' },
+  { id: 'dashed', label: 'Dashed' }, { id: 'checker', label: 'Checker' }, { id: 'wave', label: 'Wave' }, { id: 'stars', label: 'Crosses' },
 ]
 
 function Divider({ b, set }: { b: Of<'divider'>; set: (b: Block) => void }) {
@@ -205,6 +184,20 @@ export default function BlockEditor({ block, onChange, pageBytes = 0 }: { block:
     case 'construction': body = <TextInput label="Message" value={block.message} max={80} onChange={(message) => onChange({ ...block, message })} />; break
     case 'stamps': body = <Stamps b={block} set={onChange} />; break
     case 'columns': body = <Columns b={block} set={onChange} pageBytes={pageBytes} />; break
+    case 'nowplaying': body = <NowPlaying b={block} set={onChange} />; break
+    case 'quote': body = <Quotes b={block} set={onChange} />; break
+    case 'mood': body = <Mood b={block} set={onChange} />; break
+    case 'countdown': body = <Countdown b={block} set={onChange} />; break
+    case 'recipe': body = <Recipe b={block} set={onChange} />; break
+    case 'bookmarks': body = <Bookmarks b={block} set={onChange} />; break
+    case 'top8': body = <Top8 b={block} set={onChange} />; break
+    case 'nowpage': body = <NowPage b={block} set={onChange} />; break
+    case 'poll': body = <Poll b={block} set={onChange} />; break
+    case 'guestmap': body = <GuestMap b={block} set={onChange} />; break
+    case 'linkcard': body = <LinkCard b={block} set={onChange} />; break
+    case 'avatar': body = <Avatar b={block} set={onChange} />; break
+    case 'buttons': body = <Buttons b={block} set={onChange} />; break
+    case 'sound': body = <SoundEd b={block} set={onChange} />; break
   }
   return (
     <section aria-label={`${label} settings`} className="grid gap-4">

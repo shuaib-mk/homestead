@@ -1,6 +1,8 @@
 import { Dices, ChevronLeft, ChevronRight, ExternalLink, HardHat, ImageOff, Link2, type LucideIcon } from 'lucide-react'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
+import BlockRenderer from '../components/blocks/BlockRenderer'
+import { PageMeta } from '../components/blocks/PageExtras'
 import { getStamp } from '../components/blocks/stamps'
 import type { Block, GuestbookEntry, Homestead, Neighbourhood } from '../types'
 import { blockWrap } from './blockStyle'
@@ -19,6 +21,8 @@ export interface ExportOptions {
   css: string
   /** Where the live site lives, used for webring and "sign the live guestbook" links. */
   origin: string
+  /** Clock for date-based blocks (quote of the day, countdown). Defaults to now. */
+  now?: Date
 }
 
 export function esc(s: string): string {
@@ -47,7 +51,10 @@ function img(url: string, alt: string): string {
   return `<img src="${esc(src)}" alt="${esc(alt)}" loading="lazy" class="block h-full w-full object-cover">`
 }
 
-const DIVIDERS: Record<string, string> = { line: 'hs-div-line', dots: 'hs-div-dots', rainbow: 'hs-div-rainbow', zigzag: 'hs-div-zigzag' }
+const DIVIDERS: Record<string, string> = {
+  line: 'hs-div-line', dots: 'hs-div-dots', rainbow: 'hs-div-rainbow', zigzag: 'hs-div-zigzag',
+  dashed: 'hs-div-dashed', checker: 'hs-div-checker', wave: 'hs-div-wave', stars: 'hs-div-stars',
+}
 const H = 'style="font-family:var(--hs-heading)"'
 
 function renderBlock(b: Block, o: ExportOptions, firstHeaderId: string | undefined): string {
@@ -118,6 +125,11 @@ function renderBlock(b: Block, o: ExportOptions, firstHeaderId: string | undefin
         : stamps.map(({ label, Icon }, i) => `<span title="${esc(label)}" role="img" aria-label="${esc(label)}" class="hs-stamp" style="transform:rotate(${((i * 37) % 9) - 4}deg)">${icon(Icon, 28, { strokeWidth: 2.5 })}</span>`).join('')
       return `<div class="hs-card flex flex-wrap justify-center gap-3 bg-white p-4">${inner}</div>`
     }
+    default: {
+      // v2 blocks share one React renderer with the live page, so the saved copy cannot drift from it.
+      const ctx = { homestead, hood, views: o.views, firstHeaderId, now: o.now ?? new Date(), origin: o.origin, staticCopy: true }
+      return renderToStaticMarkup(createElement(BlockRenderer, { block: b, ctx }))
+    }
   }
 }
 
@@ -155,6 +167,7 @@ ${sign}
 ${firstHeaderId ? '' : `<h1 class="sr-only">${esc(homestead.title)}</h1>`}
 ${blocks}
 ${empty}
+${renderToStaticMarkup(createElement(PageMeta, { homestead, views: o.views }))}
 <p class="pb-2 text-center text-sm">Saved copy of <a class="underline font-bold" href="${esc(`${o.origin}/${hood.slug}/${homestead.name}`)}">/${esc(hood.slug)}/${esc(homestead.name)}</a> on Homestead.</p>
 </div>
 </div>

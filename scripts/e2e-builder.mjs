@@ -89,7 +89,7 @@ try {
   await p.getByRole('button', { name: 'Sign the guestbook' }).click(); await p.waitForTimeout(400)
 
   // preview matches public: compare normalised text content of the page
-  const grab = (pg) => pg.locator('.hs-page').evaluate((el) => el.innerText.replace(/\s+/g, ' ').replace(/\d{6}/, '').replace('Thanks for signing! ', '').trim())
+  const grab = (pg) => pg.locator('.hs-page').evaluate((el) => el.innerText.replace(/\s+/g, ' ').replace(/\d{6}/, '').replace(/Visitor no\. [\d,]+/i, 'Visitor no.').replace('Thanks for signing! ', '').trim())
   const previewText = await grab(p)
   const norm = (st) => st.split(';').map((x) => x.trim()).filter(Boolean).sort().join(';')
   const previewStyle = norm(await p.locator('.hs-page').getAttribute('style'))
@@ -316,6 +316,103 @@ try {
     assert.ok(await p.getByRole('heading', { name: 'Keyboard shortcuts' }).isVisible())
     await p.keyboard.press('Escape'); await p.waitForTimeout(150)
     assert.ok(!(await p.getByRole('heading', { name: 'Keyboard shortcuts' }).isVisible()))
+
+    // ---- new blocks: add, edit, preview, live page, saved copy ----
+    const aside = p.locator('aside')
+    const addNew = async (label) => { await show('Blocks'); await p.getByRole('button', { name: `Add ${label} block`, exact: true }).click(); if (W >= 1024) await p.getByRole('tab', { name: 'Selected block' }).click(); await p.waitForTimeout(150) }
+    const before3 = (await names()).length
+    for (const l of ['Now playing', 'Quote of the day', 'Mood and status', 'Countdown', 'Recipe card', 'Bookmark shelf', 'Top 8 friends', 'Now page', 'Poll', 'Guest map', 'YouTube or Spotify card', 'Pixel avatar', '88x31 buttons', 'Sound toggle']) {
+      await addNew(l)
+      if (l === 'Now playing') await aside.getByLabel('Song').fill('Test Song - Test Artist')
+      if (l === 'Quote of the day') await aside.getByLabel('Quotes').fill('quote-one\nquote-two')
+      if (l === 'Mood and status') await aside.getByLabel('Mood', { exact: true }).fill('Cosy')
+      if (l === 'Countdown') { await aside.getByLabel('What are you counting down to?').fill('Launch day'); await aside.getByLabel('Date').fill('2099-01-01') }
+      if (l === 'Recipe card') await aside.getByLabel('Recipe name').fill('Tomato soup')
+      if (l === 'Bookmark shelf') await aside.getByLabel('Note').fill('shelf-note')
+      if (l === 'Top 8 friends') await aside.getByLabel('Name').fill('Neighbour Mara')
+      if (l === 'Poll') assert.match(await aside.textContent(), /Votes are stored in each visitor's own browser/)
+      if (l === 'Guest map') assert.match(await aside.textContent(), /does not collect visitors' locations/)
+      if (l === 'YouTube or Spotify card') {
+        await aside.getByLabel('YouTube or Spotify address').fill('https://evil.test/x')
+        assert.match(await aside.textContent(), /Paste an https:\/\/ link from youtube\.com/)
+        await aside.getByLabel('YouTube or Spotify address').fill('https://youtu.be/dQw4w9WgXcQ')
+        await aside.getByLabel('Title', { exact: true }).fill('Card song')
+      }
+      if (l === 'Pixel avatar') {
+        const cv = p.getByTestId('avatar-canvas')
+        await cv.scrollIntoViewIfNeeded()
+        await cv.focus()
+        await p.keyboard.press('Space'); await p.keyboard.press('ArrowRight'); await p.keyboard.press('Space')
+        const bx = await cv.boundingBox()
+        await p.mouse.move(bx.x + bx.width * 0.3, bx.y + bx.height * 0.5); await p.mouse.down(); await p.mouse.move(bx.x + bx.width * 0.6, bx.y + bx.height * 0.5, { steps: 6 }); await p.mouse.up()
+        await aside.getByLabel('Alt text').fill('Me as pixels')
+      }
+      if (l === '88x31 buttons') { await aside.getByLabel('Text', { exact: true }).fill('Mine'); }
+    }
+    assert.equal((await names()).length, before3 + 14)
+    await show('Blocks')
+    await p.getByLabel('Search blocks').fill('')
+    // dividers
+    await addNew('Divider'); for (const d of ['Dashed', 'Checker', 'Wave', 'Crosses']) await aside.getByRole('button', { name: d, exact: true }).click()
+
+    // theme extras are off by default, then switched on
+    await show('Theme')
+    assert.equal(await p.getByRole('switch', { name: /Cursor trail/ }).getAttribute('aria-checked'), 'false')
+    assert.equal(await p.getByRole('switch', { name: /Dial-up/ }).getAttribute('aria-checked'), 'false')
+    await p.getByRole('switch', { name: /Cursor trail/ }).click(); await p.getByRole('switch', { name: /Dial-up/ }).click()
+    assert.equal(await p.getByRole('switch', { name: /Cursor trail/ }).getAttribute('aria-checked'), 'true')
+
+    // preview shows them all, with no embedded frames
+    await show('Preview')
+    const pv = p.getByTestId('preview-frame')
+    for (const t of ['Test Song - Test Artist', 'Cosy', 'Launch day', 'Tomato soup', 'shelf-note', 'Neighbour Mara', 'Card song', 'Mine', 'Visitor no.', 'Last updated']) await pv.getByText(t).first().waitFor({ timeout: 4000 })
+    assert.match(await pv.getByText(/quote-(one|two)/).first().textContent(), /quote-/)
+    assert.equal(await pv.locator('iframe').count(), 0)
+    assert.ok((await pv.locator('img[alt="Me as pixels"]').getAttribute('src')).startsWith('data:image/png;base64,'), 'avatar saved as a PNG data URL')
+    assert.equal(await pv.getByTestId('cursor-trail').count(), 0, 'trail not in builder preview')
+    await p.waitForTimeout(1300)
+    assert.match(await p.getByRole('status').filter({ hasText: /Saved/ }).first().textContent(), /Saved/)
+
+    // live page: dial-up skips on any key, trail follows the pointer, poll keeps one vote, sound is opt in
+    await p.evaluate(() => sessionStorage.clear())
+    await p.goto(`${B}/soho/${nm}`); await p.waitForTimeout(700)
+    await p.getByRole('dialog', { name: 'Connecting' }).waitFor({ timeout: 3000 })
+    await p.keyboard.press('x'); await p.waitForTimeout(250)
+    assert.equal(await p.getByRole('dialog', { name: 'Connecting' }).count(), 0, 'any key skips dial-up')
+    for (let i = 0; i < 8; i++) await p.mouse.move(100 + i * 25, 200 + i * 5)
+    assert.ok((await p.locator('.hs-trail').count()) > 0, 'cursor trail dots')
+    await p.getByRole('button', { name: 'Crisps' }).scrollIntoViewIfNeeded()
+    await p.getByRole('button', { name: 'Crisps' }).click()
+    await p.getByText('(your vote)').waitFor()
+    assert.equal(await p.getByRole('button', { name: 'Biscuits' }).count(), 0, 'cannot vote twice')
+    await p.reload(); await p.waitForTimeout(500); await p.keyboard.press('x')
+    await p.getByText('(your vote)').waitFor()
+    const snd = p.getByRole('button', { name: /^Play chiptune/ })
+    await snd.scrollIntoViewIfNeeded()
+    assert.equal(await snd.getAttribute('aria-pressed'), 'false', 'sound is off until asked')
+    await snd.click(); await p.getByRole('button', { name: /^Stop chiptune/ }).waitFor({ timeout: 3000 })
+    await p.getByRole('button', { name: /^Stop chiptune/ }).click()
+    assert.equal(await p.locator('iframe').count(), 0)
+    const card = p.locator('a[href="https://youtu.be/dQw4w9WgXcQ"]'); assert.equal(await card.getAttribute('rel'), 'noopener noreferrer')
+    assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), `public overflow at ${W}`)
+    // reduced motion turns both extras off
+    const rm = await b.newContext({ viewport: { width: W, height: 900 }, reducedMotion: 'reduce' }); const rp = await rm.newPage()
+    await rp.addInitScript((data) => { for (const [k, v] of Object.entries(data)) localStorage.setItem(k, v) }, await p.evaluate(() => Object.fromEntries(Object.entries(localStorage))))
+    await rp.goto(`${B}/soho/${nm}`); await rp.waitForTimeout(600)
+    assert.equal(await rp.getByRole('dialog', { name: 'Connecting' }).count(), 0, 'no dial-up under reduced motion')
+    for (let i = 0; i < 8; i++) await rp.mouse.move(100 + i * 25, 200 + i * 5)
+    assert.equal(await rp.locator('.hs-trail').count(), 0, 'no trail under reduced motion')
+    await rm.close()
+    await p.screenshot({ path: `${out}/new-blocks-${W}.png`, fullPage: true })
+
+    // saved copy has every new block and no scripts or frames
+    await p.goto(`${B}/build/soho/${nm}`); await p.waitForTimeout(700)
+    const [dl3] = await Promise.all([p.waitForEvent('download'), p.getByRole('button', { name: 'Export my page' }).click()])
+    const f3 = resolve(`docs/.tmp-new-${W}.html`); await dl3.saveAs(f3)
+    const h3 = readFileSync(f3, 'utf8'); rmSync(f3)
+    for (const t of ['Test Song - Test Artist', 'Cosy', 'Launch day', 'Tomato soup', 'shelf-note', 'Neighbour Mara', 'Card song', 'Mine', 'Visitor no.', 'Last updated', 'Sound is off in a saved copy', 'Voting works on the live page.', 'hs-div-stars', 'data:image/png;base64,'])
+      assert.ok(h3.includes(t), `export has ${t}`)
+    assert.ok(!/<script|<iframe/i.test(h3), 'export has no script or iframe')
     assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), `overflow at ${W}`)
     console.log(`v2 flows OK @${W}`)
   }

@@ -26,6 +26,8 @@ export const SEED_HOMESTEADS: Homestead[] = [
         { label: 'Claim an address for your own project', url: `${SITE}/new` },
       ] },
       { id: 's1-5', type: 'divider', style: 'zigzag' },
+      { id: 's1-5a', type: 'nowplaying', label: 'Now compiling to', text: 'Boards of Canada - Roygbiv' },
+      { id: 's1-5b', type: 'quote', heading: 'Quote of the day', quotes: ['Make it work, make it right, make it fast.', 'Delete code, not features.', 'Naming things is the whole job.'] },
       { id: 's1-6', type: 'stamps', stamps: ['floppy', 'star', 'bolt', 'house'] },
       { id: 's1-7', type: 'guestbook', heading: 'Leave a bug report (or a hello)' },
       { id: 's1-8', type: 'counter', label: 'Compiled for visitor' },
@@ -36,6 +38,7 @@ export const SEED_HOMESTEADS: Homestead[] = [
     [
       { id: 's2-1', type: 'header', title: 'Lenses by Mara', subtitle: 'Street photography, shot on a 1987 film camera and an unreasonable amount of patience.' },
       { id: 's2-2', type: 'image', url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6e/Soggy_Brolly_%28255068043%29.jpeg/960px-Soggy_Brolly_%28255068043%29.jpeg', alt: 'A rain-soaked umbrella hanging on a railing beside a wet walkway', caption: 'Left to dry, 6:12pm, Tuesday' },
+      { id: 's2-2a', type: 'mood', mood: 'Out walking', status: 'Back with the contact sheet on Friday.' },
       { id: 's2-3', type: 'text', body: 'I walk the same eight blocks every week and every week they look different. This page is my contact sheet: unedited, a little crooked, honest.' },
       { id: 's2-4', type: 'gallery', images: [
         { url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fb/Nob_Hill_Fire_Escape_2014.jpg/960px-Nob_Hill_Fire_Escape_2014.jpg', alt: 'A fire escape and its shadow on a brick wall' },

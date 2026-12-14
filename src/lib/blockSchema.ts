@@ -1,13 +1,14 @@
 // Validation for blocks and themes that come from outside the builder: pasted blocks, imported templates.
 // Anything unknown is dropped, strings are clipped, URLs are checked, colours must be #rrggbb.
 import type { Block, BlockSpacing, DividerStyle, FontPair, Pattern, Theme } from '../types'
+import { isYmd, linkCardInfo } from './blockLogic'
 import { normalizeHex } from './contrast'
 import { uid } from './ids'
 import { safeImageUrl } from './safeUrl'
 
 const PATTERNS: Pattern[] = ['starfield', 'tiles', 'clouds', 'grid', 'plain', 'netscape']
 const FONTS: FontPair[] = ['press', 'zine', 'typewriter', 'netscape']
-const DIVIDERS: DividerStyle[] = ['line', 'dots', 'rainbow', 'zigzag']
+export const DIVIDER_IDS: DividerStyle[] = ['line', 'dots', 'rainbow', 'zigzag', 'dashed', 'checker', 'wave', 'stars']
 const SPACES: BlockSpacing[] = ['tight', 'normal', 'roomy']
 
 type Rec = Record<string, unknown>
@@ -15,6 +16,9 @@ const isRec = (v: unknown): v is Rec => typeof v === 'object' && v !== null && !
 const str = (v: unknown, max: number, dflt = ''): string => (typeof v === 'string' ? v.slice(0, max) : dflt)
 const url = (v: unknown): string => { const s = str(v, 300_000); return s && safeImageUrl(s) ? s.trim() : '' }
 const webUrl = (v: unknown): string => str(v, 500)
+const list = (v: unknown, max: number): Rec[] => (Array.isArray(v) ? v.filter(isRec).slice(0, max) : [])
+const strs = (v: unknown, max: number, len: number): string[] => (Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string').slice(0, max).map((x) => x.slice(0, len)) : [])
+const hex = (v: unknown, dflt: string): string => (typeof v === 'string' ? normalizeHex(v) ?? dflt : dflt)
 
 export const MAX_BLOCKS = 60
 
@@ -35,10 +39,24 @@ export function sanitizeBlock(raw: unknown): Block | null {
     case 'guestbook': b = { id, type: 'guestbook', heading: str(raw.heading, 80) }; break
     case 'counter': b = { id, type: 'counter', label: str(raw.label, 60) }; break
     case 'webring': b = { id, type: 'webring' }; break
-    case 'divider': b = { id, type: 'divider', style: DIVIDERS.includes(raw.style as DividerStyle) ? (raw.style as DividerStyle) : 'line' }; break
+    case 'divider': b = { id, type: 'divider', style: DIVIDER_IDS.includes(raw.style as DividerStyle) ? (raw.style as DividerStyle) : 'line' }; break
     case 'construction': b = { id, type: 'construction', message: str(raw.message, 80) }; break
     case 'stamps': b = { id, type: 'stamps', stamps: (Array.isArray(raw.stamps) ? raw.stamps : []).filter((s): s is string => typeof s === 'string').slice(0, 40).map((s) => s.slice(0, 30)) }; break
     case 'columns': b = { id, type: 'columns', side: raw.side === 'right' ? 'right' : 'left', url: url(raw.url), alt: str(raw.alt, 200), body: str(raw.body, 1500) }; break
+    case 'nowplaying': b = { id, type: 'nowplaying', label: str(raw.label, 40, 'Now playing'), text: str(raw.text, 120) }; break
+    case 'quote': b = { id, type: 'quote', heading: str(raw.heading, 60, 'Quote of the day'), quotes: strs(raw.quotes, 30, 240) }; break
+    case 'mood': b = { id, type: 'mood', mood: str(raw.mood, 40), status: str(raw.status, 140) }; break
+    case 'countdown': b = { id, type: 'countdown', label: str(raw.label, 80), date: typeof raw.date === 'string' && isYmd(raw.date) ? raw.date : '' }; break
+    case 'recipe': b = { id, type: 'recipe', title: str(raw.title, 80), serves: str(raw.serves, 30), time: str(raw.time, 30), ingredients: strs(raw.ingredients, 30, 100), steps: str(raw.steps, 2000) }; break
+    case 'bookmarks': b = { id, type: 'bookmarks', heading: str(raw.heading, 80), items: list(raw.items, 12).map((i) => ({ label: str(i.label, 80), url: webUrl(i.url), note: str(i.note, 140) })) }; break
+    case 'top8': b = { id, type: 'top8', heading: str(raw.heading, 60, 'My Top 8'), friends: list(raw.friends, 8).map((f) => ({ name: str(f.name, 40), url: webUrl(f.url) })) }; break
+    case 'nowpage': b = { id, type: 'nowpage', heading: str(raw.heading, 60, 'Now'), items: list(raw.items, 6).map((i) => ({ label: str(i.label, 30), text: str(i.text, 200) })) }; break
+    case 'poll': b = { id, type: 'poll', question: str(raw.question, 140), options: strs(raw.options, 5, 60) }; break
+    case 'guestmap': b = { id, type: 'guestmap', heading: str(raw.heading, 60, 'Visitors from'), places: strs(raw.places, 40, 60) }; break
+    case 'linkcard': { const u = str(raw.url, 500); b = { id, type: 'linkcard', title: str(raw.title, 100), url: linkCardInfo(u) ? u.trim() : '' }; break }
+    case 'avatar': b = { id, type: 'avatar', url: /^data:image\/png;/.test(str(raw.url, 300_000)) ? url(raw.url) : '', alt: str(raw.alt, 200) }; break
+    case 'buttons': b = { id, type: 'buttons', heading: str(raw.heading, 60, 'My 88x31 wall'), buttons: list(raw.buttons, 12).map((x) => ({ text: str(x.text, 16), bg: hex(x.bg, '#1a1a1a'), fg: hex(x.fg, '#ffffff'), url: webUrl(x.url) })) }; break
+    case 'sound': b = { id, type: 'sound', label: str(raw.label, 60, 'Chiptune') }; break
   }
   return b ? ({ ...b, ...extra } as Block) : null
 }
@@ -53,6 +71,8 @@ export function sanitizeTheme(raw: unknown, fallback: Theme): Theme {
   const custom = typeof raw.customAccent === 'string' ? normalizeHex(raw.customAccent) : null
   const accent = typeof raw.accent === 'number' && [0, 1, 2].includes(raw.accent) ? raw.accent : fallback.accent
   return {
+    ...(raw.cursorTrail === true ? { cursorTrail: true } : {}),
+    ...(raw.dialup === true ? { dialup: true } : {}),
     pattern: PATTERNS.includes(raw.pattern as Pattern) ? (raw.pattern as Pattern) : fallback.pattern,
     fontPair: FONTS.includes(raw.fontPair as FontPair) ? (raw.fontPair as FontPair) : fallback.fontPair,
     accent,

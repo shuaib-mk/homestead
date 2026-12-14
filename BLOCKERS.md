@@ -29,3 +29,10 @@ No QA item is failing. Both review issues from the earlier review are addressed 
 - **Not tested on a live Supabase project:** saving pages that contain data-URL images or the new `columns` block, `bg`, `space`, `customAccent` and `netscape` fields. They are plain JSON inside the existing `theme` and `blocks` columns and the SQL does no schema check on them, but this was only exercised in demo mode.
 - **Snapshots, clipboard and undo history are per browser.** Clearing site data removes them.
 - **Mobile preview is an approximation.** It uses container queries, so layout matches the narrower width, but browser chrome, viewport units and real touch behaviour are not reproduced.
+
+## Added in feat/new-blocks
+- **The poll is not shared.** Votes are kept in each visitor's own browser, so the owner sees no tally. A real poll needs a token-free vote RPC, a per-visitor rate limit and migration tests. Without those it would let anyone stuff the ballot, so it was not built. The editor and the block say this in plain words.
+- **The Guest map is hand-typed.** Collecting visitor cities would need a write path like the guestbook with its own spam rules and migration. Not built.
+- **Link cards do not embed players.** The CSP forbids frames and new origins, so YouTube and Spotify are links only.
+- **Audio is untested on real devices.** WebAudio starts in headless Chromium; behaviour on iOS Safari (silent switch, autoplay rules) was not tested.
+- **`theme.updatedAt` and the new theme flags** are plain JSON in the existing `theme` column. Not exercised on a live Supabase project.

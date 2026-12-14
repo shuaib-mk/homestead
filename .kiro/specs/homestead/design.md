@@ -77,3 +77,13 @@ Repo methods return typed results or throw `RepoError` with a plain-words messag
 - **Templates**: `TEMPLATES` in `starter.ts`. The claim flow creates the page, then saves the chosen template with the normal owner-token save path, so no new write path exists.
 - **Netscape era**: pattern `netscape` and font pair `netscape` (Times New Roman, Arial). System fonts only, so the CSP is unchanged.
 - **Link check**: `linkCheck.ts` inspects addresses only. A real reachability check would need a cross-origin request, which browsers block without the target's CORS headers and this site's CSP (`connect-src`) also forbids.
+
+## New blocks (feat/new-blocks)
+- **Types and validation**: 14 new members of the `Block` union in `types.ts`; `sanitizeBlock` clips and validates each (dates must be real `YYYY-MM-DD`, link cards must pass `linkCardInfo`, avatar must be a PNG data URL, button colours must be `#rrggbb`). A test checks every palette default survives sanitising unchanged.
+- **Pure logic**: `blockLogic.ts` (`quoteOfDay`, `daysUntil`, `countdownText`, `linkCardInfo`, `friendHref`, poll state). Dates use whole local calendar days so clock changes do not shift counts. Tests in `blockLogic.test.ts`.
+- **One renderer**: `NewBlocks.tsx` is used by the page, the preview and the export. `exportHtml` renders new blocks with `renderToStaticMarkup(BlockRenderer)` and `ctx.staticCopy = true`, so the saved copy cannot drift. `ctx.now` and `ctx.origin` make dates and friend links deterministic in tests.
+- **Poll**: state in `localStorage` under `hs-poll:<homestead>:<block>`, one vote per browser. No server path was added, so the owner-edit-token model is untouched and no migration was needed.
+- **Sound**: `chiptune.ts` is dynamically imported on the first Play click (square arpeggio plus triangle bass at gain 0.05), so it is a separate 0.5 kB chunk.
+- **Page options**: `theme.cursorTrail`, `theme.dialup` (true only when exactly true) and `theme.updatedAt` (stamped by both repos on save, never imported from templates). `HomesteadView live` switches on `CursorTrail` and `DialUp` for the public route only.
+- **Avatar editor**: `Avatar` in `NewBlockEditors.tsx` draws to a canvas, reloads an existing PNG by sampling each cell, and exports a 128 by 128 PNG.
+- **Dividers** are CSS-only gradients in `index.css`.

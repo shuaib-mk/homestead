@@ -1,5 +1,5 @@
 import {
-  BookOpen, Hash, HardHat, Columns2, Heading1, Image, Images, Link, Link2, Minus, Stamp, Type, type LucideIcon,
+  BookOpen, Bookmark, CalendarClock, ChefHat, Hash, Headphones, MapPin, Music, Quote, Smile, SquareUser, Users, Vote, Volume2, Newspaper, MousePointer2, HardHat, Columns2, Heading1, Image, Images, Link, Link2, Minus, Stamp, Type, type LucideIcon,
 } from 'lucide-react'
 import type { Block, BlockType } from '../../types'
 
@@ -16,9 +16,23 @@ export const BLOCK_META: Record<BlockType, { label: string; hint: string; Icon: 
   construction: { label: 'Under construction', hint: 'Hazard stripes, very 1998', Icon: HardHat },
   stamps: { label: 'Stamp wall', hint: 'Little badges of honour', Icon: Stamp },
   columns: { label: 'Picture and text', hint: 'Picture on one side, words on the other', Icon: Columns2 },
+  nowplaying: { label: 'Now playing', hint: 'The song on your stereo', Icon: Headphones },
+  quote: { label: 'Quote of the day', hint: 'A new quote from your list each day', Icon: Quote },
+  mood: { label: 'Mood and status', hint: 'How you are doing today', Icon: Smile },
+  countdown: { label: 'Countdown', hint: 'Days until something you care about', Icon: CalendarClock },
+  recipe: { label: 'Recipe card', hint: 'Ingredients and method', Icon: ChefHat },
+  bookmarks: { label: 'Bookmark shelf', hint: 'Links with a note on each', Icon: Bookmark },
+  top8: { label: 'Top 8 friends', hint: 'Link to other homesteads', Icon: Users },
+  nowpage: { label: 'Now page', hint: 'What you are up to these days', Icon: Newspaper },
+  poll: { label: 'Poll', hint: 'One question, votes kept in each browser', Icon: Vote },
+  guestmap: { label: 'Guest map', hint: 'Cities your visitors come from, typed by you', Icon: MapPin },
+  linkcard: { label: 'YouTube or Spotify card', hint: 'A link card, no embedded player', Icon: Music },
+  avatar: { label: 'Pixel avatar', hint: 'Draw a 16 by 16 picture of yourself', Icon: SquareUser },
+  buttons: { label: '88x31 buttons', hint: 'Make and show tiny web buttons', Icon: MousePointer2 },
+  sound: { label: 'Sound toggle', hint: 'Chiptune that only plays when asked', Icon: Volume2 },
 }
 
-export const BLOCK_ORDER: BlockType[] = ['header', 'text', 'image', 'gallery', 'linklist', 'guestbook', 'counter', 'webring', 'divider', 'construction', 'stamps', 'columns']
+export const BLOCK_ORDER: BlockType[] = ['header', 'text', 'image', 'gallery', 'linklist', 'guestbook', 'counter', 'webring', 'divider', 'construction', 'stamps', 'columns', 'nowplaying', 'quote', 'mood', 'countdown', 'recipe', 'bookmarks', 'top8', 'nowpage', 'poll', 'guestmap', 'linkcard', 'avatar', 'buttons', 'sound']
 
 /** One short line describing a block's content, for the block list. */
 export function blockSummary(b: Block): string {
@@ -35,5 +49,19 @@ export function blockSummary(b: Block): string {
     case 'construction': return b.message
     case 'stamps': return `${b.stamps.length} stamp${b.stamps.length === 1 ? '' : 's'}`
     case 'columns': return b.body.replace(/\s+/g, ' ')
+    case 'nowplaying': return b.text
+    case 'quote': return `${b.quotes.filter((q) => q.trim()).length} quotes`
+    case 'mood': return b.mood
+    case 'countdown': return `${b.label} ${b.date}`.trim()
+    case 'recipe': return b.title
+    case 'bookmarks': return `${b.items.length} bookmark${b.items.length === 1 ? '' : 's'}`
+    case 'top8': return `${b.friends.length} friend${b.friends.length === 1 ? '' : 's'}`
+    case 'nowpage': return b.heading
+    case 'poll': return b.question
+    case 'guestmap': return `${b.places.filter((p) => p.trim()).length} places`
+    case 'linkcard': return b.title || b.url
+    case 'avatar': return b.alt || 'Pixel avatar'
+    case 'buttons': return `${b.buttons.length} button${b.buttons.length === 1 ? '' : 's'}`
+    case 'sound': return b.label
   }
 }

@@ -1,5 +1,6 @@
 import type { Block, NeighbourhoodSlug, Theme } from '../types'
 import { getNeighbourhood } from '../data/neighbourhoods'
+import { ymd } from './blockLogic'
 import { uid } from './ids'
 
 export function starterTheme(slug: NeighbourhoodSlug): Theme {
@@ -30,6 +31,20 @@ export function newBlock(type: Block['type']): Block {
     case 'construction': return { id, type, message: 'This page is under construction' }
     case 'stamps': return { id, type, stamps: ['house', 'star', 'heart'] }
     case 'columns': return { id, type, side: 'left', url: '', alt: '', body: 'Write a few lines here. The picture sits beside them on wide screens and above them on phones.' }
+    case 'nowplaying': return { id, type, label: 'Now playing', text: 'Artist - Song title' }
+    case 'quote': return { id, type, heading: 'Quote of the day', quotes: ['Write one quote per line.', 'A new one shows each day.', 'They cycle in order.'] }
+    case 'mood': return { id, type, mood: 'Cheerful', status: 'Writing my page and drinking tea.' }
+    case 'countdown': return { id, type, label: 'Days until the big day', date: ymd(new Date(Date.now() + 30 * 86_400_000)) }
+    case 'recipe': return { id, type, title: 'Grandma\'s pancakes', serves: '4', time: '20 minutes', ingredients: ['2 cups flour', '2 eggs', '1.5 cups milk'], steps: 'Whisk everything together.\nFry in a hot buttered pan until golden.' }
+    case 'bookmarks': return { id, type, heading: 'Bookmark shelf', items: [{ label: 'A site worth keeping', url: 'https://homesteadd.vercel.app/explore', note: 'Why I like it.' }] }
+    case 'top8': return { id, type, heading: 'My Top 8', friends: [{ name: 'A neighbour', url: 'soho/lenses-by-mara' }] }
+    case 'nowpage': return { id, type, heading: 'Now', items: [{ label: 'Reading', text: 'Something good' }, { label: 'Making', text: 'This page' }] }
+    case 'poll': return { id, type, question: 'Best snack?', options: ['Crisps', 'Biscuits', 'Fruit'] }
+    case 'guestmap': return { id, type, heading: 'Visitors from', places: ['Lisbon', 'Osaka', 'Nairobi'] }
+    case 'linkcard': return { id, type, title: 'My favourite song', url: '' }
+    case 'avatar': return { id, type, url: '', alt: 'My pixel art avatar' }
+    case 'buttons': return { id, type, heading: 'My 88x31 wall', buttons: [{ text: 'Homestead', bg: '#1a1a1a', fg: '#ffffff', url: 'https://homesteadd.vercel.app' }] }
+    case 'sound': return { id, type, label: 'chiptune' }
   }
 }
 

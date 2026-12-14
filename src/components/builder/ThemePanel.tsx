@@ -77,6 +77,31 @@ export default function ThemePanel({ theme, hood, title, onTheme, onTitle }: {
             onReset={() => { const { customAccent: _c, ...rest } = theme; void _c; onTheme(rest) }} />
         </div>
       </fieldset>
+      <fieldset className="grid gap-3">
+        <legend className="mb-2 font-display text-xs uppercase">Extras for visitors (off by default)</legend>
+        <Toggle label="Cursor trail" on={!!theme.cursorTrail} onChange={(v) => onTheme(setFlag(theme, 'cursorTrail', v))}
+          hint="A little pixel trail follows the mouse. Never shown to people who ask their device for less motion, and never on touch screens." />
+        <Toggle label="Dial-up loading screen" on={!!theme.dialup} onChange={(v) => onTheme(setFlag(theme, 'dialup', v))}
+          hint="A 3 second modem screen the first time someone opens the page in a tab. Any key or tap skips it. Skipped for reduced motion." />
+        <p className="text-sm text-neutral-700">These show on your live page, not in the builder preview or a saved copy.</p>
+      </fieldset>
     </section>
+  )
+}
+
+function setFlag(theme: Theme, key: 'cursorTrail' | 'dialup', v: boolean): Theme {
+  const { [key]: _drop, ...rest } = theme
+  void _drop
+  return v ? { ...rest, [key]: true } : rest
+}
+
+function Toggle({ label, on, onChange, hint }: { label: string; on: boolean; onChange: (v: boolean) => void; hint: string }) {
+  return (
+    <div>
+      <button type="button" role="switch" aria-checked={on} onClick={() => onChange(!on)} className={`btn w-full !justify-between ${on ? 'btn-brick' : 'btn-paper'}`}>
+        <span>{label}</span><span className="font-display text-xs">{on ? 'On' : 'Off'}</span>
+      </button>
+      <p className="mt-1 text-sm text-neutral-700">{hint}</p>
+    </div>
   )
 }
