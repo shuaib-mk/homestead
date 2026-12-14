@@ -194,3 +194,24 @@ await db.exec(`reset role`)
 await db.exec(`update community_rate_events set at = clock_timestamp() - interval '2 days'`)
 const cc = (await db.query(`select cleanup_community_rate_events() n`)).rows[0].n
 console.log(cc >= 1 ? 'PASS' : 'FAIL', `community: cleanup removed ${cc} stale events`); if (cc < 1) process.exitCode = 1
+
+// ---- edit-key recovery (20250105000001) ----
+const ek = fs.readFileSync(dir + '20250105000001_edit_key_check.sql', 'utf8')
+await db.exec(ek)
+await db.exec(ek) // idempotent
+await db.exec(`set role anon`)
+const keyIs = async (n, q, want) => {
+  let r; try { r = (await db.query(q)).rows[0].ok } catch (e) { r = 'err: ' + e.message }
+  const pass = r === want; console.log(pass ? 'PASS' : 'FAIL', n, pass ? '' : r); if (!pass) process.exitCode = 1
+}
+await keyIs('edit key: right token matches', `select check_edit_token('${hid}','tok') ok`, true)
+await keyIs('edit key: wrong token does not match', `select check_edit_token('${hid}','nope') ok`, false)
+await keyIs('edit key: empty token does not match', `select check_edit_token('${hid}','') ok`, false)
+await keyIs('edit key: sample page (no hash) never matches', `select check_edit_token('${seed}','tok') ok`, false)
+await keyIs('edit key: unknown page does not match', `select check_edit_token('00000000-0000-4000-8000-0000000000ff','tok') ok`, false)
+await t('edit key: hash still not readable', `select edit_token_hash from homesteads`, 'err')
+let checks = 3 // the right, wrong and empty token calls above already used 3 of the page's quota
+for (let i = 0; i < 10; i++) { try { await db.query(`select check_edit_token('${hid}','guess${i}')`); checks++ } catch { /* limit */ } }
+console.log(checks === 10 ? 'PASS' : 'FAIL', `edit key: check rate limit (${checks} answered, cap 10 per 10 min)`); if (checks !== 10) process.exitCode = 1
+await expectErr('edit key: over quota rejected', `select check_edit_token('${hid}','tok')`, /try again later/)
+await db.exec(`reset role`)

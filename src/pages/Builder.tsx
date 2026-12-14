@@ -1,6 +1,6 @@
 import { ClipboardPaste, Copy, Download, Eye, EyeOff, Globe, Keyboard, Lock, Monitor, Palette, LayoutList, Pencil, ExternalLink, Redo2, Smartphone, Trash2, Undo2, X } from 'lucide-react'
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { Link, useNavigate, useParams } from 'react-router-dom'
 import HomesteadView from '../components/blocks/HomesteadView'
 import BlockEditor from '../components/builder/BlockEditor'
 import BlockList from '../components/builder/BlockList'
@@ -17,10 +17,13 @@ import { repo } from '../lib/repo'
 import { uid } from '../lib/ids'
 import { newBlock } from '../lib/starter'
 import { useMeta } from '../lib/useMeta'
-import { buildRing } from '../lib/webring'
 import { BLOCK_META } from '../components/builder/blockMeta'
 import type { Block, BlockType, Homestead, Theme } from '../types'
 import NotFound from './NotFound'
+
+// Edit key, zip, import and QR code live in lazy chunks so the builder's first load stays inside the bundle budget.
+const OwnershipPanel = lazy(() => import('../components/builder/OwnershipPanel'))
+const RestoreKey = lazy(() => import('../components/builder/RestoreKey'))
 
 type View = 'blocks' | 'block' | 'theme' | 'preview'
 const TABS: { id: View; label: string; Icon: typeof Eye }[] = [
@@ -33,6 +36,8 @@ const TABS: { id: View; label: string; Icon: typeof Eye }[] = [
 export default function Builder() {
   const { neighbourhood = '', name = '' } = useParams()
   const hood = getNeighbourhood(neighbourhood)
+  const navigate = useNavigate()
+  const [reload, setReload] = useState(0)
   const [state, setState] = useState<'loading' | 'missing' | 'forbidden' | 'ready'>('loading')
   const [h, setH] = useState<Homestead | null>(null)
   const [selectedId, setSelectedId] = useState<string | null>(null)
@@ -72,7 +77,7 @@ export default function Builder() {
       setViews(await repo.getViews(found.id).catch(() => 0))
     }).catch(() => live && setState('missing'))
     return () => { live = false }
-  }, [neighbourhood, name, hood])
+  }, [neighbourhood, name, hood, reload])
 
   const flush = useCallback(async () => {
     clearTimeout(timer.current)
@@ -147,11 +152,17 @@ export default function Builder() {
       <section className="mx-auto max-w-xl px-4 py-14 text-center">
         <Lock aria-hidden size={40} className="mx-auto mb-3" />
         <h1 className="text-3xl uppercase">This page belongs to someone else</h1>
-        <p className="mt-3 text-lg">Only the browser that claimed /{hood.slug}/{h.name} can edit it. You can still visit it, or claim an address of your own.</p>
+        <p className="mt-3 text-lg">Only the browser that claimed /{hood.slug}/{h.name}, or someone with its edit key, can edit it. You can still visit it, or claim an address of your own.</p>
         <div className="mt-6 flex flex-wrap justify-center gap-3">
           <Link to={`/${hood.slug}/${h.name}`} className="btn btn-paper">Visit the page</Link>
           <Link to="/new" className="btn btn-brick">Claim your own</Link>
         </div>
+        <Suspense fallback={<div className="skeleton mx-auto mt-8 h-48 max-w-md" role="status" aria-label="Loading" />}>
+          <RestoreKey onRestored={(a) => {
+            if (a.neighbourhood === neighbourhood && a.name === name) setReload((n) => n + 1)
+            else navigate(`/build/${a.neighbourhood}/${a.name}`)
+          }} />
+        </Suspense>
       </section>
     )
   }
@@ -246,12 +257,11 @@ export default function Builder() {
     setExporting(true); setExportMsg('')
     try {
       await flush()
-      const [{ exportHtml, downloadHtml }, cssMod, guestbook, count, all] = await Promise.all([
-        import('../lib/exportHtml'), import('../lib/exportCss'), repo.listGuestbook(h.id), repo.getViews(h.id), repo.listHomesteads({ publishedOnly: true }),
-      ])
-      const html = exportHtml({ homestead: h, hood, guestbook, views: count, ring: buildRing(all, h), css: cssMod.default, origin: window.location.origin })
-      downloadHtml(`${h.name}-homestead.html`, html)
-      setExportMsg(`Downloaded ${h.name}-homestead.html. It is one file and works offline.`)
+      const { buildExport, download } = await import('../lib/exportBundle')
+      const built = await buildExport(h, hood, window.location.origin)
+      download(`${h.name}-homestead.html`, built.html, 'text/html;charset=utf-8')
+      const away = built.remote === 0 ? '' : ` ${built.remote} ${built.remote === 1 ? 'picture comes' : 'pictures come'} from other websites and ${built.remote === 1 ? 'needs' : 'need'} the internet.`
+      setExportMsg(`Downloaded ${h.name}-homestead.html. It is one file with its fonts inside and works offline.${away}`)
     } catch {
       setExportMsg('Export failed. Please try again.')
     } finally { setExporting(false) }
@@ -368,6 +378,11 @@ export default function Builder() {
               <p className="text-center text-neutral-700">Select a block to edit it, or add a new one from the palette.</p>
             )}
             {rightTab === 'theme' && <TemplatePanel key={h.id} h={h} savedCopy={savedCopy} onReplace={replacePage} />}
+            {rightTab === 'theme' && (
+              <Suspense fallback={<div className="skeleton mt-5 h-40" role="status" aria-label="Loading export tools" />}>
+                <OwnershipPanel key={h.id} h={h} hood={hood} onReplace={replacePage} flush={flush} />
+              </Suspense>
+            )}
           </div>
         </aside>
       </div>

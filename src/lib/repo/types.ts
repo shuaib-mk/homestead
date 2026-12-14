@@ -17,6 +17,10 @@ export interface Repo {
   saveHomestead(h: Homestead): Promise<Homestead>
   /** True when this browser created the homestead (owner controls). */
   isOwner(homesteadId: string): boolean
+  /** Owner only. The edit key (see lib/editKey.ts) held by this browser, or null when it holds none. */
+  getEditKey(h: Homestead): Promise<string | null>
+  /** Checks the key against the stored hash; on a match this browser becomes an owner. Throws RepoError otherwise. */
+  restoreEditKey(key: string): Promise<{ neighbourhood: NeighbourhoodSlug; name: string }>
   listGuestbook(homesteadId: string): Promise<GuestbookEntry[]>
   /** Validates, sanitises and stores. Throws RepoError with a plain-words message. */
   signGuestbook(homesteadId: string, author: string, message: string): Promise<GuestbookEntry>

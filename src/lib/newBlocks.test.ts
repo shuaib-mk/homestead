@@ -60,8 +60,8 @@ describe('exportHtml: new blocks', () => {
     expect(next).not.toContain(today)
     expect(next).toContain(quoteOfDay(['alpha quote', 'beta quote', 'gamma quote'], new Date('2025-03-05T12:00:00'))!)
   })
-  it('drops unsafe links and keeps the file script free', () => {
-    expect(html).not.toMatch(/<script/i)
+  it('drops unsafe links and keeps the file free of executable scripts', () => {
+    expect(html.replace(/<script type="application\/ld\+json">[^<]*<\/script>/, '')).not.toMatch(/<script/i)
     expect(html).not.toMatch(/<iframe/i)
     expect(html).not.toMatch(/href="\s*javascript:/i)
     expect(html).not.toMatch(/\son[a-z]+=/i)

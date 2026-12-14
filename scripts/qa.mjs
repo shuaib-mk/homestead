@@ -91,7 +91,7 @@ try {
   await p.goto(B + '/build/motorcity/qa-garage'); await p.waitForTimeout(700)
   const [dl] = await Promise.all([p.waitForEvent('download'), p.getByRole('button', { name: 'Export my page' }).click()])
   const file = resolve('docs/exported-sample.html'); await dl.saveAs(file)
-  const html = readFileSync(file, 'utf8'); assert.ok(!/<script/i.test(html))
+  const html = readFileSync(file, 'utf8'); assert.equal([...html.matchAll(/<script\b([^>]*)>/gi)].filter((m) => !/^\s*type="application\/(ld\+)?json"/.test(m[1])).length, 0, 'no executable scripts in the export')
   const off = await b.newContext({ viewport: { width: 1440, height: 900 }, offline: true }); const op = await off.newPage(); const oerr = []
   op.on('pageerror', (e) => oerr.push(String(e)))
   await op.goto('file://' + file); await op.waitForTimeout(400)

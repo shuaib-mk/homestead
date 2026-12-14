@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { getNeighbourhood } from '../data/neighbourhoods'
 import type { Block, GuestbookEntry, Homestead } from '../types'
-import { esc, exportHtml, styleToCss } from './exportHtml'
+import { esc, exportHtml, imageSources, styleToCss } from './exportHtml'
+import { makeBackup } from './backup'
 
 const hood = getNeighbourhood('soho')!
 const blocks: Block[] = [
@@ -30,7 +31,8 @@ describe('exportHtml', () => {
     expect(html.startsWith('<!doctype html>')).toBe(true)
     expect(html).toContain('.hs-card{border:3px solid}')
     expect(html).not.toMatch(/<link[^>]+stylesheet/i)
-    expect(html).not.toMatch(/<script/i)
+    // Only data blocks (JSON-LD, the backup) that browsers never execute.
+    expect([...html.matchAll(/<script\b([^>]*)>/gi)].map((m) => m[1].trim())).toEqual(['type="application/ld+json"'])
     expect(html).not.toMatch(/\son[a-z]+=/i)
   })
   it('contains every block type', () => {
@@ -91,9 +93,13 @@ describe('exportHtml XSS safety', () => {
       { id: 'x6', type: 'construction', message: evil },
     ],
   }
-  const out = exportHtml({ homestead: bad, hood, guestbook: [{ id: 'g', homesteadId: 'h1', author: evil, message: evil, createdAt: '2025-03-04T10:00:00Z' }], views: 1, ring: [bad], css: '', origin: 'https://homestead.test' })
+  const gbEvil = [{ id: 'g', homesteadId: 'h1', author: evil, message: evil, createdAt: '2025-03-04T10:00:00Z' }]
+  const out = exportHtml({ homestead: bad, hood, guestbook: gbEvil, views: 1, ring: [bad], css: '', origin: 'https://homestead.test', backup: makeBackup(bad, gbEvil, 'https://homestead.test') })
   it('never emits live script tags, injected elements, event handlers or unsafe hrefs', () => {
-    expect(out).not.toMatch(/<script/i)
+    // The only script elements are the two data blocks, and user text inside them cannot close them early.
+    expect([...out.matchAll(/<script\b([^>]*)>/gi)].map((m) => m[1].trim())).toEqual(['type="application/ld+json"', 'type="application/json" id="homestead-backup"'])
+    expect(out.match(/<\/script/gi)).toHaveLength(2)
+    expect(out).not.toMatch(/<script>alert/i)
     expect(out).not.toMatch(/<img[^>]+src="?x/i)
     // Drop quoted attribute values (escaped payload text may sit there harmlessly), then look for real handlers.
     const bare = out.replace(/"[^"]*"/g, '""')
@@ -154,5 +160,41 @@ describe('community in the saved copy', () => {
     expect(big).toContain('Another stop')
     expect(html).toContain('Browse the neighbourhood')
     expect(html).toContain('https://homestead.test/explore?hood=soho')
+  })
+})
+
+describe('offline saved copy', () => {
+  const imgPage: Homestead = { ...page, theme: { ...page.theme, lang: 'ar' }, blocks: [
+    { id: 'i1', type: 'image', url: 'https://example.com/a.jpg?x=1&y=2', alt: 'A', caption: '' },
+    { id: 'i2', type: 'image', url: 'https://other.example/b.png', alt: 'B', caption: '' },
+    { id: 'i3', type: 'image', url: 'data:image/png;base64,iVBORw0K', alt: 'C', caption: '' },
+  ] }
+  const base = { homestead: imgPage, hood, guestbook: [], views: 1, ring: [imgPage], css: '', origin: 'https://homestead.test' }
+  it('lists the remote image addresses unescaped', () => {
+    expect(imageSources(exportHtml(base))).toEqual(['https://example.com/a.jpg?x=1&y=2', 'https://other.example/b.png'])
+  })
+  it('swaps embedded images in and notes the ones that still need the internet', () => {
+    const out = exportHtml({ ...base, images: { 'https://example.com/a.jpg?x=1&y=2': 'data:image/jpeg;base64,AAAA' } })
+    expect(out).toContain('src="data:image/jpeg;base64,AAAA"')
+    expect(out).not.toContain('example.com/a.jpg')
+    expect(out).toContain('1 picture comes from another website')
+    const all = exportHtml({ ...base, images: { 'https://example.com/a.jpg?x=1&y=2': 'data:image/jpeg;base64,AAAA', 'https://other.example/b.png': 'data:image/png;base64,BBBB' } })
+    expect(all).not.toContain('from another website')
+  })
+  it('refuses image replacements that are not plain raster data urls', () => {
+    const out = exportHtml({ ...base, images: { 'https://other.example/b.png': 'javascript:alert(1)', 'https://example.com/a.jpg?x=1&y=2': 'data:text/html;base64,AAAA' } })
+    expect(out).not.toContain('javascript:')
+    expect(out).toContain('2 pictures come from another website')
+  })
+  it('sets lang and dir from the page language, and embeds fonts when given', () => {
+    const out = exportHtml({ ...base, fontCss: '@font-face{font-family:"Silkscreen";src:url(data:font/woff2;base64,AAAA)}' })
+    expect(out).toContain('<html lang="ar" dir="rtl">')
+    expect(out).toContain('@font-face{font-family:"Silkscreen"')
+    expect(html).toContain('<html lang="en" dir="ltr">')
+    expect(html).toContain('not embedded in this copy')
+  })
+  it('carries JSON-LD describing the page', () => {
+    const ld = JSON.parse(/<script type="application\/ld\+json">([^<]*)<\/script>/.exec(html)![1])
+    expect(ld).toMatchObject({ '@type': 'WebPage', name: 'Tester <page>', url: 'https://homestead.test/soho/tester', inLanguage: 'en' })
   })
 })

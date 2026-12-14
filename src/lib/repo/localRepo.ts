@@ -5,6 +5,8 @@ import { BULLETIN_MAX, checkBulletin, checkReply, checkStamperName, isStampId } 
 import { uid } from '../ids'
 import { starterBlocks, starterTheme } from '../starter'
 import { validateName } from '../validateName'
+import { formatEditKey, parseEditKey } from '../editKey'
+import { getToken, hashToken, newToken, saveToken } from './editToken'
 import { RepoError, type Repo } from './types'
 
 const P = 'homestead:v1:'
@@ -56,6 +58,18 @@ const requireOwner = (homesteadId: string, what: string) => {
   if (!localRepo.isOwner(homesteadId)) throw new RepoError(`Only the owner of this page can ${what}.`)
 }
 
+/**
+ * Demo mode mirrors the Supabase edit-key model: the browser keeps the token (editToken.ts), the store keeps only its
+ * SHA-256 hash under 'keyHashes'. In demo mode both live in this browser, so the key restores ownership after the
+ * ownership list is cleared, but it cannot move a page to another browser (the page itself is only stored here).
+ */
+async function issueKey(homesteadId: string): Promise<string> {
+  const token = getToken(homesteadId) ?? newToken()
+  saveToken(homesteadId, token)
+  write('keyHashes', { ...read<Record<string, string>>('keyHashes', {}), [homesteadId]: await hashToken(token) })
+  return token
+}
+
 export const localRepo: Repo = {
   mode: 'demo',
 
@@ -86,6 +100,7 @@ export const localRepo: Repo = {
     }
     write('homesteads', [...homesteads(), h])
     write('owned', [...read<string[]>('owned', []), h.id])
+    await issueKey(h.id)
     write('views', { ...read<Record<string, number>>('views', {}), [h.id]: 0 })
     return h
   },
@@ -101,6 +116,28 @@ export const localRepo: Repo = {
   isOwner(id) {
     ensureSeeded()
     return read<string[]>('owned', []).includes(id)
+  },
+
+  async getEditKey(h) {
+    if (!localRepo.isOwner(h.id)) return null
+    const hash = read<Record<string, string>>('keyHashes', {})[h.id]
+    const held = getToken(h.id)
+    const token = held && hash === (await hashToken(held)) ? held : await issueKey(h.id)
+    return formatEditKey({ neighbourhood: h.neighbourhood, name: h.name, homesteadId: h.id, token })
+  },
+
+  async restoreEditKey(raw) {
+    const parsed = parseEditKey(raw)
+    if (!parsed.ok) throw new RepoError(parsed.error)
+    const { homesteadId, token } = parsed.key
+    const h = homesteads().find((x) => x.id === homesteadId)
+    if (!h) throw new RepoError('No page in this browser matches that edit key. In demo mode pages live in the browser that made them.')
+    const hash = read<Record<string, string>>('keyHashes', {})[h.id]
+    if (!hash || hash !== (await hashToken(token))) throw new RepoError('That edit key does not match this page.')
+    saveToken(h.id, token)
+    const owned = read<string[]>('owned', [])
+    if (!owned.includes(h.id)) write('owned', [...owned, h.id])
+    return { neighbourhood: h.neighbourhood, name: h.name }
   },
 
   async listGuestbook(homesteadId) {

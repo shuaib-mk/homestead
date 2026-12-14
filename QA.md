@@ -167,3 +167,25 @@ Screenshots: `docs/screenshots/new-blocks-1440.png`, `new-blocks-390.png`.
 | Saved copy: hidden entries absent, pinned first, replies escaped, honest Random link | PASS | `exportHtml.test.ts` |
 | Four browser scripts, zero console errors, no horizontal overflow at 390 and 1440 | PASS | `run-qa.sh` |
 | Supabase mode against a live project | NOT RUN | No project available (BLOCKERS.md) |
+
+## Export and ownership (feat/export-ownership)
+| Check | Result | Evidence |
+|---|---|---|
+| Build, 174 Vitest tests, 107 migration checks (8 new) | PASS | `npm run build`, `npm test`, `node scripts/migration-test.mjs` |
+| Bundle budget (entry now counted with its preloaded chunk) | PASS | 153.2 kB gzip of 160 (`index` 137.6 + preloaded `repo` 15.5). QR, zip, import, export renderer, text and box views are lazy chunks |
+| QR generator matches the Python `qrcode` library module for module, and OpenCV decodes it (14 inputs, versions 1 to 10, levels L and M) | PASS | `scripts/qr-crosscheck.mjs`; golden and ISO RS example in `qr.test.ts` |
+| Zip readable by Python `zipfile` (CRCs, UTF-8, binary, store method); our reader opens a Python zip and refuses a deflated one | PASS | `scripts/zip-crosscheck.mjs`, `zip.test.ts` |
+| `check_edit_token`: right token true; wrong, empty, sample-page and unknown-page false; hash unreadable; 10 per 10 minutes, then refused | PASS | `migration-test.mjs` |
+| Export then import round trip gives the same blocks (ids included) for all seeded pages and a v2-block page with Hebrew and a custom accent; zip, HTML-only and JSON-only paths | PASS | `backup.test.ts` |
+| Hostile import (bad urls, duplicate or unsafe ids, unknown types, bad language) cleaned; plain-words errors | PASS | `backup.test.ts` |
+| Saved copy opened with `offline: true` and every http(s) request aborted: fonts loaded from the file (Silkscreen, Lora, Courier Prime), zero network requests, no executable script | PASS | `e2e-builder.mjs` |
+| Picture from a CORS host embedded and renders offline; picture from an unreachable host kept as its address, noted in the copy, and the only request the offline copy makes | PASS | `e2e-builder.mjs` (stubbed hosts at 1440) |
+| Edit key shown, copied (or fallback message), downloaded as key file, QR visible inside the viewport | PASS | `e2e-builder.mjs` at 1440 and 390 |
+| Fresh browser (no ownership, no token): wrong and malformed keys refused in plain words; key file restores the builder | PASS | `e2e-builder.mjs` at 1440 and 390 |
+| Backup zip has index.html, homestead.json, README.txt, no token; importing it (and the HTML alone) restores the exact block list; junk file refused | PASS | `e2e-builder.mjs` at 1440 and 390 |
+| Guestbook CSV downloads with BOM and header; quoting and formula defusing | PASS | `e2e-builder.mjs`, `ownership.test.ts` |
+| Arabic page: `dir="rtl"` in preview, live page, text view and saved copy; JSON-LD `inLanguage` ar; no overflow | PASS | `e2e-builder.mjs`, screenshots `rtl-1440.png`, `rtl-390.png` |
+| Public page JSON-LD present once, no CSP console error; text-only view and moving-box label; print media hides chrome and patterns | PASS | `e2e-public.mjs` |
+| Four browser scripts, zero console errors, no horizontal overflow at 390 and 1440 | PASS | `run-qa.sh` |
+| Supabase mode against a live project | NOT RUN | No project available (BLOCKERS.md) |
+Screenshots: `docs/screenshots/box-1440.png`, `box-390.png`, `text-1440.png`, `text-390.png`, `rtl-1440.png`, `rtl-390.png`.

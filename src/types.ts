@@ -26,6 +26,8 @@ export interface Theme {
   cursorTrail?: boolean
   /** Opt-in skippable "dial-up" loading screen on the live page. Off unless true. */
   dialup?: boolean
+  /** BCP 47 language of the page content, e.g. 'en' or 'ar'. Absent means English. Sets lang and dir (RTL languages). */
+  lang?: string
   /** ISO time of the last save, stamped by the repo. Shown as "Last updated". */
   updatedAt?: string
 }

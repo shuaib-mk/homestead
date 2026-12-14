@@ -7,6 +7,7 @@ import { uid } from '../ids'
 import { starterBlocks, starterTheme } from '../starter'
 import { validateName } from '../validateName'
 import { getToken, hashToken, newToken, saveToken } from './editToken'
+import { formatEditKey, parseEditKey } from '../editKey'
 import { RepoError, type Repo } from './types'
 
 interface HomesteadRow {
@@ -147,6 +148,25 @@ export function createSupabaseRepo(url: string, anonKey: string): Repo {
     },
 
     isOwner: (id) => getToken(id) !== null,
+
+    async getEditKey(h) {
+      const token = getToken(h.id)
+      return token ? formatEditKey({ neighbourhood: h.neighbourhood, name: h.name, homesteadId: h.id, token }) : null
+    },
+
+    async restoreEditKey(raw) {
+      const parsed = parseEditKey(raw)
+      if (!parsed.ok) throw new RepoError(parsed.error)
+      const { homesteadId, token } = parsed.key
+      // check_edit_token compares hashes on the server; the token itself is never stored there.
+      const { data: ok, error } = await db.rpc('check_edit_token', { hid: homesteadId, token })
+      if (error) fail('check the edit key', error)
+      if (ok !== true) throw new RepoError('That edit key does not match this page.')
+      const { data: row, error: e2 } = await db.from('homesteads').select('neighbourhood_slug, name').eq('id', homesteadId).maybeSingle()
+      if (e2 || !row) fail('find the page for that edit key', e2)
+      saveToken(homesteadId, token)
+      return { neighbourhood: row.neighbourhood_slug as NeighbourhoodSlug, name: row.name as string }
+    },
 
     async listGuestbook(homesteadId) {
       // Owners read through a token-checked function so hidden entries come back; everyone else gets the public rows.

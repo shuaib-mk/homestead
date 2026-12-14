@@ -142,3 +142,15 @@ a.hs-link:active { transform: translate(2px, 2px); box-shadow: none; }
 .hs-dial { width: 0; animation: hs-dial 3s steps(12, end) forwards; }
 @keyframes hs-dial { to { width: 100%; } }
 @media (prefers-reduced-motion: reduce) { .hs-dial { animation: none; width: 100%; } }
+
+/* Print: plain paper, no patterns or shadows, cards kept whole, link addresses written out. Also applies to saved copies. */
+@media print {
+  @page { margin: 12mm; }
+  html, body { background: #fff !important; }
+  .skip-link, .hs-trail, .hs-dial, .no-print { display: none !important; }
+  .hs-page { background: #fff !important; background-image: none !important; padding: 0 !important; }
+  .hs-card, .hs-sign, .btn, .hs-link, .hs-stamp { box-shadow: none !important; }
+  .hs-card, figure, li { break-inside: avoid; }
+  .hs-page a[href^="http"]::after { content: " (" attr(href) ")"; font-size: .8em; font-weight: 400; word-break: break-all; }
+  .anim-pop { animation: none !important; opacity: 1 !important; transform: none !important; }
+}

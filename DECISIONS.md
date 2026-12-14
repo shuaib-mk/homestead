@@ -48,3 +48,12 @@
 - Uploaded pictures are stored as small data URLs inside the page JSON rather than adding storage infrastructure. This keeps the owner-token write path and CSP unchanged; the cost is page size, capped at 450 000 characters.
 - Two Enchanted Forest accent colours were darkened so every neighbourhood accent passes WCAG AA, rather than lowering the test threshold.
 - The link checker validates format only. A fake "link is up" result would be worse than none.
+
+## Export and ownership (feat/export-ownership)
+- Edit-key recovery shows the existing token rather than adding accounts or email. Nothing about the server model changes: the server still holds only the hash, and the new `check_edit_token` returns a boolean, is rate limited and never reveals the hash. The trade-off is stated in the UI: anyone with the key can edit.
+- The QR generator and zip writer are written in-house (about 250 and 120 lines). Their scope is small (byte mode up to version 10; store-only zip), and they are checked against independent implementations instead of trusting a dependency.
+- Fonts for the saved copy come from `@fontsource` packages served as same-origin assets and fetched only at export time, so the live site's CSP, entry bundle and Google Fonts loading stay as they were.
+- Pictures from other sites are drawn through a canvas with `crossOrigin="anonymous"` instead of widening `connect-src`. Sites without CORS keep their address in the copy, with a visible note.
+- The backup inside the saved HTML is a JSON data block. That makes the HTML copy importable on its own. The copy still has no executable script.
+- Import restores original block ids when they are safe and unique so a round trip is exact; otherwise ids are regenerated.
+- The bundle budget now counts preloaded chunks as entry code. Without that, Vite moving `repo` into a preloaded chunk would have made the entry look 15 kB smaller than what the browser actually loads.

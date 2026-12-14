@@ -2,6 +2,7 @@ import { Check } from 'lucide-react'
 import type { FontPair, Neighbourhood, Pattern, Theme } from '../../types'
 import ColorField from './ColorField'
 import { FONT_PAIRS, patternStyle, readableOn } from '../../lib/theme'
+import { LANGUAGES, langDir, pageLang } from '../../lib/language'
 
 const PATTERNS: { id: Pattern; label: string }[] = [
   { id: 'starfield', label: 'Starfield' }, { id: 'tiles', label: 'Tiles' }, { id: 'clouds', label: 'Clouds' }, { id: 'grid', label: 'Grid' }, { id: 'plain', label: 'Plain' }, { id: 'netscape', label: 'Netscape era' },
@@ -21,6 +22,20 @@ export default function ThemePanel({ theme, hood, title, onTheme, onTitle }: {
         <label htmlFor="page-title" className="mb-1 block font-display text-xs uppercase">Page title</label>
         <input id="page-title" className="field" value={title} maxLength={80} onChange={(e) => onTitle(e.target.value)} />
         <p className="mt-1 text-sm text-neutral-700">Shown in the browser tab and in search results.</p>
+      </div>
+
+      <div>
+        <label htmlFor="page-lang" className="mb-1 block font-display text-xs uppercase">Page language</label>
+        <select id="page-lang" className="field" value={pageLang(theme)} onChange={(e) => {
+          const { lang: _l, ...rest } = theme; void _l
+          onTheme(e.target.value === 'en' ? rest : { ...rest, lang: e.target.value })
+        }}>
+          {LANGUAGES.map((l) => <option key={l.code} value={l.code} lang={l.code}>{l.label}</option>)}
+        </select>
+        <p className="mt-1 text-sm text-neutral-700">
+          The language your page is written in. Screen readers and search engines use it.
+          {langDir(pageLang(theme)) === 'rtl' ? ' This language reads right to left, so the page is laid out right to left.' : ' Arabic, Hebrew, Persian and Urdu pages are laid out right to left.'}
+        </p>
       </div>
 
       <div>
