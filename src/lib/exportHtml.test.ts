@@ -133,3 +133,26 @@ describe('exportHtml: builder v2 features', () => {
     expect(out).toContain('background-color:#c0c0c0')
   })
 })
+
+describe('community in the saved copy', () => {
+  const gb: GuestbookEntry[] = [
+    { id: 'e1', homesteadId: 'h1', author: 'Older', message: 'Old note', createdAt: '2025-03-01T10:00:00Z' },
+    { id: 'e2', homesteadId: 'h1', author: 'Pinned', message: 'Pinned note', createdAt: '2025-02-01T10:00:00Z', pinned: true, reply: 'Thanks <b>so</b> much' },
+    { id: 'e3', homesteadId: 'h1', author: 'Rude', message: 'Hidden note', createdAt: '2025-03-05T10:00:00Z', hidden: true },
+  ]
+  const out = exportHtml({ homestead: page, hood, guestbook: gb, views: 1, ring: [page, other], css: '', origin: 'https://homestead.test' })
+  it('leaves hidden entries out, pins first and includes escaped owner replies', () => {
+    expect(out).not.toContain('Hidden note')
+    expect(out.indexOf('Pinned note')).toBeLessThan(out.indexOf('Old note'))
+    expect(out).toContain('Owner reply:')
+    expect(out).toContain('Thanks &lt;b&gt;so&lt;/b&gt; much')
+  })
+  it('Random link: a real page in a big ring, a clear label otherwise', () => {
+    const ring = ['a', 'b', 'c', 'd'].map((n, i) => ({ ...page, id: `r${i}`, name: n, createdAt: `2025-01-0${i + 1}T00:00:00Z` }))
+    const big = exportHtml({ homestead: ring[0], hood, guestbook: [], views: 1, ring, css: '', origin: 'https://homestead.test' })
+    expect(big).toContain('href="https://homestead.test/soho/c"')
+    expect(big).toContain('Another stop')
+    expect(html).toContain('Browse the neighbourhood')
+    expect(html).toContain('https://homestead.test/explore?hood=soho')
+  })
+})

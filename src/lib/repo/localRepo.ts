@@ -1,6 +1,7 @@
-import type { GuestbookEntry, Homestead, NeighbourhoodSlug } from '../../types'
+import type { Bulletin, GuestbookEntry, Homestead, NeighbourhoodSlug, PageStamp, PageStats } from '../../types'
 import { SEED_ENTRIES, SEED_HOMESTEADS, SEED_VIEWS } from '../../data/seeds'
 import { COOLDOWN_MS, checkEntry } from '../guestbook'
+import { BULLETIN_MAX, checkBulletin, checkReply, checkStamperName, isStampId } from '../community'
 import { uid } from '../ids'
 import { starterBlocks, starterTheme } from '../starter'
 import { validateName } from '../validateName'
@@ -36,6 +37,24 @@ function ensureSeeded(): void {
 
 const homesteads = () => (ensureSeeded(), read<Homestead[]>('homesteads', []))
 const entries = () => (ensureSeeded(), read<GuestbookEntry[]>('guestbook', []))
+
+/** Same quotas as the SQL functions (hs_rate_check): events per scope and kind in the last 10 minutes and 24 hours. */
+function rateCheck(scope: string, kind: string, max10: number, max24: number): void {
+  const now = Date.now()
+  const key = `${scope}:${kind}`
+  const all = read<Record<string, number[]>>('rate', {})
+  const recent = (all[key] ?? []).filter((t) => now - t < 86_400_000)
+  if (recent.filter((t) => now - t < 600_000).length >= max10 || recent.length >= max24) {
+    throw new RepoError('Too many requests here right now. Try again in a little while.')
+  }
+  write('rate', { ...all, [key]: [...recent, now] })
+}
+
+interface StampRow { homesteadId: string; stamper: string; stamp: string; createdAt: string }
+const stampRows = () => (ensureSeeded(), read<StampRow[]>('stamps', []))
+const requireOwner = (homesteadId: string, what: string) => {
+  if (!localRepo.isOwner(homesteadId)) throw new RepoError(`Only the owner of this page can ${what}.`)
+}
 
 export const localRepo: Repo = {
   mode: 'demo',
@@ -85,7 +104,9 @@ export const localRepo: Repo = {
   },
 
   async listGuestbook(homesteadId) {
-    return entries().filter((x) => x.homesteadId === homesteadId).sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+    const owner = localRepo.isOwner(homesteadId)
+    return entries().filter((x) => x.homesteadId === homesteadId && (owner || !x.hidden))
+      .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
   },
 
   async signGuestbook(homesteadId, author, message) {
@@ -104,6 +125,81 @@ export const localRepo: Repo = {
 
   async deleteGuestbookEntry(entryId) {
     write('guestbook', entries().filter((x) => x.id !== entryId))
+  },
+
+  async setEntryFlags(entryId, homesteadId, flags) {
+    requireOwner(homesteadId, 'moderate entries')
+    write('guestbook', entries().map((x) => (x.id === entryId && x.homesteadId === homesteadId ? { ...x, ...flags } : x)))
+  },
+
+  async replyToEntry(entryId, homesteadId, reply) {
+    requireOwner(homesteadId, 'reply to entries')
+    const check = checkReply(reply)
+    if (!check.ok) throw new RepoError(check.error)
+    write('guestbook', entries().map((x) => {
+      if (x.id !== entryId || x.homesteadId !== homesteadId) return x
+      return check.value
+        ? { ...x, reply: check.value, repliedAt: new Date().toISOString(), seen: true }
+        : { ...x, reply: undefined, repliedAt: undefined }
+    }))
+  },
+
+  async reactToEntry(entryId, stamp) {
+    if (!isStampId(stamp)) throw new RepoError('That stamp does not exist.')
+    const entry = entries().find((x) => x.id === entryId && !x.hidden)
+    if (!entry) throw new RepoError('That entry does not exist.')
+    rateCheck(entry.homesteadId, 'react', 30, 300)
+    const count = Math.min((entry.reactions?.[stamp] ?? 0) + 1, 9999)
+    write('guestbook', entries().map((x) => (x.id === entryId ? { ...x, reactions: { ...x.reactions, [stamp]: count } } : x)))
+    return count
+  },
+
+  async listStamps(homesteadId) {
+    return stampRows().filter((r) => r.homesteadId === homesteadId)
+      .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+      .map((r): PageStamp => ({ stamper: r.stamper, stamp: r.stamp, createdAt: r.createdAt }))
+  },
+
+  async stampPage(homesteadId, name, stamp) {
+    const check = checkStamperName(name)
+    if (!check.ok) throw new RepoError(check.error)
+    if (!isStampId(stamp)) throw new RepoError('That stamp does not exist.')
+    if (!homesteads().some((h) => h.id === homesteadId && h.published)) throw new RepoError('That page does not exist.')
+    rateCheck(homesteadId, 'stamp', 10, 100)
+    const rest = stampRows().filter((r) => !(r.homesteadId === homesteadId && r.stamper === check.value))
+    write('stamps', [...rest, { homesteadId, stamper: check.value, stamp, createdAt: new Date().toISOString() }])
+  },
+
+  async getBulletin(neighbourhood): Promise<Bulletin | null> {
+    ensureSeeded()
+    return read<Bulletin[]>('bulletins', []).find((b) => b.neighbourhood === neighbourhood) ?? null
+  },
+
+  async setBulletin(homesteadId, note) {
+    requireOwner(homesteadId, 'pin a bulletin')
+    const check = checkBulletin(note)
+    if (!check.ok) throw new RepoError(check.error)
+    const home = homesteads().find((h) => h.id === homesteadId)
+    if (!home) throw new RepoError('That homestead no longer exists.')
+    const others = read<Bulletin[]>('bulletins', []).filter((b) => b.neighbourhood !== home.neighbourhood)
+    if (!check.value) { write('bulletins', others); return }
+    if (check.value.length > BULLETIN_MAX) throw new RepoError('That note is too long.')
+    rateCheck(home.neighbourhood, 'bulletin', 3, 20)
+    write('bulletins', [...others, { neighbourhood: home.neighbourhood, note: check.value, homesteadId, updatedAt: new Date().toISOString() }])
+  },
+
+  async getStats() {
+    const views = read<Record<string, number>>('views', {})
+    const out: Record<string, PageStats> = {}
+    ensureSeeded()
+    for (const h of homesteads().filter((x) => x.published)) {
+      out[h.id] = {
+        views: views[h.id] ?? 0,
+        entries: entries().filter((e) => e.homesteadId === h.id && !e.hidden).length,
+        stamps: stampRows().filter((r) => r.homesteadId === h.id).length,
+      }
+    }
+    return out
   },
 
   async getViews(id) {

@@ -1,9 +1,21 @@
-import { Trash2, PenLine } from 'lucide-react'
+import { Eye, EyeOff, MessageSquareReply, Pin, PinOff, Trash2, PenLine, Mail } from 'lucide-react'
 import { useEffect, useState, type FormEvent } from 'react'
 import { AUTHOR_MAX, MESSAGE_MAX, toPlainText, checkEntry, friendlyTime } from '../../lib/guestbook'
 import { RepoError, repo } from '../../lib/repo'
 import type { GuestbookEntry } from '../../types'
+import { REPLY_MAX, isPostcard, orderEntries, unseenCount, visibleEntries } from '../../lib/community'
+import { getStamp } from './stamps'
 import type { BlockCtx } from './types'
+
+/** Reactions offered on entries. The server accepts any of the 12 stamps. */
+const REACTIONS = ['heart', 'star', 'flame', 'music', 'coffee']
+const REACTED_KEY = 'homestead:v1:reacted'
+const reactedSet = (): Set<string> => {
+  try { return new Set(JSON.parse(localStorage.getItem(REACTED_KEY) ?? '[]') as string[]) } catch { return new Set() }
+}
+const rememberReaction = (k: string) => {
+  try { localStorage.setItem(REACTED_KEY, JSON.stringify([...reactedSet(), k])) } catch { /* in-session state still shows it */ }
+}
 
 export default function GuestbookBlock({ heading, ctx }: { heading: string; ctx: BlockCtx }) {
   const hid = ctx.homestead.id
@@ -16,6 +28,10 @@ export default function GuestbookBlock({ heading, ctx }: { heading: string; ctx:
   const [busy, setBusy] = useState(false)
   const [thanks, setThanks] = useState(false)
   const [confirmId, setConfirmId] = useState<string | null>(null)
+  const [replyId, setReplyId] = useState<string | null>(null)
+  const [replyText, setReplyText] = useState('')
+  const [reacted, setReacted] = useState<Set<string>>(() => reactedSet())
+  const [showHidden, setShowHidden] = useState(false)
 
   useEffect(() => {
     let live = true
@@ -48,6 +64,36 @@ export default function GuestbookBlock({ heading, ctx }: { heading: string; ctx:
     setConfirmId(null)
   }
 
+  const patch = (id: string, p: Partial<GuestbookEntry>) => setEntries((prev) => (prev ?? []).map((x) => (x.id === id ? { ...x, ...p } : x)))
+
+  async function flag(id: string, flags: { seen?: boolean; hidden?: boolean; pinned?: boolean }) {
+    try { await repo.setEntryFlags(id, hid, flags); patch(id, flags) }
+    catch (err) { setErrors({ form: err instanceof RepoError ? err.message : 'Could not update that entry.' }) }
+  }
+
+  async function saveReply(id: string) {
+    try {
+      await repo.replyToEntry(id, hid, replyText)
+      const text = replyText.trim()
+      patch(id, { reply: text || undefined, repliedAt: text ? new Date().toISOString() : undefined, seen: true })
+      setReplyId(null); setReplyText('')
+    } catch (err) { setErrors({ form: err instanceof RepoError ? err.message : 'Could not save that reply.' }) }
+  }
+
+  async function react(id: string, stamp: string) {
+    const k = `${id}:${stamp}`
+    if (reacted.has(k)) return
+    try {
+      const n = await repo.reactToEntry(id, stamp)
+      rememberReaction(k); setReacted((r) => new Set(r).add(k))
+      setEntries((prev) => (prev ?? []).map((x) => (x.id === id ? { ...x, reactions: { ...x.reactions, [stamp]: n } } : x)))
+    } catch (err) { setErrors({ form: err instanceof RepoError ? err.message : 'Could not add that reaction.' }) }
+  }
+
+  const shown = entries === null ? null : orderEntries(owner && showHidden ? entries : visibleEntries(entries))
+  const hiddenCount = entries?.filter((x) => x.hidden).length ?? 0
+  const fresh = entries ? unseenCount(entries) : 0
+
   return (
     <section aria-labelledby={`gb-${ctx.homestead.id}`} className="hs-card bg-white p-5 @2xl:p-6">
       <h2 id={`gb-${ctx.homestead.id}`} className="mb-4 text-xl uppercase" style={{ fontFamily: 'var(--hs-heading)' }}>{heading}</h2>
@@ -78,20 +124,83 @@ export default function GuestbookBlock({ heading, ctx }: { heading: string; ctx:
 
       <div className="mt-5" aria-live="polite">
         {entries === null && <div className="skeleton h-24" role="status" aria-label="Loading guestbook" />}
-        {entries !== null && entries.length === 0 && (
+        {owner && entries !== null && (
+          <div className="mb-3 flex flex-wrap items-center gap-3">
+            <p className="text-sm font-medium" role="status">{fresh === 0 ? 'No new entries.' : `${fresh} new ${fresh === 1 ? 'entry' : 'entries'}.`}</p>
+            {fresh > 0 && (
+              <button type="button" className="btn btn-paper" onClick={() => entries.filter((x) => !x.seen && !x.hidden).forEach((x) => flag(x.id, { seen: true }))}>
+                <Eye aria-hidden size={16} /> Mark all seen
+              </button>
+            )}
+            {hiddenCount > 0 && (
+              <button type="button" className="btn btn-paper" aria-pressed={showHidden} onClick={() => setShowHidden((v) => !v)}>
+                {showHidden ? 'Hide' : 'Show'} {hiddenCount} hidden
+              </button>
+            )}
+          </div>
+        )}
+        {shown !== null && shown.length === 0 && (
           <p className="rounded-chunk bg-neutral-100 p-4 text-center">No one has signed yet. Be the first.</p>
         )}
-        {entries !== null && entries.length > 0 && (
+        {shown !== null && shown.length > 0 && (
           <ul className="grid gap-3">
-            {entries.map((en) => (
-              <li key={en.id} className={`rounded-chunk border-[3px] border-ink bg-[var(--hs-tint)] p-3 ${en.id === freshId ? 'anim-stamp' : ''}`}>
+            {shown.map((en) => (
+              <li key={en.id} className={`rounded-chunk border-[3px] border-ink bg-[var(--hs-tint)] p-3 ${en.id === freshId ? 'anim-stamp' : ''} ${en.hidden ? 'opacity-60' : ''}`}>
                 <div className="flex flex-wrap items-baseline justify-between gap-x-3">
-                  <p className="font-display text-sm uppercase break-all">{en.author}</p>
+                  <p className="font-display text-sm uppercase break-all">
+                    {en.pinned && <Pin aria-label="Pinned" size={14} className="mr-1 inline" />}
+                    {isPostcard(en) && <Mail aria-label="Postcard" size={14} className="mr-1 inline" />}
+                    {en.author}
+                    {owner && !en.seen && !en.hidden && <span className="chip ml-2 bg-sun align-middle">New</span>}
+                    {owner && en.hidden && <span className="chip ml-2 bg-white align-middle">Hidden</span>}
+                  </p>
                   <time dateTime={en.createdAt} className="text-sm text-neutral-700">{friendlyTime(en.createdAt)}</time>
                 </div>
                 <p className="mt-1 whitespace-pre-line break-words">{en.message}</p>
+                {en.reply && (
+                  <p className="mt-2 rounded-chunk border-[3px] border-ink bg-white p-2 text-sm">
+                    <span className="font-display text-xs uppercase">Owner reply:</span> <span className="whitespace-pre-line break-words">{en.reply}</span>
+                  </p>
+                )}
+                {!en.hidden && (
+                  <div className="mt-2 flex flex-wrap gap-2" role="group" aria-label={`React to ${en.author}'s entry`}>
+                    {REACTIONS.map((sid) => {
+                      const def = getStamp(sid)!
+                      const n = en.reactions?.[sid] ?? 0
+                      const done = reacted.has(`${en.id}:${sid}`)
+                      return (
+                        <button key={sid} type="button" className="btn btn-paper min-w-11" aria-pressed={done} disabled={done}
+                          onClick={() => react(en.id, sid)} aria-label={`${def.label} reaction${n ? `, ${n}` : ''}`}>
+                          <def.Icon aria-hidden size={16} />{n > 0 && <span className="text-sm">{n}</span>}
+                        </button>
+                      )
+                    })}
+                  </div>
+                )}
+                {owner && replyId === en.id && (
+                  <div className="mt-2 grid gap-2">
+                    <label htmlFor={`gb-r-${en.id}`} className="font-display text-xs uppercase">Your reply</label>
+                    <textarea id={`gb-r-${en.id}`} className="field" rows={2} value={replyText} maxLength={REPLY_MAX} onChange={(e) => setReplyText(e.target.value)} />
+                    <div className="flex flex-wrap gap-2">
+                      <button type="button" className="btn btn-brick" onClick={() => saveReply(en.id)}>Save reply</button>
+                      <button type="button" className="btn btn-paper" onClick={() => setReplyId(null)}>Cancel</button>
+                    </div>
+                  </div>
+                )}
                 {owner && (
                   <div className="mt-2 flex flex-wrap items-center gap-2">
+                    {!en.seen && !en.hidden && (
+                      <button type="button" className="btn btn-paper" onClick={() => flag(en.id, { seen: true })} aria-label={`Mark entry from ${en.author} as seen`}><Eye aria-hidden size={16} /> Seen</button>
+                    )}
+                    <button type="button" className="btn btn-paper" onClick={() => flag(en.id, { pinned: !en.pinned })}>
+                      {en.pinned ? <PinOff aria-hidden size={16} /> : <Pin aria-hidden size={16} />} {en.pinned ? 'Unpin' : 'Pin'}<span className="sr-only"> entry from {en.author}</span>
+                    </button>
+                    <button type="button" className="btn btn-paper" onClick={() => flag(en.id, { hidden: !en.hidden })}>
+                      {en.hidden ? <Eye aria-hidden size={16} /> : <EyeOff aria-hidden size={16} />} {en.hidden ? 'Unhide' : 'Hide'}<span className="sr-only"> entry from {en.author}</span>
+                    </button>
+                    <button type="button" className="btn btn-paper" onClick={() => { setReplyId(en.id); setReplyText(en.reply ?? '') }}>
+                      <MessageSquareReply aria-hidden size={16} /> {en.reply ? 'Edit reply' : 'Reply'}<span className="sr-only"> to {en.author}</span>
+                    </button>
                     {confirmId === en.id ? (
                       <>
                         <button type="button" className="btn btn-brick" onClick={() => remove(en.id)}>Yes, delete</button>

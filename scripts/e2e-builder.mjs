@@ -89,7 +89,7 @@ try {
   await p.getByRole('button', { name: 'Sign the guestbook' }).click(); await p.waitForTimeout(400)
 
   // preview matches public: compare normalised text content of the page
-  const grab = (pg) => pg.locator('.hs-page').evaluate((el) => el.innerText.replace(/\s+/g, ' ').replace(/\d{6}/, '').replace(/Visitor no\. [\d,]+/i, 'Visitor no.').replace('Thanks for signing! ', '').trim())
+  const grab = (pg) => pg.locator('.hs-page').evaluate((el) => el.innerText.replace(/\s+/g, ' ').replace(/\d{6}/, '').replace(/Visitor no\. [\d,]+/i, 'Visitor no.').replace('Thanks for signing! ', '').replace(/ ?Guest passport.*?(?= ?Visitor no\.)/i, '').trim()) // community sections only exist on the live page
   const previewText = await grab(p)
   const norm = (st) => st.split(';').map((x) => x.trim()).filter(Boolean).sort().join(';')
   const previewStyle = norm(await p.locator('.hs-page').getAttribute('style'))

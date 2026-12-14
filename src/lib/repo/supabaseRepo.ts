@@ -1,7 +1,8 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
-import type { GuestbookEntry, Homestead, NeighbourhoodSlug } from '../../types'
+import type { Bulletin, GuestbookEntry, Homestead, NeighbourhoodSlug, PageStamp, PageStats } from '../../types'
 import { SEED_ENTRIES, SEED_HOMESTEADS, SEED_VIEWS } from '../../data/seeds'
 import { COOLDOWN_MS, checkEntry } from '../guestbook'
+import { checkBulletin, checkReply, checkStamperName, isStampId } from '../community'
 import { uid } from '../ids'
 import { starterBlocks, starterTheme } from '../starter'
 import { validateName } from '../validateName'
@@ -12,7 +13,10 @@ interface HomesteadRow {
   id: string; neighbourhood_slug: string; name: string; title: string
   theme: Homestead['theme']; blocks: Homestead['blocks']; published: boolean; created_at: string
 }
-interface EntryRow { id: string; homestead_id: string; author_name: string; message: string; created_at: string }
+interface EntryRow {
+  id: string; homestead_id: string; author_name: string; message: string; created_at: string
+  seen?: boolean; hidden?: boolean; pinned?: boolean; reply?: string | null; replied_at?: string | null
+}
 
 const toHomestead = (r: HomesteadRow): Homestead => ({
   id: r.id, neighbourhood: r.neighbourhood_slug as NeighbourhoodSlug, name: r.name, title: r.title,
@@ -20,6 +24,8 @@ const toHomestead = (r: HomesteadRow): Homestead => ({
 })
 const toEntry = (r: EntryRow): GuestbookEntry => ({
   id: r.id, homesteadId: r.homestead_id, author: r.author_name, message: r.message, createdAt: r.created_at,
+  seen: r.seen ?? false, hidden: r.hidden ?? false, pinned: r.pinned ?? false,
+  reply: r.reply ?? undefined, repliedAt: r.replied_at ?? undefined,
 })
 
 /** The hash column is not readable by the anon role, so never select('*') on homesteads. */
@@ -143,10 +149,20 @@ export function createSupabaseRepo(url: string, anonKey: string): Repo {
     isOwner: (id) => getToken(id) !== null,
 
     async listGuestbook(homesteadId) {
-      const { data, error } = await db.from('guestbook_entries').select('*')
-        .eq('homestead_id', homesteadId).order('created_at', { ascending: false })
-      if (error) fail('load the guestbook', error)
-      return (data as EntryRow[]).map(toEntry)
+      // Owners read through a token-checked function so hidden entries come back; everyone else gets the public rows.
+      const token = getToken(homesteadId)
+      const res = token
+        ? await db.rpc('list_guestbook_owner', { hid: homesteadId, token })
+        : await db.from('guestbook_entries').select('*').eq('homestead_id', homesteadId).order('created_at', { ascending: false })
+      if (res.error) fail('load the guestbook', res.error)
+      const entries = (res.data as EntryRow[]).map(toEntry)
+      if (entries.length === 0) return entries
+      const { data: rx } = await db.from('entry_reactions').select('entry_id, stamp, count').in('entry_id', entries.map((e) => e.id))
+      const by = new Map<string, Record<string, number>>()
+      for (const r of (rx ?? []) as { entry_id: string; stamp: string; count: number }[]) {
+        by.set(r.entry_id, { ...by.get(r.entry_id), [r.stamp]: Number(r.count) })
+      }
+      return entries.map((e) => ({ ...e, reactions: by.get(e.id) ?? {} }))
     },
 
     async signGuestbook(homesteadId, author, message) {
@@ -167,6 +183,74 @@ export function createSupabaseRepo(url: string, anonKey: string): Repo {
       if (!token) throw new RepoError('Only the owner of this page can delete entries.')
       const { error } = await db.rpc('delete_guestbook_entry', { entry_id: entryId, token })
       if (error) fail('delete that entry', error)
+    },
+
+    async setEntryFlags(entryId, homesteadId, flags) {
+      const token = getToken(homesteadId)
+      if (!token) throw new RepoError('Only the owner of this page can moderate entries.')
+      const { error } = await db.rpc('set_entry_flags', {
+        entry_id: entryId, token, p_seen: flags.seen ?? null, p_hidden: flags.hidden ?? null, p_pinned: flags.pinned ?? null,
+      })
+      if (error) fail('update that entry', error)
+    },
+
+    async replyToEntry(entryId, homesteadId, reply) {
+      const token = getToken(homesteadId)
+      if (!token) throw new RepoError('Only the owner of this page can reply to entries.')
+      const check = checkReply(reply)
+      if (!check.ok) throw new RepoError(check.error)
+      const { error } = await db.rpc('reply_to_entry', { entry_id: entryId, token, p_reply: check.value })
+      if (error) fail('save that reply', error)
+    },
+
+    async reactToEntry(entryId, stamp) {
+      if (!isStampId(stamp)) throw new RepoError('That stamp does not exist.')
+      const { data, error } = await db.rpc('react_to_entry', { p_entry: entryId, p_stamp: stamp })
+      if (error) fail('add that reaction', error)
+      return Number(data)
+    },
+
+    async listStamps(homesteadId) {
+      const { data, error } = await db.from('page_stamps').select('stamper, stamp, created_at')
+        .eq('homestead_id', homesteadId).order('created_at', { ascending: false })
+      if (error) fail('load the guest passport', error)
+      return (data as { stamper: string; stamp: string; created_at: string }[])
+        .map((r): PageStamp => ({ stamper: r.stamper, stamp: r.stamp, createdAt: r.created_at }))
+    },
+
+    async stampPage(homesteadId, name, stamp) {
+      const check = checkStamperName(name)
+      if (!check.ok) throw new RepoError(check.error)
+      if (!isStampId(stamp)) throw new RepoError('That stamp does not exist.')
+      const { error } = await db.rpc('stamp_page', { hid: homesteadId, p_name: check.value, p_stamp: stamp })
+      if (error) fail('stamp this page', error)
+    },
+
+    async getBulletin(neighbourhood): Promise<Bulletin | null> {
+      const { data, error } = await db.from('neighbourhood_bulletins').select('neighbourhood_slug, note, homestead_id, updated_at')
+        .eq('neighbourhood_slug', neighbourhood).maybeSingle()
+      if (error) fail('load the bulletin board', error)
+      const r = data as { neighbourhood_slug: string; note: string; homestead_id: string | null; updated_at: string } | null
+      return r ? { neighbourhood: r.neighbourhood_slug as NeighbourhoodSlug, note: r.note, homesteadId: r.homestead_id, updatedAt: r.updated_at } : null
+    },
+
+    async setBulletin(homesteadId, note) {
+      const token = getToken(homesteadId)
+      if (!token) throw new RepoError('Only the owner of this page can pin a bulletin.')
+      const check = checkBulletin(note)
+      if (!check.ok) throw new RepoError(check.error)
+      const { error } = await db.rpc('set_bulletin', { hid: homesteadId, token, p_note: check.value })
+      if (error) fail('pin that note', error)
+    },
+
+    async getStats() {
+      const { data, error } = await db.rpc('community_stats')
+      if (error) fail('load the leaderboards', error)
+      const out: Record<string, PageStats> = {}
+      for (const r of data as { homestead_id: string; views: number; entries: number; stamps: number }[]) {
+        out[r.homestead_id] = { views: Number(r.views), entries: Number(r.entries), stamps: Number(r.stamps) }
+      }
+      return out
     },
 
     async getViews(id) {

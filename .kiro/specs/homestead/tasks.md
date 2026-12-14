@@ -79,3 +79,10 @@
 - [x] 63. Four more dividers; seeds use new blocks
 - [x] 64. Export of every new block through the shared renderer; `newBlocks.test.ts`
 - [x] 65. `e2e-builder.mjs` new-block flows at 1440 and 390 (add, edit, preview, live, reduced motion, export); docs
+- [x] 66. Migration `20250104000001_community.sql` (moderation columns and RPCs, reactions, passport, bulletin, stats, shared rate limiter)
+- [x] 67. `migration-test.mjs` community checks as anon and owner (99 checks total)
+- [x] 68. `Repo` interface plus `localRepo` and `supabaseRepo` implementations; `lib/community.ts` with tests
+- [x] 69. Guestbook owner tools (seen, hide, pin, reply) and entry reactions
+- [x] 70. Guest passport, bulletin board, neighbours list and random postcard (`CommunityExtras`, lazy)
+- [x] 71. Explore Cool Sites of the Week and leaderboards; Share button and back-to-builder link
+- [x] 72. Export fixes (hidden entries, replies, honest Random webring link); e2e-public community flows; docs

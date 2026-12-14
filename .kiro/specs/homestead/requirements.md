@@ -101,3 +101,16 @@ As a page owner, I want more ways to express myself, without scripts, embeds or 
 - AC7: Every page shows a "Last updated" date (stamped on save) and a "Visitor no." ribbon.
 - AC8: A saved HTML copy renders every new block from the same React code as the live page, contains no script or iframe, and replaces interactive parts (poll, sound, trail, dial-up) with a plain note or nothing.
 - AC9: Poll votes and the Guest map are honest about their limits. Votes live in the voter's own browser only. The Guest map is a list the owner types, not collected from visitors.
+
+## R16 Community (feat/community)
+As an owner I want to manage and answer my guestbook and feel part of a neighbourhood; as a visitor I want to leave a light-touch mark.
+- AC1: Owners can mark guestbook entries seen, hide, pin and reply. Hidden entries are not readable by visitors (server row policy), pinned entries sort first, replies show as "Owner reply". Every owner action needs the edit token.
+- AC2: Visitors can react to an entry with a pixel stamp (heart, star, flame, music, coffee; the server accepts all 12). One reaction per stamp per browser; the server rate limits reactions per page (30 per 10 minutes, 300 per day).
+- AC3: Guest passport: a visitor stamps a page with a name and one of 12 pixel stamps. One stamp per name per page. Names are plain text, up to 30 characters, no links. Limit 10 per 10 minutes and 100 per day per page. The page lists the stampers.
+- AC4: Neighbours list on each public page shows other published pages in the neighbourhood, marking mutual links and who links to you, so owners can link back.
+- AC5: Neighbourhood bulletin board: one pinned note (up to 140 characters) per neighbourhood. Any owner of a page in it can replace or clear it (token checked, spam checked, 3 changes per 10 minutes).
+- AC6: Owners can send a random postcard into a neighbour's guestbook. It is an ordinary guestbook entry prefixed "Postcard:", so the existing spam check and rate limit apply.
+- AC7: Explore shows Cool Sites of the Week (three published pages, rotating weekly and deterministic for a week) and leaderboards: newest, most visited, most signed.
+- AC8: The public page has a Share button that copies its link, and owners see "Back to the builder".
+- AC9: The saved HTML copy omits hidden entries, lists pinned first and includes owner replies. Its webring "Random" link goes to a real page in rings of four or more, otherwise it is labelled "Browse the neighbourhood" and opens the neighbourhood listing.
+- AC10: Every anonymous write path is rate limited and spam checked on the server and tested as the anon role. Poll and Guest map stay local (see BLOCKERS.md).

@@ -8,6 +8,7 @@ import type { Block, GuestbookEntry, Homestead, Neighbourhood } from '../types'
 import { blockWrap } from './blockStyle'
 import { safeImageUrl, safeUrl } from './safeUrl'
 import { pageStyle } from './theme'
+import { orderEntries, visibleEntries } from './community'
 import { ringLinks } from './webring'
 
 export interface ExportOptions {
@@ -88,9 +89,11 @@ function renderBlock(b: Block, o: ExportOptions, firstHeaderId: string | undefin
     }
     case 'guestbook': {
       const id = `gb-${b.id}`
-      const list = o.guestbook.length === 0
+      // The saved copy is public: hidden entries stay out, pinned ones come first, owner replies are included.
+      const entries = orderEntries(visibleEntries(o.guestbook))
+      const list = entries.length === 0
         ? '<p class="rounded-chunk bg-neutral-100 p-4 text-center">No one has signed yet.</p>'
-        : `<ul class="grid gap-3">${o.guestbook.map((e) => `<li class="rounded-chunk border-[3px] border-ink bg-[var(--hs-tint)] p-3"><div class="flex flex-wrap items-baseline justify-between gap-x-3"><p class="font-display text-sm uppercase break-all">${esc(e.author)}</p><time datetime="${esc(e.createdAt)}" class="text-sm text-neutral-700">${esc(e.createdAt.slice(0, 10))}</time></div><p class="mt-1 whitespace-pre-line break-words">${esc(e.message)}</p></li>`).join('')}</ul>`
+        : `<ul class="grid gap-3">${entries.map((e) => `<li class="rounded-chunk border-[3px] border-ink bg-[var(--hs-tint)] p-3"><div class="flex flex-wrap items-baseline justify-between gap-x-3"><p class="font-display text-sm uppercase break-all">${esc(e.author)}</p><time datetime="${esc(e.createdAt)}" class="text-sm text-neutral-700">${esc(e.createdAt.slice(0, 10))}</time></div><p class="mt-1 whitespace-pre-line break-words">${esc(e.message)}</p>${e.reply ? `<p class="mt-2 rounded-chunk border-[3px] border-ink bg-white p-2 text-sm"><span class="font-display text-xs uppercase">Owner reply:</span> ${esc(e.reply)}</p>` : ''}</li>`).join('')}</ul>`
       return `<section aria-labelledby="${id}" class="hs-card bg-white p-5 @2xl:p-6"><h2 id="${id}" class="mb-4 text-xl uppercase" ${H}>${esc(b.heading)}</h2><p class="mb-4 rounded-chunk border-[3px] border-dashed border-ink p-3 text-sm">This is a saved copy of the guestbook. To sign it, visit <a class="underline font-bold" href="${esc(live)}">the live page</a>.</p>${list}</section>`
     }
     case 'counter': {
@@ -102,10 +105,15 @@ function renderBlock(b: Block, o: ExportOptions, firstHeaderId: string | undefin
       const ring = o.ring.some((h) => h.id === homestead.id) ? o.ring : [...o.ring, homestead]
       const links = ringLinks(ring, homestead.id)
       const addr = (h: Homestead) => esc(`${o.origin}/${h.neighbourhood}/${h.name}`)
+      // A saved copy cannot roll dice, so "Random" points at a real page: the ring member opposite this one.
+      // With no such page it says what it does instead: it opens the neighbourhood listing.
+      const across = ring.length > 3 ? ring[(ring.findIndex((h) => h.id === homestead.id) + Math.floor(ring.length / 2)) % ring.length] : null
+      const randomHref = across ? addr(across) : esc(`${o.origin}/explore?hood=${hood.slug}`)
+      const randomLabel = across ? 'Another stop' : 'Browse the neighbourhood'
       const note = links.alone
         ? `This is the only homestead in ${esc(hood.name)} so far.`
         : `${links.size} homesteads in this ring. Next stop: ${esc(links.next.title)}.`
-      return `<nav aria-label="${esc(hood.name)} webring" class="hs-card bg-white p-5 text-center"><p class="mb-1 inline-flex items-center gap-2 font-display text-sm uppercase">${icon(Link2, 18)} ${esc(hood.name)} webring</p><div class="mt-3 flex flex-wrap justify-center gap-2"><a href="${addr(links.prev)}" class="btn btn-paper">${icon(ChevronLeft, 18)} Previous</a><a href="${esc(`${o.origin}/explore?hood=${hood.slug}`)}" class="btn btn-paper">${icon(Dices, 18)} Random</a><a href="${addr(links.next)}" class="btn btn-paper">Next ${icon(ChevronRight, 18)}</a></div><p class="mt-3 text-sm text-neutral-700">${note}</p></nav>`
+      return `<nav aria-label="${esc(hood.name)} webring" class="hs-card bg-white p-5 text-center"><p class="mb-1 inline-flex items-center gap-2 font-display text-sm uppercase">${icon(Link2, 18)} ${esc(hood.name)} webring</p><div class="mt-3 flex flex-wrap justify-center gap-2"><a href="${addr(links.prev)}" class="btn btn-paper">${icon(ChevronLeft, 18)} Previous</a><a href="${randomHref}" class="btn btn-paper">${icon(Dices, 18)} ${randomLabel}</a><a href="${addr(links.next)}" class="btn btn-paper">Next ${icon(ChevronRight, 18)}</a></div><p class="mt-3 text-sm text-neutral-700">${note}</p></nav>`
     }
     case 'divider':
       return `<div role="separator" class="h-4 ${DIVIDERS[b.style] ?? DIVIDERS.line}"></div>`

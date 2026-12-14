@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { Hammer } from 'lucide-react'
 import { blockWrap } from '../../lib/blockStyle'
@@ -8,7 +9,7 @@ import { CursorTrail, DialUp, PageMeta } from './PageExtras'
 import StreetSign from './StreetSign'
 
 /** The themed page: street sign, blocks, footer. Used by the public route and the builder preview. */
-export default function HomesteadView({ homestead, hood, views, live = false }: { homestead: Homestead; hood: Neighbourhood; views: number | null; /** True on the public page: turns on the opt-in cursor trail and dial-up screen. */ live?: boolean }) {
+export default function HomesteadView({ homestead, hood, views, live = false, extras }: { homestead: Homestead; hood: Neighbourhood; views: number | null; /** Extra sections rendered after the blocks (community features on the public page). */ extras?: ReactNode; /** True on the public page: turns on the opt-in cursor trail and dial-up screen. */ live?: boolean }) {
   const firstHeaderId = homestead.blocks.find((b) => b.type === 'header')?.id
   const ctx = { homestead, hood, views, firstHeaderId }
   return (
@@ -29,6 +30,7 @@ export default function HomesteadView({ homestead, hood, views, live = false }: 
         {homestead.blocks.length === 0 && (
           <div className="hs-card bg-white p-6 text-center">This page has no blocks yet.</div>
         )}
+        {extras}
         <PageMeta homestead={homestead} views={views} />
         <p className="pb-2 text-center">
           <Link to="/new" className="hs-pill"><Hammer aria-hidden size={16} /> A Homestead page. Build yours</Link>

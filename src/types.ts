@@ -94,4 +94,16 @@ export interface GuestbookEntry {
   author: string
   message: string
   createdAt: string
+  /** Owner-only moderation state. Absent on entries from older data. */
+  seen?: boolean
+  hidden?: boolean
+  pinned?: boolean
+  reply?: string
+  repliedAt?: string
+  /** Stamp id -> count. */
+  reactions?: Record<string, number>
 }
+
+export interface PageStamp { stamper: string; stamp: string; createdAt: string }
+export interface Bulletin { neighbourhood: NeighbourhoodSlug; note: string; homesteadId: string | null; updatedAt: string }
+export interface PageStats { views: number; entries: number; stamps: number }
