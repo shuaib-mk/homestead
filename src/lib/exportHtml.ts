@@ -3,7 +3,8 @@ import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { getStamp } from '../components/blocks/stamps'
 import type { Block, GuestbookEntry, Homestead, Neighbourhood } from '../types'
-import { safeUrl } from './safeUrl'
+import { blockWrap } from './blockStyle'
+import { safeImageUrl, safeUrl } from './safeUrl'
 import { pageStyle } from './theme'
 import { ringLinks } from './webring'
 
@@ -39,7 +40,7 @@ export function styleToCss(style: Record<string, unknown>): string {
 }
 
 function img(url: string, alt: string): string {
-  const src = safeUrl(url)
+  const src = safeImageUrl(url)
   if (!src) {
     return `<div class="flex min-h-32 flex-col items-center justify-center gap-2 bg-neutral-100 p-4 text-center text-sm text-neutral-600" role="img" aria-label="${esc(alt || 'Image unavailable')}">${icon(ImageOff, 28)}<span>No image yet.</span></div>`
   }
@@ -55,19 +56,19 @@ function renderBlock(b: Block, o: ExportOptions, firstHeaderId: string | undefin
   switch (b.type) {
     case 'header': {
       const tag = b.id === firstHeaderId ? 'h1' : 'h2'
-      return `<div class="hs-card hs-accent p-6 text-center sm:p-8"><${tag} class="text-2xl uppercase leading-tight sm:text-4xl" ${H}>${esc(b.title)}</${tag}>${b.subtitle ? `<p class="mt-2 text-lg opacity-90">${esc(b.subtitle)}</p>` : ''}</div>`
+      return `<div class="hs-card hs-accent p-6 text-center @2xl:p-8"><${tag} class="text-2xl uppercase leading-tight @2xl:text-4xl" ${H}>${esc(b.title)}</${tag}>${b.subtitle ? `<p class="mt-2 text-lg opacity-90">${esc(b.subtitle)}</p>` : ''}</div>`
     }
     case 'text': {
       const paras = b.body.split(/\n{2,}/).filter((p) => p.trim())
       const inner = paras.length === 0
         ? '<p class="text-neutral-600">Nothing written here yet.</p>'
         : paras.map((p) => `<p class="whitespace-pre-line text-lg leading-relaxed [&:not(:first-child)]:mt-4">${esc(p)}</p>`).join('')
-      return `<div class="hs-card bg-white p-5 sm:p-6">${inner}</div>`
+      return `<div class="hs-card bg-white p-5 @2xl:p-6">${inner}</div>`
     }
     case 'image':
       return `<figure class="hs-card overflow-hidden bg-white"><div class="aspect-[16/10] bg-neutral-100">${img(b.url, b.alt)}</div>${b.caption ? `<figcaption class="border-t-[3px] border-ink p-3 text-center">${esc(b.caption)}</figcaption>` : ''}</figure>`
     case 'gallery':
-      return `<div class="hs-card grid grid-cols-2 gap-3 bg-white p-3 sm:grid-cols-3">${b.images.slice(0, 6).map((i) => `<div class="aspect-square overflow-hidden rounded-chunk border-[3px] border-ink">${img(i.url, i.alt)}</div>`).join('')}</div>`
+      return `<div class="hs-card grid grid-cols-2 gap-3 bg-white p-3 @2xl:grid-cols-3">${b.images.slice(0, 6).map((i) => `<div class="aspect-square overflow-hidden rounded-chunk border-[3px] border-ink">${img(i.url, i.alt)}</div>`).join('')}</div>`
     case 'linklist': {
       const items = b.links.map((l) => {
         const href = safeUrl(l.url)
@@ -76,14 +77,14 @@ function renderBlock(b: Block, o: ExportOptions, firstHeaderId: string | undefin
           : `<li><span class="hs-link opacity-60"><span class="flex-1">${esc(l.label || 'Link needs a web address')}</span></span></li>`
       })
       if (items.length === 0) items.push('<li class="text-neutral-600">No links yet.</li>')
-      return `<div class="hs-card bg-white p-5 sm:p-6"><h2 class="mb-3 text-xl uppercase" ${H}>${esc(b.heading)}</h2><ul class="grid gap-2">${items.join('')}</ul></div>`
+      return `<div class="hs-card bg-white p-5 @2xl:p-6"><h2 class="mb-3 text-xl uppercase" ${H}>${esc(b.heading)}</h2><ul class="grid gap-2">${items.join('')}</ul></div>`
     }
     case 'guestbook': {
       const id = `gb-${b.id}`
       const list = o.guestbook.length === 0
         ? '<p class="rounded-chunk bg-neutral-100 p-4 text-center">No one has signed yet.</p>'
         : `<ul class="grid gap-3">${o.guestbook.map((e) => `<li class="rounded-chunk border-[3px] border-ink bg-[var(--hs-tint)] p-3"><div class="flex flex-wrap items-baseline justify-between gap-x-3"><p class="font-display text-sm uppercase break-all">${esc(e.author)}</p><time datetime="${esc(e.createdAt)}" class="text-sm text-neutral-700">${esc(e.createdAt.slice(0, 10))}</time></div><p class="mt-1 whitespace-pre-line break-words">${esc(e.message)}</p></li>`).join('')}</ul>`
-      return `<section aria-labelledby="${id}" class="hs-card bg-white p-5 sm:p-6"><h2 id="${id}" class="mb-4 text-xl uppercase" ${H}>${esc(b.heading)}</h2><p class="mb-4 rounded-chunk border-[3px] border-dashed border-ink p-3 text-sm">This is a saved copy of the guestbook. To sign it, visit <a class="underline font-bold" href="${esc(live)}">the live page</a>.</p>${list}</section>`
+      return `<section aria-labelledby="${id}" class="hs-card bg-white p-5 @2xl:p-6"><h2 id="${id}" class="mb-4 text-xl uppercase" ${H}>${esc(b.heading)}</h2><p class="mb-4 rounded-chunk border-[3px] border-dashed border-ink p-3 text-sm">This is a saved copy of the guestbook. To sign it, visit <a class="underline font-bold" href="${esc(live)}">the live page</a>.</p>${list}</section>`
     }
     case 'counter': {
       const text = String(o.views).padStart(6, '0')
@@ -102,7 +103,14 @@ function renderBlock(b: Block, o: ExportOptions, firstHeaderId: string | undefin
     case 'divider':
       return `<div role="separator" class="h-4 ${DIVIDERS[b.style] ?? DIVIDERS.line}"></div>`
     case 'construction':
-      return `<div class="hs-card hs-hazard flex items-center justify-center gap-3 p-4 text-center">${icon(HardHat, 28, { className: 'shrink-0' })}<p class="font-display text-sm uppercase sm:text-base">${esc(b.message)}</p></div>`
+      return `<div class="hs-card hs-hazard flex items-center justify-center gap-3 p-4 text-center">${icon(HardHat, 28, { className: 'shrink-0' })}<p class="font-display text-sm uppercase @2xl:text-base">${esc(b.message)}</p></div>`
+    case 'columns': {
+      const paras = b.body.split(/\n{2,}/).filter((p) => p.trim())
+      const inner = paras.length === 0
+        ? '<p class="text-neutral-600">Nothing written here yet.</p>'
+        : paras.map((p) => `<p class="whitespace-pre-line text-lg leading-relaxed [&:not(:first-child)]:mt-4">${esc(p)}</p>`).join('')
+      return `<div class="hs-card grid items-center gap-4 bg-white p-4 @2xl:grid-cols-2 @2xl:p-5 ${b.side === 'right' ? '@2xl:[&>*:first-child]:order-2' : ''}"><div class="aspect-[4/3] overflow-hidden rounded-chunk border-[3px] border-ink bg-neutral-100">${img(b.url, b.alt)}</div><div>${inner}</div></div>`
+    }
     case 'stamps': {
       const stamps = b.stamps.map(getStamp).filter((s): s is NonNullable<typeof s> => !!s)
       const inner = stamps.length === 0
@@ -117,9 +125,13 @@ function renderBlock(b: Block, o: ExportOptions, firstHeaderId: string | undefin
 export function exportHtml(o: ExportOptions): string {
   const { homestead, hood } = o
   const firstHeaderId = homestead.blocks.find((b) => b.type === 'header')?.id
-  const blocks = homestead.blocks.map((b) => `<div>${renderBlock(b, o, firstHeaderId)}</div>`).join('\n')
+  const blocks = homestead.blocks.map((b) => {
+    const w = blockWrap(b)
+    const style = w.style ? ` style="${esc(styleToCss(w.style as Record<string, unknown>))}"` : ''
+    return `<div${w.className ? ` class="${w.className}"` : ''}${style}>${renderBlock(b, o, firstHeaderId)}</div>`
+  }).join('\n')
   const empty = homestead.blocks.length === 0 ? '<div class="hs-card bg-white p-6 text-center">This page has no blocks yet.</div>' : ''
-  const sign = `<div class="mx-auto flex max-w-full flex-col items-stretch" aria-label="Address: ${esc(hood.name)}, ${esc(homestead.name)}"><div class="hs-sign" style="background:${esc(hood.palette[3])};color:#fff"><span class="text-xs uppercase opacity-80">Neighbourhood</span><span class="font-display text-xl uppercase sm:text-2xl">${esc(hood.name)}</span></div><div class="hs-sign hs-sign-2" style="background:#fff;color:#1a1a1a"><span class="text-xs uppercase opacity-70">Homestead</span><span class="font-display break-all text-lg sm:text-xl">/${esc(hood.slug)}/${esc(homestead.name)}</span></div></div>`
+  const sign = `<div class="mx-auto flex max-w-full flex-col items-stretch" aria-label="Address: ${esc(hood.name)}, ${esc(homestead.name)}"><div class="hs-sign" style="background:${esc(hood.palette[3])};color:#fff"><span class="text-xs uppercase opacity-80">Neighbourhood</span><span class="font-display text-xl uppercase @2xl:text-2xl">${esc(hood.name)}</span></div><div class="hs-sign hs-sign-2" style="background:#fff;color:#1a1a1a"><span class="text-xs uppercase opacity-70">Homestead</span><span class="font-display break-all text-lg @2xl:text-xl">/${esc(hood.slug)}/${esc(homestead.name)}</span></div></div>`
   const pageCss = styleToCss(pageStyle(hood, homestead.theme) as Record<string, unknown>)
   const title = `${homestead.title} · ${hood.name} · Homestead`
   return `<!doctype html>
@@ -137,7 +149,7 @@ ${safeCss(o.css)}
 </head>
 <body>
 <main>
-<div class="hs-page px-4 py-8 sm:py-12" style="${esc(pageCss)}">
+<div class="hs-page @container px-4 py-8 sm:py-12" style="${esc(pageCss)}">
 <div class="mx-auto grid max-w-2xl gap-5">
 ${sign}
 ${firstHeaderId ? '' : `<h1 class="sr-only">${esc(homestead.title)}</h1>`}

@@ -55,3 +55,17 @@
 - [x] 42. README steps for running Supabase on a real project; BLOCKERS and STATUS updated
 - [x] 43. Fixes from Lighthouse: brick button contrast, hit counter `role="img"`
 
+
+## Builder improvements (feat/builder-improvements)
+- [x] 44. `history.ts` with tests; undo/redo buttons and shortcuts; publish state excluded from history
+- [x] 45. Snapshots (`snapshots.ts`, tests) and "Restore last saved"
+- [x] 46. Duplicate, bulk select, bulk duplicate/delete, copy/paste clipboard (`clipboard.ts`)
+- [x] 47. Alt+Arrow keyboard move, shared aria-live region, shortcuts dialog
+- [x] 48. Palette search
+- [x] 49. Desktop/mobile preview toggle; container-query block layout
+- [x] 50. Image retry, file choose/drop with canvas resize (`imageResize.ts`), `safeImageUrl`
+- [x] 51. Per-block colour and spacing (`blockStyle.ts`), Picture and text block, custom accent, `contrast.ts` with tests, accent palette check
+- [x] 52. Template JSON import/export and claim templates (`blockSchema.ts`, `starter.ts`)
+- [x] 53. Netscape era theme
+- [x] 54. Link checker (`linkCheck.ts`) with honest limits; BLOCKERS entry
+- [x] 55. `e2e-builder.mjs` v2 flows at 1440 and 390; export tests for new features; docs

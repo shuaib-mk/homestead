@@ -23,6 +23,11 @@ From 1994 to 2009 GeoCities gave millions of people their first home on the web:
 - Spam checks on guestbook messages (browser and, with Supabase, server-side) and a per-page signing rate limit
 - Themed error fallback with a local-only error log at `/errors`, skip-to-content link, privacy line
 - Five seeded sample homesteads, themed 404, SEO tags, favicon, 390px and 1440px layouts
+- Builder power tools: undo and redo, named snapshots, duplicate, bulk select, copy and paste between pages, keyboard move with screen reader announcements, shortcuts dialog (`?`), block search, desktop and mobile preview
+- Pictures from a web address or a file you drop in (shrunk in your browser, stored with the page), with inline retry when an image fails to load
+- Per-block background colour and spacing, a Picture and text two-column block, a custom accent colour with WCAG contrast readout
+- Four claim templates (Band, Recipe, Photo wall, Project), theme and blocks export and import as JSON, a Netscape era theme
+- Link checker that validates addresses (it cannot tell if the other site is online, and says so)
 
 ![Builder](docs/screenshots/builder-1440.png)
 ![Published page on mobile](docs/screenshots/published-390.png)

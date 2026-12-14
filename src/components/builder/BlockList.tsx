@@ -2,7 +2,7 @@ import {
   DndContext, KeyboardSensor, PointerSensor, closestCenter, useSensor, useSensors, type DragEndEvent,
 } from '@dnd-kit/core'
 import { SortableContext, arrayMove, sortableKeyboardCoordinates, verticalListSortingStrategy } from '@dnd-kit/sortable'
-import { useLayoutEffect, useRef, useState } from 'react'
+import { useLayoutEffect, useRef } from 'react'
 import type { Block } from '../../types'
 import { BLOCK_META } from './blockMeta'
 import SortableBlock from './SortableBlock'
@@ -13,14 +13,17 @@ interface Props {
   onSelect: (id: string) => void
   onReorder: (blocks: Block[]) => void
   onDelete: (id: string) => void
+  onDuplicate: (id: string) => void
+  checked: Set<string>
+  onCheck: (id: string) => void
+  onAnnounce: (msg: string) => void
 }
 
-export default function BlockList({ blocks, selectedId, onSelect, onReorder, onDelete }: Props) {
+export default function BlockList({ blocks, selectedId, onSelect, onReorder, onDelete, onDuplicate, checked, onCheck, onAnnounce }: Props) {
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
   )
-  const [announce, setAnnounce] = useState('')
   const listRef = useRef<HTMLUListElement>(null)
   const rects = useRef(new Map<string, number>())
   const flip = useRef(false)
@@ -46,7 +49,7 @@ export default function BlockList({ blocks, selectedId, onSelect, onReorder, onD
     if (to < 0 || to >= blocks.length) return
     flip.current = true
     onReorder(arrayMove(blocks, from, to))
-    setAnnounce(`${BLOCK_META[blocks[from].type].label} moved to position ${to + 1} of ${blocks.length}`)
+    onAnnounce(`${BLOCK_META[blocks[from].type].label} moved to position ${to + 1} of ${blocks.length}`)
   }
 
   function onDragEnd(e: DragEndEvent) {
@@ -55,17 +58,16 @@ export default function BlockList({ blocks, selectedId, onSelect, onReorder, onD
     const from = blocks.findIndex((b) => b.id === active.id)
     const to = blocks.findIndex((b) => b.id === over.id)
     onReorder(arrayMove(blocks, from, to))
-    setAnnounce(`${BLOCK_META[blocks[from].type].label} moved to position ${to + 1} of ${blocks.length}`)
+    onAnnounce(`${BLOCK_META[blocks[from].type].label} moved to position ${to + 1} of ${blocks.length}`)
   }
 
   return (
     <div>
-      <p role="status" className="sr-only">{announce}</p>
       <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
         <SortableContext items={blocks.map((b) => b.id)} strategy={verticalListSortingStrategy}>
           <ul ref={listRef} className="grid grid-cols-[minmax(0,1fr)] gap-3" aria-label="Page blocks">
             {blocks.map((b, i) => (
-              <SortableBlock key={b.id} block={b} index={i} count={blocks.length} selected={b.id === selectedId}
+              <SortableBlock key={b.id} block={b} index={i} count={blocks.length} selected={b.id === selectedId} checked={checked.has(b.id)} onCheck={() => onCheck(b.id)} onDuplicate={() => onDuplicate(b.id)}
                 onSelect={() => onSelect(b.id)} onMove={(d) => move(i, i + d)} onDelete={() => onDelete(b.id)} />
             ))}
           </ul>

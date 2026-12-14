@@ -3,6 +3,7 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { NEIGHBOURHOODS, getNeighbourhood } from '../data/neighbourhoods'
 import { RepoError, repo } from '../lib/repo'
+import { TEMPLATES, getTemplate, type TemplateId } from '../lib/starter'
 import { useMeta } from '../lib/useMeta'
 import { NAME_MAX, validateName } from '../lib/validateName'
 import type { NeighbourhoodSlug } from '../types'
@@ -15,6 +16,7 @@ export default function Claim() {
   const [slug, setSlug] = useState<NeighbourhoodSlug>('soho')
   const [name, setName] = useState('')
   const [avail, setAvail] = useState<Avail>({ s: 'idle' })
+  const [tpl, setTpl] = useState<TemplateId>('starter')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [done, setDone] = useState<{ slug: NeighbourhoodSlug; name: string } | null>(null)
@@ -44,7 +46,9 @@ export default function Claim() {
     if (avail.s !== 'free' || busy) return
     setBusy(true); setError('')
     try {
-      const h = await repo.createHomestead(slug, name)
+      let h = await repo.createHomestead(slug, name)
+      const t = getTemplate(tpl)
+      if (t && t.id !== 'starter') h = await repo.saveHomestead({ ...h, theme: t.theme(slug), blocks: t.blocks(name) })
       setDone({ slug: h.neighbourhood, name: h.name })
     } catch (err) {
       setError(err instanceof RepoError ? err.message : 'Something went wrong. Please try again.')
@@ -95,6 +99,21 @@ export default function Claim() {
             <span>{message}</span>
           </p>
         </div>
+
+        <fieldset>
+          <legend className="mb-3 font-display text-sm uppercase">3. Pick a starting point</legend>
+          <div className="grid gap-3 sm:grid-cols-2">
+            {TEMPLATES.map((t) => (
+              <label key={t.id} className={`card relative flex min-h-11 cursor-pointer flex-col gap-1 p-3 transition-transform duration-150 hover:-translate-y-0.5 active:translate-y-0.5 has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 ${tpl === t.id ? 'bg-sun' : ''}`}>
+                <input type="radio" name="template" value={t.id} checked={tpl === t.id} onChange={() => setTpl(t.id)} className="sr-only" />
+                <span className="font-display uppercase">{t.label}</span>
+                <span className="text-sm">{t.description}</span>
+                {tpl === t.id && <Check aria-hidden size={18} className="absolute right-2 top-2" />}
+              </label>
+            ))}
+          </div>
+          <p className="mt-2 text-sm text-neutral-700">You can change everything later in the builder.</p>
+        </fieldset>
 
         <div className="rounded-chunk border-[3px] border-ink p-4 text-center" style={{ background: hood.palette[3], color: '#fff' }}>
           <p className="text-xs uppercase opacity-80">Your address</p>

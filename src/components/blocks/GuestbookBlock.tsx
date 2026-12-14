@@ -49,7 +49,7 @@ export default function GuestbookBlock({ heading, ctx }: { heading: string; ctx:
   }
 
   return (
-    <section aria-labelledby={`gb-${ctx.homestead.id}`} className="hs-card bg-white p-5 sm:p-6">
+    <section aria-labelledby={`gb-${ctx.homestead.id}`} className="hs-card bg-white p-5 @2xl:p-6">
       <h2 id={`gb-${ctx.homestead.id}`} className="mb-4 text-xl uppercase" style={{ fontFamily: 'var(--hs-heading)' }}>{heading}</h2>
 
       <form onSubmit={submit} noValidate className="grid gap-3 rounded-chunk border-[3px] border-dashed border-ink p-4">

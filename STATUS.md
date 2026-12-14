@@ -8,7 +8,7 @@ Complete and live at https://homesteadd.vercel.app. The repo is public (MIT). Al
 - Builder with 11 blocks, reorder, theme, autosave, publish, export.
 - Owner edit-token RLS, Supabase seeding, signing cooldown.
 - Security headers in `vercel.json`, absolute Open Graph tags, no placeholder domains in user-facing code.
-- QA: `scripts/qa.mjs`, `e2e-public.mjs`, `e2e-builder.mjs`, `smoke.mjs`, `migration-test.mjs`; 42 Vitest tests.
+- QA: `scripts/qa.mjs`, `e2e-public.mjs`, `e2e-builder.mjs`, `smoke.mjs`, `migration-test.mjs`; 83 Vitest tests.
 - README, QA.md, BLOCKERS.md, DECISIONS.md, screenshots in `docs/screenshots/`.
 
 ## Foundations and CI (branch chore/foundations-ci)
@@ -16,6 +16,11 @@ Complete and live at https://homesteadd.vercel.app. The repo is public (MIT). Al
 - robots.txt, sitemap.xml, PNG Open Graph image and meta tags.
 - Error boundary, local error log at `/errors`, skip link, privacy line, Explore count skeleton.
 - Guestbook spam checks (browser and SQL) and a server-side rate limit migration. 42 Vitest tests, 42 migration checks.
+
+## Builder improvements (branch feat/builder-improvements)
+- Undo/redo, snapshots, restore last saved, duplicate, bulk actions, copy/paste between pages, keyboard move with live announcements, shortcuts dialog (`?`).
+- Palette search, desktop/mobile preview, image retry and in-browser resize/upload, per-block colour and spacing, Picture and text block, custom accent with contrast check.
+- Template JSON import/export, four claim templates, Netscape era theme, link checker (format checks only). 83 Vitest tests, 42 migration checks.
 
 ## Not built / partial
 | Item | State |
@@ -26,6 +31,10 @@ Complete and live at https://homesteadd.vercel.app. The repo is public (MIT). Al
 | Lighthouse in CI | Not added. Run manually (QA.md); the installed Chrome only starts with `--no-sandbox` flags |
 | Sitemap entries for user pages | Not built. Demo-mode pages exist only in each visitor's browser |
 | Server-side error reporting | Deliberately not built. The error log is local only |
+| Link checker reachability | Partial. Checks address format, https and duplicates only. Cannot tell if a site is up (CORS and CSP, BLOCKERS.md) |
+| Uploaded images across devices | Partial. Pictures are stored inside the page as small data URLs (about 150 kB max each, 450 kB per page), not on an image host |
+| Snapshots and clipboard sync | Not built. Both live in one browser's localStorage |
+| Mobile preview | Partial. It narrows the page and the layout follows that width, but it is not a real phone browser |
 
 ## Open
 - Supabase mode has never run against a live project. The live site runs in demo mode (browser localStorage). Apply both migrations to a project and click through the core flow before relying on it (BLOCKERS.md).

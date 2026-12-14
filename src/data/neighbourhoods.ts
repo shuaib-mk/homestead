@@ -24,7 +24,7 @@ export const NEIGHBOURHOODS: Neighbourhood[] = [
   {
     slug: 'enchantedforest', name: 'EnchantedForest', tagline: 'Fantasy, games and whimsy',
     vibe: 'Mossy paths, lanterns, dragons in the ferns.',
-    palette: ['#3b8f5a', '#9b5de5', '#f2c94c', '#16301f', '#e4f3e2'], pattern: 'clouds',
+    palette: ['#33814f', '#8f50d9', '#f2c94c', '#16301f', '#e4f3e2'], pattern: 'clouds',
   },
   {
     slug: 'motorcity', name: 'MotorCity', tagline: 'Cars, bikes and making things',
