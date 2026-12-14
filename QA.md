@@ -204,3 +204,26 @@ Screenshots: `docs/screenshots/box-1440.png`, `box-390.png`, `text-1440.png`, `t
 | Visual baselines, 8 pages at 390 and 1440 (16 images): 0.000% pixels differ on a second run; a deliberately altered baseline fails at 35% | PASS | `node scripts/visual.mjs` |
 | Four browser scripts, zero console errors at 390 and 1440 (demo mode) | PASS | `run-qa.sh` |
 | Visual baselines on the CI runner | NOT RUN | Baselines come from this sandbox's fonts; see BLOCKERS.md |
+
+## docs/demo-polish: full rerun (final)
+Every check was run in the foreground, one after another, on the final tree (`docs/demo-polish`).
+| Check | Result | Numbers |
+|---|---|---|
+| `npm run build` (tsc strict plus Vite) | PASS | no errors; only the large-chunk notice from Vite |
+| `npm test` | PASS | 21 files, 177 tests |
+| `node scripts/migration-test.mjs` (PGlite, anon and owner roles) | PASS | 107 checks, 0 failed |
+| `node scripts/budget.mjs` | PASS | entry 153.5 of 160 kB gzip (index plus one preloaded chunk); largest lazy chunk 76.8 of 90; total JS 265.2 of 290 (limit raised from 260 for the lazy Built with Kiro chunk, 19.9 kB); CSS 9.3 of 20 |
+| `node scripts/zip-crosscheck.mjs` | PASS | our zip against Python `zipfile` |
+| `node scripts/smoke.mjs` | PASS | zero console errors; XSS payload rendered as text, 0 injected elements |
+| `node scripts/e2e-public.mjs` | PASS | zero console errors; includes the new Built with Kiro flow |
+| `node scripts/e2e-builder.mjs` | PASS | v2 flows at 1440 and at 390, zero console errors |
+| `node scripts/qa.mjs` | PASS | zero console errors; screenshots regenerated |
+| `node scripts/a11y.mjs` | PASS | 32 page states audited at 390 and 1440 (28 earlier, plus Built with Kiro closed and fully open at each width), 0 axe violations, focus checks pass |
+| `node scripts/visual.mjs` | PASS | 18 baselines (was 16; two new for Built with Kiro), 0 failures. `notfound-390` and `notfound-1440` were refreshed with `--update` because the footer link now shows there (0.66% and 0.22% changed); all others were 0.000% |
+| Built with Kiro page: reached from the footer, h1, all seven files listed, hook and requirements text visible after opening | PASS | `e2e-public.mjs` |
+| Demo strip | PASS | `node scripts/demo-strip.mjs` wrote a 1998 x 844 PNG from five real frames |
+| Supabase mode against a live project | NOT RUN | No project available (BLOCKERS.md) |
+| Visual baselines on the CI runner | NOT RUN | Baselines come from this sandbox's fonts (BLOCKERS.md) |
+| GIF or screen recording | NOT DONE | No recorder installed; README uses a still screenshot strip and says so |
+Note: `.agents/run-qa.sh` was not used for the final run. Backgrounded runs are killed in this sandbox, so its steps were run directly in the foreground, plus `a11y`, `visual`, `budget`, `zip-crosscheck` and `migration-test`, which it does not include.
+

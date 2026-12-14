@@ -1,6 +1,6 @@
 # STATUS
 
-Complete and live at https://homesteadd.vercel.app. The repo is public (MIT). All earlier PRs are merged into `main`. Branch `fix/final-polish` holds the last polish pass (placeholder links, security headers, social meta, URL-safety tests, docs); see `QA.md` for the run.
+Live at https://homesteadd.vercel.app (demo mode, runs on `main`). The repo is public (MIT). The seven-branch backlog is stacked locally, not yet merged: `chore/foundations-ci` > `feat/builder-improvements` > `feat/new-blocks` > `feat/community` > `feat/export-ownership` > `feat/a11y-craft` > `docs/demo-polish`. The final branch has the full rerun in `QA.md`: 177 Vitest tests, 107 migration checks, 0 axe violations (32 page states), 18 visual baselines, entry bundle 153.5 of 160 kB gzip, four browser scripts with zero console errors at 390 and 1440.
 
 ## Done
 - Kiro specs, steering, hook; scaffold; data and repo layers (local and Supabase); migrations.
@@ -33,6 +33,21 @@ Complete and live at https://homesteadd.vercel.app. The repo is public (MIT). Al
 - Offline saved copy with embedded fonts and pictures, `lang`/`dir`, JSON-LD, print styles and an embedded backup. Backup zip (own zip writer), import from zip, HTML or JSON, guestbook CSV.
 - Moving-box label and text-only view routes, JSON-LD on the public page, page language with right-to-left layout. 174 Vitest tests, 107 migration checks.
 - Accessibility and craft: Reduce motion and High contrast header toggles (saved locally, default from the system), focus restoration after deletes, axe-core audit (`scripts/a11y.mjs`, 0 violations at 390 and 1440), pixel-diff visual regression (`scripts/visual.mjs`, baselines in `docs/visual/`), both in CI. 177 Vitest tests, 107 migration checks.
+
+## Demo and polish (branch docs/demo-polish)
+- In-app `/built-with-kiro` page (specs, steering, hook as text, lazy chunk, footer link). README with a 60-second demo script, Mermaid architecture diagram and a real screenshot strip (a still image, not a GIF). Consolidated BLOCKERS.md, full QA rerun, spec requirements R1 to R19, design and tasks 1 to 92 all ticked.
+
+## Built vs cut
+| Area | Built |
+|---|---|
+| Core | Landing, six neighbourhoods, claim, builder, public page, guestbook, hit counter, webring, Explore, 404, seeds |
+| Builder | 25+ blocks, undo/redo, snapshots, templates, upload and resize, colours and spacing, shortcuts, previews |
+| Community | Owner moderation, reactions, passport, neighbours, bulletin, postcards, Cool Sites, leaderboards |
+| Ownership | Edit key (copy, file, QR), restore, offline export, backup zip, import, CSV, text and box views, RTL |
+| Quality | Reduce motion, High contrast, axe-core audit, visual regression, CI, bundle budget, error log |
+| Kiro | Specs, steering, hook, in-app Built with Kiro page |
+
+Everything the plan listed as cut or only partly built is in the table below.
 
 ## Not built / partial
 | Item | State |
@@ -70,11 +85,14 @@ Complete and live at https://homesteadd.vercel.app. The repo is public (MIT). Al
 | axe-core coverage | Partial. Automated rules find about a third of WCAG problems. Pages with user-added blocks beyond the seeds are not all audited |
 | Visual baselines on CI | Partial. Made with this sandbox's fallback fonts. If the runner's fonts differ, regenerate once with `node scripts/visual.mjs --update` (BLOCKERS.md) |
 | High contrast on exported copies | Not built. The saved copy keeps the page theme; it follows `prefers-contrast` only through the visitor's browser settings |
+| GIF or video of the demo | Not built. No recorder installed; README has a still screenshot strip and says so |
+| Visitor-facing Supabase sign-in | Not built. Ownership is by edit key only |
 | Printing on real printers | Not checked. Print layout verified with print-media emulation only |
 
 ## Open
 - Supabase mode has never run against a live project. The live site runs in demo mode (browser localStorage). Apply all five migrations to a project and click through the core flow before relying on it (BLOCKERS.md).
-- Demo video and its link in the README, if the submission needs one.
+- Demo video and its link in the README, if the submission needs one (none recorded).
+- Merge the stacked branches in order and push; nothing from the seven branches is on `main` or deployed yet.
 
 ## Commands
-`npm run dev`, `npm run build`, `npm test`, `node scripts/qa.mjs` (after build), `node scripts/migration-test.mjs`.
+`npm run dev`, `npm run build`, `npm test`, `node scripts/qa.mjs` (after build), `node scripts/migration-test.mjs`, `node scripts/a11y.mjs`, `node scripts/visual.mjs`, `node scripts/budget.mjs`.

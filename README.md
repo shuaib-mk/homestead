@@ -147,7 +147,7 @@ Test the migrations without a Supabase project: `node scripts/migration-test.mjs
 1. Push the repo to GitHub. In Vercel choose **Add New > Project**, import `shuaib-mk/homestead`, framework preset **Vite**.
 2. Build command `npm run build`. Output directory `dist`. Install command `npm install`.
 3. Environment variables: none are required. To use Supabase add `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` (Project settings > API) for Production and Preview.
-4. Supabase only: create a project, open the SQL editor, and run the two migration files in order (`20250101000000_init.sql`, then `20250102000000_owner_edit_token.sql`). Then redeploy so the build picks up the env vars.
+4. Supabase only: create a project, open the SQL editor, and run the five migration files in filename order (see Supabase mode above). Then redeploy so the build picks up the env vars.
 5. Deploy. `vercel.json` rewrites every path to `index.html`, so deep links like `/soho/lenses-by-mara` work.
 6. To stay in demo mode, leave both variables unset (or delete them and redeploy). The variables are read at build time, so any change needs a redeploy.
 7. Verify: open the live URL, claim an address, edit, publish, sign the guestbook, reload and check the counter.
