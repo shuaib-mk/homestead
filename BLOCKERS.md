@@ -22,3 +22,10 @@ No QA item is failing. Both review issues from the earlier review are addressed 
 - **Lighthouse is not in CI.** Chrome only starts in this sandbox with `--no-sandbox --disable-gpu --disable-crash-reporter`, so scores in QA.md come from a manual run, not a gate.
 - **`robots.txt` and `sitemap.xml` are not live until this branch is deployed.** `prod-check.mjs` showed `/robots.txt` returning the SPA HTML before deploy.
 
+
+## Added in feat/builder-improvements
+- **The link checker cannot confirm a link works.** Browsers refuse to let one site read another site's response unless that site sends CORS headers, and `no-cors` requests return nothing useful. This site's Content Security Policy (`connect-src 'self' https://*.supabase.co`) also blocks the request, and widening it would add external origins. A server-side checker would need an edge function. The builder checks format, https and duplicates and says so in its own text.
+- **Uploaded pictures live inside the page.** Each is shrunk to about 150 kB or less and the page is capped at 450 000 characters, below the 500 000 byte server limit in `update_homestead`. Real image hosting needs Supabase Storage with its own policies, not built or tested.
+- **Not tested on a live Supabase project:** saving pages that contain data-URL images or the new `columns` block, `bg`, `space`, `customAccent` and `netscape` fields. They are plain JSON inside the existing `theme` and `blocks` columns and the SQL does no schema check on them, but this was only exercised in demo mode.
+- **Snapshots, clipboard and undo history are per browser.** Clearing site data removes them.
+- **Mobile preview is an approximation.** It uses container queries, so layout matches the narrower width, but browser chrome, viewport units and real touch behaviour are not reproduced.

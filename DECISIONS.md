@@ -42,3 +42,9 @@
 - Sample data in Supabase mode: client-side idempotent seeding. Homesteads and guestbook entries use fixed ids with insert-ignore. Counters use `seed_page_views`, which only writes for token-less pages with no counter yet and caps at 10000.
 - The Supabase signing cooldown is client-side (same `COOLDOWN_MS` as demo mode). A server-side limit would need auth or an edge function.
 - Migrations are tested with PGlite (devDependency) in `scripts/migration-test.mjs` since no Supabase project is available.
+- Undo history is a plain past/present/future structure in a ref, not a reducer library. Typing merges for one second per key. Undo keeps the current published flag.
+- "Restore last saved" restores the page as it was when the builder opened, because autosave makes the literal last save equal to the current page.
+- Block width responsiveness moved from viewport breakpoints (`sm:`) to container queries (`@2xl:`) so the mobile preview is faithful and the real page follows its own width.
+- Uploaded pictures are stored as small data URLs inside the page JSON rather than adding storage infrastructure. This keeps the owner-token write path and CSP unchanged; the cost is page size, capped at 450 000 characters.
+- Two Enchanted Forest accent colours were darkened so every neighbourhood accent passes WCAG AA, rather than lowering the test threshold.
+- The link checker validates format only. A fake "link is up" result would be worse than none.

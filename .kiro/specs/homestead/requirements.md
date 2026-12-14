@@ -75,3 +75,17 @@ As a maintainer, I want automated checks and basic operational safety so regress
 - AC7: `scripts/budget.mjs` fails the build when gzip bundle sizes exceed set limits.
 - AC8: Guestbook messages are rejected client-side when they contain more than two links, are mostly a link, repeat one character 12+ times, or repeat one word 4+ times.
 - AC9: A new migration enforces the same spam rules and a per-homestead rate limit (10 per 10 minutes, 100 per day) on the server, with a cleanup function for old rate events.
+
+## R14 Builder improvements (feat/builder-improvements)
+As a page owner, I want faster and safer editing tools so I can build a good page without fear of losing work.
+- AC1: Undo and redo (buttons, Ctrl/Cmd+Z, Ctrl/Cmd+Shift+Z, Ctrl+Y) with a 100-step history. Typing in one field merges into one step. Undo and redo never change the published state.
+- AC2: Named snapshots (10 per page, browser only) and "Restore last saved", which returns the page to how it was when the builder opened. Restores are undoable.
+- AC3: Duplicate a block, move up and down, select several blocks for bulk duplicate and delete (with confirm), copy and paste blocks between pages through a localStorage clipboard. Pasted blocks are validated and get new ids. A page holds at most 60 blocks.
+- AC4: Keyboard-only reorder (Alt+Arrow, drag handle with Space) announced in an aria-live region; a `?` dialog lists every shortcut.
+- AC5: Palette search by name or description, with an empty state.
+- AC6: Desktop and mobile preview toggle. Block layout responds to the width of the page, not the browser window, so the mobile preview matches a phone.
+- AC7: Images show an inline error with a retry button in the editor and on the page. A picture can be chosen or dropped, is shrunk in the browser to at most 1000 px and about 150 kB, and is stored as a data URL. Only jpeg, png and webp data URLs are rendered. The whole page stays under 450 000 characters (server limit is 500 000 bytes).
+- AC8: Per-block background colour and spacing; a "Picture and text" two-column block (picture left or right, stacked on phones); a custom accent colour. Every colour input shows its WCAG contrast ratio and warns below 4.5. Every neighbourhood accent passes AA, with a test.
+- AC9: Theme and blocks export and import as JSON (validated, no address or token). Claim-flow templates: Band, Recipe, Photo wall, Project, plus the blank starter. Templates can also be applied in the builder.
+- AC10: A "Netscape era" theme (grey dithered background, Times and Arial system fonts, no new font origins).
+- AC11: A link checker for link lists that validates addresses, flags http and duplicates, and says plainly that it cannot test whether the other site is online.
