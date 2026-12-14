@@ -63,3 +63,15 @@ As an owner, I want to build my page with blocks, no code.
 - AC3: SEO: title, description, Open Graph, house favicon; `vercel.json` SPA fallback.
 - AC4: Themed 404 "This homestead hasn't been built yet" with claim and explore links.
 - AC5: Loading skeletons, empty states, inline validation; motion respects reduced-motion.
+
+## R13 Foundations and CI (chore/foundations-ci)
+As a maintainer, I want automated checks and basic operational safety so regressions and abuse show up early.
+- AC1: A GitHub Actions workflow (`.github/workflows/ci.yml`) runs build, bundle budget, Vitest, the migration test and the four browser scripts on every PR and push to main.
+- AC2: `scripts/prod-check.mjs` checks the live site (security headers, CSP violations, broken images, overflow, console errors) at 390 and 1440 px.
+- AC3: Hashed `/assets/*` are served with `Cache-Control: public, max-age=31536000, immutable`; the CSP is unchanged.
+- AC4: `robots.txt`, a generated `sitemap.xml`, a PNG Open Graph image (1200x630) and complete OG/Twitter tags.
+- AC5: Render errors show a themed fallback; uncaught errors and unhandled rejections are kept in a local ring buffer (50 entries) and listed at `/errors`. Nothing leaves the device.
+- AC6: Footer privacy line, skip-to-content link, and a skeleton for Explore neighbourhood counts while loading.
+- AC7: `scripts/budget.mjs` fails the build when gzip bundle sizes exceed set limits.
+- AC8: Guestbook messages are rejected client-side when they contain more than two links, are mostly a link, repeat one character 12+ times, or repeat one word 4+ times.
+- AC9: A new migration enforces the same spam rules and a per-homestead rate limit (10 per 10 minutes, 100 per day) on the server, with a cleanup function for old rate events.

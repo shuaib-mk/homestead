@@ -1,6 +1,26 @@
 # QA
 
-## Final polish run (current)
+## Foundations and CI run (chore/foundations-ci, current)
+
+Baseline on `main` (1dd81c1) before changes: build PASS, 31 Vitest tests PASS, migration test 20 PASS, smoke / e2e-public / e2e-builder / qa PASS with `console errors: []`.
+
+| Check | Result | Evidence |
+|---|---|---|
+| `npm run build` | PASS | strict `tsc -b`, then vite build |
+| `npm test` | PASS, 6 files, 42 tests | 5 new error-log tests, 6 new spam tests; one existing length test changed to use varied text because 500 identical characters is now spam |
+| `node scripts/migration-test.mjs` | PASS, 42 of 42 | 20 earlier checks plus 22 new: spam parity (11 cases), spam and repeated-word inserts rejected, clean insert allowed, rate-events table and guard hidden from anon, cap of 10 per 10 minutes, deleting entries does not reset the limit, window slides, cleanup removes stale events, migration is re-runnable |
+| `node scripts/budget.mjs` | PASS | entry JS 123.4 / 160 kB gzip, largest lazy chunk 62.6 / 90, total JS 193.5 / 260, CSS 7.4 / 20 |
+| `.github/workflows/ci.yml` | PASS (parse only) | Parsed with js-yaml: valid, 12 steps. Not yet run on GitHub; the first PR run is the real test |
+| smoke, e2e-public, e2e-builder, qa | PASS | each `console errors: []`; run at 1440 and 390 px; e2e-public now also checks the spam message, skip link (first Tab stop, visible on focus, moves focus to main), footer privacy line, `/errors` log and clear, error boundary fallback on a corrupt stored page, and no overflow on `/errors` at 390 |
+| Touch targets | PASS | Footer "Error log" link made 44px tall after the 390 check flagged it |
+| `scripts/prod-check.mjs` vs https://homesteadd.vercel.app | PASS | 390 and 1440: five security headers present, CSP `script-src 'self'`, no CSP violations, no broken images, no horizontal scroll on 5 routes, `console errors: []`. `/robots.txt` returned HTML (not deployed yet) |
+| Lighthouse (live site, mobile preset, before this branch) | recorded | `/`: performance 100, accessibility 95, best practices 100, SEO 91. `/explore`: same. `/soho/lenses-by-mara`: performance 82 (LCP 3.8 s, layout shift from remote photos), accessibility 92, best practices 77 (third-party cookies from the image host), SEO 92 |
+| Lighthouse findings fixed here | PASS (code), re-score after deploy | white on brick buttons was 3.1:1, now ink on brick; hit counter `aria-label` on a `p` without a role, now `role="img"`; `robots.txt` missing, now added |
+| Lighthouse findings not fixed | open | LCP and layout shift on pages with remote photos; third-party cookies set by the photo host; source maps not shipped. Listed in STATUS.md |
+
+Not verified: the new SQL on a live Supabase project (BLOCKERS.md).
+
+## Final polish run (previous)
 Date 2026-11-20. Code commit `39902bff6c2e81ffdcf1159a642acfed2c3907df` on branch `fix/final-polish`, branched from `main` at `2f864d5`. Demo mode: no `VITE_SUPABASE_*` variables, no `.env`. Headless Chromium via Playwright against a production build (`npm run build`, then `vite preview`). `vite preview` now serves the headers from `vercel.json` (see `vite.config.ts`), so every browser script runs under the real Content-Security-Policy.
 
 | Check | Result |
