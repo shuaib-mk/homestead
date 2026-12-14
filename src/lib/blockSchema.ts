@@ -5,6 +5,7 @@ import { isYmd, linkCardInfo } from './blockLogic'
 import { normalizeHex } from './contrast'
 import { uid } from './ids'
 import { safeImageUrl } from './safeUrl'
+import { isLangTag } from './language'
 
 const PATTERNS: Pattern[] = ['starfield', 'tiles', 'clouds', 'grid', 'plain', 'netscape']
 const FONTS: FontPair[] = ['press', 'zine', 'typewriter', 'netscape']
@@ -77,6 +78,7 @@ export function sanitizeTheme(raw: unknown, fallback: Theme): Theme {
     fontPair: FONTS.includes(raw.fontPair as FontPair) ? (raw.fontPair as FontPair) : fallback.fontPair,
     accent,
     ...(custom ? { customAccent: custom } : {}),
+    ...(isLangTag(raw.lang) && raw.lang !== 'en' ? { lang: raw.lang } : {}),
   }
 }
 

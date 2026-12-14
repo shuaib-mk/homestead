@@ -19,6 +19,8 @@ jobs:
       - run: node scripts/budget.mjs
       - run: npm test
       - run: node scripts/migration-test.mjs
+      # independent check of the zip writer with Python's zipfile (python3 is on the runner)
+      - run: node scripts/zip-crosscheck.mjs
       - run: npx playwright install --with-deps chromium
       # each browser script starts its own vite preview server
       - run: node scripts/e2e-public.mjs

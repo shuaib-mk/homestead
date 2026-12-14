@@ -10,6 +10,9 @@ import { safeImageUrl, safeUrl } from './safeUrl'
 import { pageStyle } from './theme'
 import { orderEntries, visibleEntries } from './community'
 import { ringLinks } from './webring'
+import { backupScript, type Backup } from './backup'
+import { pageJsonLd, scriptJson } from './jsonLd'
+import { langDir, pageLang } from './language'
 
 export interface ExportOptions {
   homestead: Homestead
@@ -24,6 +27,12 @@ export interface ExportOptions {
   origin: string
   /** Clock for date-based blocks (quote of the day, countdown). Defaults to now. */
   now?: Date
+  /** Image address (as written in the page) -> data URL, so those pictures work offline. Built by offlineAssets.ts. */
+  images?: Record<string, string>
+  /** @font-face rules with the fonts embedded as data URLs. Without them the copy falls back to system fonts. */
+  fontCss?: string
+  /** Embedded as a JSON data block so the saved copy can be imported back into the builder. */
+  backup?: Backup
 }
 
 export function esc(s: string): string {
@@ -141,9 +150,19 @@ function renderBlock(b: Block, o: ExportOptions, firstHeaderId: string | undefin
   }
 }
 
-/** Serialises the page into ONE standalone HTML document: inline CSS, inline SVG icons, images by URL, no scripts. */
+const IMG_SRC = /<img\b[^>]*?\ssrc="([^"]+)"/g
+const unesc = (s: string) => s.replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&')
+
+/** Distinct image addresses (unescaped) used by <img> elements in an exported document, data URLs excluded. */
+export function imageSources(html: string): string[] {
+  return [...new Set([...html.matchAll(IMG_SRC)].map((m) => unesc(m[1])).filter((u) => !u.startsWith('data:')))]
+}
+
+/** Serialises the page into ONE standalone HTML document: inline CSS, fonts and icons, no executable scripts. */
 export function exportHtml(o: ExportOptions): string {
   const { homestead, hood } = o
+  const lang = pageLang(homestead.theme)
+  const dir = langDir(lang)
   const firstHeaderId = homestead.blocks.find((b) => b.type === 'header')?.id
   const blocks = homestead.blocks.map((b) => {
     const w = blockWrap(b)
@@ -154,16 +173,27 @@ export function exportHtml(o: ExportOptions): string {
   const sign = `<div class="mx-auto flex max-w-full flex-col items-stretch" aria-label="Address: ${esc(hood.name)}, ${esc(homestead.name)}"><div class="hs-sign" style="background:${esc(hood.palette[3])};color:#fff"><span class="text-xs uppercase opacity-80">Neighbourhood</span><span class="font-display text-xl uppercase @2xl:text-2xl">${esc(hood.name)}</span></div><div class="hs-sign hs-sign-2" style="background:#fff;color:#1a1a1a"><span class="text-xs uppercase opacity-70">Homestead</span><span class="font-display break-all text-lg @2xl:text-xl">/${esc(hood.slug)}/${esc(homestead.name)}</span></div></div>`
   const pageCss = styleToCss(pageStyle(hood, homestead.theme) as Record<string, unknown>)
   const title = `${homestead.title} · ${hood.name} · Homestead`
+  let body = `${sign}
+${firstHeaderId ? '' : `<h1 class="sr-only">${esc(homestead.title)}</h1>`}
+${blocks}
+${empty}
+${renderToStaticMarkup(createElement(PageMeta, { homestead, views: o.views }))}`
+  for (const [url, data] of Object.entries(o.images ?? {})) {
+    if (/^data:image\/(png|jpeg|gif|webp|svg\+xml);base64,[A-Za-z0-9+/=]+$/.test(data)) body = body.split(`src="${esc(url)}"`).join(`src="${data}"`)
+  }
+  const remote = imageSources(body).length
+  const note = remote === 0 ? '' : `<p class="pb-2 text-center text-sm">${remote === 1 ? '1 picture comes' : `${remote} pictures come`} from another website, so ${remote === 1 ? 'it needs' : 'they need'} an internet connection. Everything else works offline.</p>\n`
   return `<!doctype html>
-<html lang="en">
+<html lang="${esc(lang)}" dir="${dir}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(homestead.title)}, a saved copy of a Homestead page from ${esc(hood.name)}.">
+<script type="application/ld+json">${scriptJson(pageJsonLd(homestead, hood, o.origin))}</script>
 <style>
-/* Fonts: system fallbacks keep the layout intact offline. */
-:root{--font-display:"Silkscreen","Courier New",monospace;--font-body:"Space Grotesk",system-ui,sans-serif}
+/* Fonts: ${o.fontCss ? 'embedded below (SIL Open Font License), with' : 'not embedded in this copy;'} system fallbacks keep the layout intact offline. */
+${o.fontCss ? safeCss(o.fontCss) + '\n' : ''}:root{--font-display:"Silkscreen","Courier New",monospace;--font-body:"Space Grotesk",system-ui,sans-serif}
 ${safeCss(o.css)}
 </style>
 </head>
@@ -171,16 +201,12 @@ ${safeCss(o.css)}
 <main>
 <div class="hs-page @container px-4 py-8 sm:py-12" style="${esc(pageCss)}">
 <div class="mx-auto grid max-w-2xl gap-5">
-${sign}
-${firstHeaderId ? '' : `<h1 class="sr-only">${esc(homestead.title)}</h1>`}
-${blocks}
-${empty}
-${renderToStaticMarkup(createElement(PageMeta, { homestead, views: o.views }))}
-<p class="pb-2 text-center text-sm">Saved copy of <a class="underline font-bold" href="${esc(`${o.origin}/${hood.slug}/${homestead.name}`)}">/${esc(hood.slug)}/${esc(homestead.name)}</a> on Homestead.</p>
+${body}
+${note}<p class="pb-2 text-center text-sm">Saved copy of <a class="underline font-bold" href="${esc(`${o.origin}/${hood.slug}/${homestead.name}`)}">/${esc(hood.slug)}/${esc(homestead.name)}</a> on Homestead.</p>
 </div>
 </div>
 </main>
-</body>
+${o.backup ? backupScript(o.backup) + '\n' : ''}</body>
 </html>
 `
 }
