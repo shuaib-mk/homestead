@@ -22,6 +22,9 @@ Complete and live at https://homesteadd.vercel.app. The repo is public (MIT). Al
 - Palette search, desktop/mobile preview, image retry and in-browser resize/upload, per-block colour and spacing, Picture and text block, custom accent with contrast check.
 - Template JSON import/export, four claim templates, Netscape era theme, link checker (format checks only). 83 Vitest tests, 42 migration checks.
 
+## New blocks (branch feat/new-blocks)
+- 14 new blocks, 4 dividers, pixel avatar maker, 88x31 buttons, opt-in sound, cursor trail, dial-up screen, last updated line and visitor ribbon. All render in the builder, the public page and the saved copy. 119 Vitest tests, 42 migration checks.
+
 ## Not built / partial
 | Item | State |
 |---|---|
@@ -35,6 +38,12 @@ Complete and live at https://homesteadd.vercel.app. The repo is public (MIT). Al
 | Uploaded images across devices | Partial. Pictures are stored inside the page as small data URLs (about 150 kB max each, 450 kB per page), not on an image host |
 | Snapshots and clipboard sync | Not built. Both live in one browser's localStorage |
 | Mobile preview | Partial. It narrows the page and the layout follows that width, but it is not a real phone browser |
+| Poll | Partial. One vote per browser, stored in that browser. No shared tally; a server vote path needs a new migration, rate limit and tests (BLOCKERS.md) |
+| Guest map | Partial. A list the owner types. Does not collect visitors' locations |
+| YouTube and Spotify | Link cards only, by design. No embedded players (CSP, no iframes) |
+| 88x31 button PNG download | Not built. Buttons are drawn with CSS on the page |
+| Sound, trail and dial-up in a saved copy | Not included. The copy has no scripts; sound shows a note |
+| Last updated on seeded or older pages | Falls back to the claim date until the owner saves |
 
 ## Open
 - Supabase mode has never run against a live project. The live site runs in demo mode (browser localStorage). Apply both migrations to a project and click through the core flow before relying on it (BLOCKERS.md).

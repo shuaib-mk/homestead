@@ -28,6 +28,8 @@ From 1994 to 2009 GeoCities gave millions of people their first home on the web:
 - Per-block background colour and spacing, a Picture and text two-column block, a custom accent colour with WCAG contrast readout
 - Four claim templates (Band, Recipe, Photo wall, Project), theme and blocks export and import as JSON, a Netscape era theme
 - Link checker that validates addresses (it cannot tell if the other site is online, and says so)
+- 14 more blocks: Now playing, Quote of the day, Mood, Countdown, Recipe card, Bookmark shelf, Top 8 friends, Now page, Poll, Guest map, YouTube and Spotify link cards (links only, no embeds), Pixel avatar maker, 88x31 buttons, and an opt-in chiptune sound toggle. Four more dividers
+- Opt-in page extras (off by default, skipped for reduced motion): cursor trail and a skippable dial-up loading screen. Every page shows a Last updated date and a visitor number ribbon
 
 ![Builder](docs/screenshots/builder-1440.png)
 ![Published page on mobile](docs/screenshots/published-390.png)

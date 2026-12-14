@@ -140,3 +140,16 @@ Commands: `npm run build`, `npm test` (28 tests), `node scripts/qa.mjs` (core fl
 
 ## Screenshots
 `docs/screenshots/`: `landing-1440.png`, `landing-390.png`, `builder-1440.png`, `builder-390.png`, `published-1440.png`, `published-390.png`, plus `export-offline-1440.png` and `export-offline-390.png`.
+
+## New blocks (feat/new-blocks)
+| Check | Result | Evidence |
+|---|---|---|
+| Build, 119 Vitest tests, 42 migration checks (no migration changes) | PASS | `npm run build`, `npm test`, `node scripts/migration-test.mjs` |
+| Bundle budget | PASS | Entry 144.8 kB gzip of 160. `chiptune` is a 0.5 kB lazy chunk |
+| Add, edit and preview all 14 new blocks and 4 dividers at 1440 and 390 | PASS | `e2e-builder.mjs` |
+| Avatar saved as PNG data URL (keyboard and pointer drawing) | PASS | `e2e-builder.mjs` |
+| Dial-up skips on any key; cursor trail dots appear; poll allows one vote and survives reload; sound off until Play | PASS | `e2e-builder.mjs` on the live page |
+| Reduced motion: no dial-up, no trail | PASS | `e2e-builder.mjs` with `reducedMotion: 'reduce'` |
+| Saved copy has every new block, no script or iframe | PASS | `exportHtml` tests and `e2e-builder.mjs` |
+| No horizontal overflow, zero console errors | PASS | All four browser scripts |
+Screenshots: `docs/screenshots/new-blocks-1440.png`, `new-blocks-390.png`.

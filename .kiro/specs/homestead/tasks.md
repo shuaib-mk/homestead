@@ -69,3 +69,13 @@
 - [x] 53. Netscape era theme
 - [x] 54. Link checker (`linkCheck.ts`) with honest limits; BLOCKERS entry
 - [x] 55. `e2e-builder.mjs` v2 flows at 1440 and 390; export tests for new features; docs
+- [x] 56. New block types, schema validation and defaults (`types.ts`, `blockSchema.ts`, `starter.ts`, `blockMeta.ts`)
+- [x] 57. Pure helpers `blockLogic.ts` with tests (quote of the day, countdown, link card, friend links, poll)
+- [x] 58. Renderers `NewBlocks.tsx` and editors `NewBlockEditors.tsx`; shared `fields.tsx`
+- [x] 59. Pixel avatar editor (canvas, pointer and keyboard) and 88x31 button maker
+- [x] 60. Opt-in sound toggle (`chiptune.ts`, lazy chunk)
+- [x] 61. Cursor trail and dial-up screen page options; reduced-motion handling
+- [x] 62. Last updated line (`theme.updatedAt`) and visitor number ribbon
+- [x] 63. Four more dividers; seeds use new blocks
+- [x] 64. Export of every new block through the shared renderer; `newBlocks.test.ts`
+- [x] 65. `e2e-builder.mjs` new-block flows at 1440 and 390 (add, edit, preview, live, reduced motion, export); docs

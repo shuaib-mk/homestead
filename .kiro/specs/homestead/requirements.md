@@ -89,3 +89,15 @@ As a page owner, I want faster and safer editing tools so I can build a good pag
 - AC9: Theme and blocks export and import as JSON (validated, no address or token). Claim-flow templates: Band, Recipe, Photo wall, Project, plus the blank starter. Templates can also be applied in the builder.
 - AC10: A "Netscape era" theme (grey dithered background, Times and Arial system fonts, no new font origins).
 - AC11: A link checker for link lists that validates addresses, flags http and duplicates, and says plainly that it cannot test whether the other site is online.
+
+## R15 New blocks and page extras (feat/new-blocks)
+As a page owner, I want more ways to express myself, without scripts, embeds or tracking.
+- AC1: Fourteen new blocks can be added, edited, previewed, published and exported: Now playing, Quote of the day (one quote per calendar day, cycling the owner's list), Mood and status, Countdown, Recipe card, Bookmark shelf, Top 8 friends (Homestead addresses or https links), Now page, Poll, Guest map, YouTube or Spotify link card, Pixel avatar, 88x31 buttons and Sound toggle.
+- AC2: Four extra dividers: dashed, checker, wave, crosses.
+- AC3: Link cards accept only https addresses on youtube.com, youtu.be, music.youtube.com or open.spotify.com, validated by `safeUrl`. They never embed a player or iframe.
+- AC4: The pixel avatar is drawn on a 16 by 16 canvas with pointer or keyboard (arrows and Space) and saved as a PNG data URL. The 88x31 button maker shows a live preview and the page shows a wall of buttons.
+- AC5: Sound is opt-in. Nothing plays until a visitor presses Play. It is synthesised with WebAudio, uses no files, and stops when the visitor leaves.
+- AC6: Cursor trail and a dial-up loading screen are page options, off by default. Both are skipped under prefers-reduced-motion. The trail ignores touch. Any key, click or tap skips the dial-up screen, and it shows once per tab.
+- AC7: Every page shows a "Last updated" date (stamped on save) and a "Visitor no." ribbon.
+- AC8: A saved HTML copy renders every new block from the same React code as the live page, contains no script or iframe, and replaces interactive parts (poll, sound, trail, dial-up) with a plain note or nothing.
+- AC9: Poll votes and the Guest map are honest about their limits. Votes live in the voter's own browser only. The Guest map is a list the owner types, not collected from visitors.
