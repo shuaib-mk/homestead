@@ -41,3 +41,17 @@
 - [x] 30. Migration test with PGlite (`scripts/migration-test.mjs`)
 - [x] 31. Visual review at 1440 and 390, touch targets checked
 - [x] 32. Full QA re-run, QA.md, STATUS.md, BLOCKERS.md, DECISIONS.md, README deploy steps
+
+## Foundations and CI (chore/foundations-ci)
+- [x] 33. Baseline run recorded; `scripts/prod-check.mjs` against the live site
+- [x] 34. `.github/workflows/ci.yml` (build, budget, tests, migration test, browser scripts)
+- [x] 35. `vercel.json` immutable caching for `/assets/*` (CSP unchanged)
+- [x] 36. `robots.txt`, `scripts/sitemap.mjs` + `sitemap.xml`, `scripts/og-png.mjs` + `og.png`, OG/Twitter meta
+- [x] 37. `ErrorBoundary`, `src/lib/errorLog.ts` with tests, `/errors` page
+- [x] 38. Footer privacy line, skip link, Explore count skeleton
+- [x] 39. `scripts/budget.mjs`; Lighthouse run against the live site recorded in QA.md
+- [x] 40. Guestbook spam checks with tests
+- [x] 41. Migration `20250103000001_guestbook_rate_limit.sql` (spam check, rate limit, cleanup) with 22 new migration checks
+- [x] 42. README steps for running Supabase on a real project; BLOCKERS and STATUS updated
+- [x] 43. Fixes from Lighthouse: brick button contrast, hit counter `role="img"`
+

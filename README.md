@@ -20,6 +20,8 @@ From 1994 to 2009 GeoCities gave millions of people their first home on the web:
 - Per-neighbourhood webring: previous, random, next, with a single-page fallback
 - Explore with live counts, newest pages and Surprise me
 - Export to one self-contained HTML file that renders offline
+- Spam checks on guestbook messages (browser and, with Supabase, server-side) and a per-page signing rate limit
+- Themed error fallback with a local-only error log at `/errors`, skip-to-content link, privacy line
 - Five seeded sample homesteads, themed 404, SEO tags, favicon, 390px and 1440px layouts
 
 ![Builder](docs/screenshots/builder-1440.png)
@@ -62,13 +64,30 @@ Leave both unset for **demo mode** (everything in the visitor's browser). Set bo
 
 ### Supabase mode and security
 
-Apply the migrations in `supabase/migrations/` in filename order: `20250101000000_init.sql`, then `20250102000000_owner_edit_token.sql`. The second one replaces the open update/delete rules with an owner edit token. At claim, the browser makes a random token, keeps it in localStorage and stores only its SHA-256 hash. Saving a page and deleting a guestbook entry go through RPCs (`update_homestead`, `delete_guestbook_entry`) that check the token. The anon role cannot update or delete rows directly and cannot read the hash.
+Apply the migrations in `supabase/migrations/` in filename order: `20250101000000_init.sql`, then `20250102000000_owner_edit_token.sql`, then `20250103000001_guestbook_rate_limit.sql`. The second one replaces the open update/delete rules with an owner edit token. At claim, the browser makes a random token, keeps it in localStorage and stores only its SHA-256 hash. Saving a page and deleting a guestbook entry go through RPCs (`update_homestead`, `delete_guestbook_entry`) that check the token. The anon role cannot update or delete rows directly and cannot read the hash.
 
 What this cannot protect: clearing browser storage or switching device loses the token, so the page can no longer be edited (export your page to keep a copy). Anyone who gets the token is the owner. Anyone can still claim a free address, post guestbook entries within the length limits (the signing cooldown is client-side), and bump counters. Sample pages have no token and are read-only. Pages claimed before the second migration become read-only. Details are in `.kiro/specs/homestead/design.md` and `BLOCKERS.md`.
 
 On first load against a database, the app inserts the five sample homesteads, their guestbook entries and starting counters if they are missing. This is safe to repeat.
 
+The third migration adds a server-side guestbook guard: the same spam rules as the browser (more than 2 links, mostly a link, one character 12+ times in a row, one word 4+ times in a row) and a rate limit of 10 entries per page per 10 minutes and 100 per day. It is per page, not per visitor, because visitors are anonymous. Optional cleanup of old rate events: enable `pg_cron` and run `select cron.schedule('homestead-rate-cleanup', '17 * * * *', $$select public.cleanup_guestbook_rate_events()$$);`. Without it the trigger prunes on its own.
+
+### Run Supabase on a real project (not yet verified live)
+
+1. Create a project at supabase.com and open **SQL Editor**.
+2. Run the three files in `supabase/migrations/` in filename order. Each is safe to re-run.
+3. Copy **Project Settings > API > Project URL** and the **anon public** key. Never use the `service_role` key in this app.
+4. Locally: `cp .env.example .env.local` and set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`, then `npm run dev`. On Vercel add the same two variables under Project Settings > Environment Variables and redeploy.
+5. Click through once: claim an address, edit, publish, sign the guestbook (try a spam message and 11 signatures in 10 minutes), delete an entry, reload to confirm the counter. The first load seeds the sample pages.
+6. CSP already allows `https://*.supabase.co` and `wss://*.supabase.co` for `connect-src`.
+
+This path has been type-checked and its SQL run on PGlite only; see `BLOCKERS.md`.
+
 Test the migrations without a Supabase project: `node scripts/migration-test.mjs` runs them in an in-process Postgres (PGlite) and checks the rules as the anon role.
+
+## Checks
+
+`npm run build`, `node scripts/budget.mjs` (bundle size), `npm test`, `node scripts/migration-test.mjs`, then the browser scripts `smoke`, `e2e-public`, `e2e-builder`, `qa` (all run in CI). `node scripts/prod-check.mjs [url]` checks the live site. `node scripts/sitemap.mjs` and `node scripts/og-png.mjs` regenerate `public/sitemap.xml` and `public/og.png`.
 
 ## Deploy to Vercel
 

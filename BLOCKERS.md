@@ -15,3 +15,10 @@ No QA item is failing. Both review issues from the earlier review are addressed 
 - **Pages claimed before the second migration become read-only,** because they have no token hash. Sample pages are read-only by design.
 - **Still open to abuse without sign-in:** claiming free addresses, guestbook spam within the length limits (the cooldown is client-side only), and counter inflation through `increment_page_views`. Drafts are readable by anyone who knows the address. Fixing these needs Supabase Auth and server-side rate limits.
 - **Supabase mode was not run against a live project.** No Supabase project or credentials exist in this sandbox, and no Supabase MCP is configured. The SQL was run on PGlite (real Postgres compiled to WASM) with `anon` and `authenticated` roles created by hand. PostgREST, `supabase-js` and the Supabase-specific schemas were not exercised, so the client calls are verified only by type-check and by reading the SQL. Before launch, apply both migrations to a project, set the two env vars and click through claim, edit, publish, sign, delete-entry once.
+
+## Added in chore/foundations-ci
+- **Server-side guestbook guard is untested on live Supabase.** `20250103000001_guestbook_rate_limit.sql` passes 22 checks on PGlite (spam parity with the browser rules, rate limit, window sliding, cleanup, anon cannot call the guard or read the events table). Not run on a live project. `hs_spam_reason` uses `regexp_matches` and back-references, which are standard in Postgres 15+.
+- **The rate limit is per page, not per visitor.** A flooder can use up a page's 10-per-10-minutes quota and block real visitors for a while. Fixing this needs sign-in or an edge function that sees IPs.
+- **Lighthouse is not in CI.** Chrome only starts in this sandbox with `--no-sandbox --disable-gpu --disable-crash-reporter`, so scores in QA.md come from a manual run, not a gate.
+- **`robots.txt` and `sitemap.xml` are not live until this branch is deployed.** `prod-check.mjs` showed `/robots.txt` returning the SPA HTML before deploy.
+

@@ -42,7 +42,7 @@ h1, h2, h3, .font-display { font-family: var(--font-display); letter-spacing: 0.
 .btn:hover { transform: translate(-1px, -1px); box-shadow: 5px 5px 0 0 var(--color-ink); }
 .btn:active { transform: translate(3px, 3px); box-shadow: 0 0 0 0 var(--color-ink); }
 .btn:disabled { opacity: .5; cursor: not-allowed; transform: none; box-shadow: var(--shadow-hard-sm); }
-.btn-brick { background: var(--color-brick); color: #fff; }
+.btn-brick { background: var(--color-brick); color: var(--color-ink); } /* white on brick is 3.1:1, ink is 5.6:1 */
 .btn-paper { background: #fff; }
 
 .card { border: 3px solid var(--color-ink); border-radius: var(--radius-chunk); background: #fff; box-shadow: var(--shadow-hard); }
@@ -60,6 +60,8 @@ h1, h2, h3, .font-display { font-family: var(--font-display); letter-spacing: 0.
 .anim-pop { animation: pop-in 220ms var(--ease-snap) both; }
 .anim-saved { animation: saved-in 260ms var(--ease-snap) both; }
 .anim-stamp { animation: stamp-in 280ms var(--ease-snap) both; }
+.skip-link { position: absolute; left: .5rem; top: -4rem; z-index: 100; padding: .6rem 1rem; min-height: 44px; background: var(--color-ink); color: var(--color-paper); font-family: var(--font-display); text-transform: uppercase; border: 3px solid var(--color-ink); border-radius: var(--radius-chunk); transition: top 150ms; }
+.skip-link:focus { top: .5rem; }
 .skeleton {
   background: repeating-linear-gradient(45deg, #ffe58a 0 10px, #f5f0e0 10px 20px);
   background-size: 40px 40px; animation: shimmer 800ms linear infinite;

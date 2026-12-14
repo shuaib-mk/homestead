@@ -24,7 +24,7 @@ export default function HitCounter({ label, views }: { label: string; views: num
       {views === null ? (
         <div className="skeleton h-12 w-52" role="status" aria-label="Loading visitor count" />
       ) : (
-        <p aria-label={`${views.toLocaleString('en')}`} className="flex gap-1">
+        <p role="img" aria-label={`${views.toLocaleString('en')} visitors`} className="flex gap-1">
           {text.split('').map((d, i) => <Digit key={i} value={Number(d)} delay={i * 40} />)}
         </p>
       )}
