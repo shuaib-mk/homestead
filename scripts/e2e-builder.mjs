@@ -147,7 +147,7 @@ try {
 
   // non-owner cannot edit
   const other = await b.newContext(); const op = await other.newPage()
-  await op.goto(B + '/build/soho/lenses-by-mara'); assert.match(await op.locator('h1').textContent(), /belongs to someone else/); await other.close()
+  await op.goto(B + '/build/soho/lenses-by-mara'); assert.match(await op.locator('h1').textContent(), /not your homestead/); await other.close()
 
   // export
   await p.goto(B + '/build/soho/builder-test'); await p.waitForTimeout(600)
@@ -477,7 +477,7 @@ try {
     const store = await p.evaluate(() => Object.fromEntries(Object.entries(localStorage).filter(([k]) => k !== 'homestead:v1:owned' && k !== 'homestead:v1:tokens')))
     await fp.addInitScript((data) => { if (!sessionStorage.getItem('hs-seeded')) { for (const [k, v] of Object.entries(data)) localStorage.setItem(k, v); sessionStorage.setItem('hs-seeded', '1') } }, store)
     await fp.goto(`${B}/build/soho/${nm}`); await fp.waitForTimeout(600)
-    assert.match(await fp.locator('h1').textContent(), /belongs to someone else/)
+    assert.match(await fp.locator('h1').textContent(), /not your homestead/)
     await fp.getByLabel('Paste your edit key').fill(key.slice(0, -1) + (key.endsWith('0') ? '1' : '0'))
     await fp.getByRole('button', { name: 'Use this key' }).click()
     assert.match(await fp.getByRole('alert').filter({ hasText: /edit key/ }).textContent(), /does not match this page/)

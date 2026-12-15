@@ -1,4 +1,4 @@
-import { Check, ChevronRight, FileText, Pencil, Share2 } from 'lucide-react'
+import { Check, ChevronRight, Copy, FileText, Pencil, Share2 } from 'lucide-react'
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import HomesteadView from '../components/blocks/HomesteadView'
@@ -95,6 +95,7 @@ export default function PublicPage() {
           <Link to={`/build/${state.neighbourhood}/${state.name}`} className="btn btn-paper"><Pencil aria-hidden size={16} /> Back to the builder</Link>
         )}
         <ShareButton title={state.title} />
+        {!repo.isOwner(state.id) && <Link to={`/new?copy=${state.neighbourhood}/${state.name}`} className="btn btn-paper"><Copy aria-hidden size={16} /> Make a copy</Link>}
         <Link to={`/${state.neighbourhood}/${state.name}/text`} className="btn btn-paper"><FileText aria-hidden size={16} /> Text only</Link>
       </div>
       <HomesteadView homestead={state} hood={hood} views={views} live extras={<Suspense fallback={<div className="skeleton h-24" role="status" aria-label="Loading community" />}><CommunityExtras homestead={state} hoodName={hood.name} /></Suspense>} />

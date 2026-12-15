@@ -8,6 +8,7 @@ import { validateName } from '../validateName'
 import { formatEditKey, parseEditKey } from '../editKey'
 import { getToken, hashToken, newToken, saveToken } from './editToken'
 import { RepoError, type Repo } from './types'
+import { parseJsonOr } from '../safeJson'
 
 const P = 'homestead:v1:'
 
@@ -16,10 +17,10 @@ const memory = new Map<string, string>()
 function read<T>(key: string, fallback: T): T {
   try {
     const raw = localStorage.getItem(P + key) ?? memory.get(P + key)
-    return raw ? (JSON.parse(raw) as T) : fallback
+    return parseJsonOr<T>(raw, fallback)
   } catch {
     const raw = memory.get(P + key)
-    return raw ? (JSON.parse(raw) as T) : fallback
+    return parseJsonOr<T>(raw, fallback)
   }
 }
 function write(key: string, value: unknown): void {
@@ -108,6 +109,7 @@ export const localRepo: Repo = {
   async saveHomestead(h) {
     const all = homesteads()
     if (!all.some((x) => x.id === h.id)) throw new RepoError('That homestead no longer exists.')
+    requireOwner(h.id, 'change it')
     const saved: Homestead = { ...h, theme: { ...h.theme, updatedAt: new Date().toISOString() } }
     write('homesteads', all.map((x) => (x.id === h.id ? saved : x)))
     return saved
