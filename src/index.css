@@ -249,3 +249,42 @@ a.hs-link:active { transform: translate(2px, 2px); box-shadow: none; }
 .anim-live { animation: live-pop 420ms var(--ease-snap) both; }
 .hs-toast { position: fixed; left: 50%; transform: translateX(-50%); z-index: 40; display: inline-flex; align-items: center; gap: .5rem; max-width: calc(100vw - 2rem); padding: .6rem 1rem; font-family: var(--font-display); font-size: .8rem; text-transform: uppercase; background: var(--color-ink); color: var(--color-paper); border: 3px solid var(--color-ink); border-radius: var(--radius-chunk); box-shadow: var(--shadow-hard-sm); }
 :root[data-motion="reduce"] .anim-live, :root[data-motion="reduce"] .anim-toast, :root[data-motion="reduce"] .anim-sheet { animation: none; }
+
+/* ---- v3 visual pass ---- */
+/* Paper grain on the page background: two faint dot layers, no images. Sections with their own colour sit on top. */
+body { background-image: radial-gradient(rgba(120, 90, 40, .07) .6px, transparent .8px), radial-gradient(rgba(120, 90, 40, .05) .5px, transparent .7px); background-size: 7px 7px, 11px 11px; background-position: 0 0, 3px 5px; }
+/* Pixel underline under section headings (Landing), a rhythm marker */
+.t-h2-mark::after { content: ""; display: block; width: 3.5rem; height: 8px; margin-top: .6rem; background: repeating-linear-gradient(90deg, var(--color-brick) 0 8px, transparent 8px 12px); }
+.band-ink .t-h2-mark::after { background: repeating-linear-gradient(90deg, var(--color-sun) 0 8px, transparent 8px 12px); }
+.lift { transition: transform 200ms var(--ease-snap), box-shadow 200ms var(--ease-snap); }
+.lift:hover { transform: translate(-2px, -3px) rotate(-.4deg); box-shadow: 8px 9px 0 0 var(--color-ink); }
+.lift:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 0 var(--color-ink); }
+@keyframes twinkle { 0%, 100% { opacity: 1; } 50% { opacity: .25; } }
+.twinkle { animation: twinkle 2600ms ease-in-out infinite; } .twinkle.t2 { animation-delay: 700ms; } .twinkle.t3 { animation-delay: 1500ms; }
+:root[data-motion="reduce"] .twinkle { animation: none; }
+@media (prefers-reduced-motion: reduce) { :root:not([data-motion="full"]) .twinkle { animation: none; } }
+.hs-skyline { margin-top: .5rem; }
+
+/* Street sign materials, one per neighbourhood. Overlays only: the sign colours still come from the palette. */
+.hs-sign { position: relative; overflow: hidden; isolation: isolate; }
+.hs-sign::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+[data-sign="plate"] .hs-sign:first-child::before { background: repeating-linear-gradient(transparent 0 3px, rgba(255, 255, 255, .07) 3px 4px); }
+[data-sign="wood"] .hs-sign:first-child::before { background: repeating-linear-gradient(88deg, rgba(255, 255, 255, .06) 0 6px, rgba(0, 0, 0, .1) 6px 9px, transparent 9px 17px); }
+[data-sign="enamel"] .hs-sign { border-radius: 14px; }
+[data-sign="enamel"] .hs-sign::before { background: radial-gradient(circle at 8px 8px, rgba(0, 0, 0, .35) 2.5px, transparent 3px), radial-gradient(circle at calc(100% - 8px) 8px, rgba(0, 0, 0, .35) 2.5px, transparent 3px), radial-gradient(circle at 8px calc(100% - 8px), rgba(0, 0, 0, .35) 2.5px, transparent 3px), radial-gradient(circle at calc(100% - 8px) calc(100% - 8px), rgba(0, 0, 0, .35) 2.5px, transparent 3px); }
+[data-sign="neon"] .hs-sign:first-child { border-color: var(--hs-main); text-shadow: 0 0 6px var(--hs-second), 0 0 14px var(--hs-main); box-shadow: 0 0 0 3px var(--color-ink), 0 0 16px var(--hs-main); }
+[data-sign="mossy"] .hs-sign { border-radius: 22px 22px 8px 8px; border-style: dotted; }
+[data-sign="mossy"] .hs-sign:first-child::before { background: radial-gradient(ellipse 40px 12px at 20% 100%, rgba(143, 200, 120, .35), transparent), radial-gradient(ellipse 50px 10px at 80% 100%, rgba(143, 200, 120, .3), transparent); }
+[data-sign="hazard"] .hs-sign:first-child { border-top: 10px solid #f08c00; border-image: repeating-linear-gradient(135deg, #f08c00 0 10px, #1c1c1c 10px 20px) 10 / 10px 0 0 0 stretch; border-radius: 0; }
+[data-sign="hazard"] .hs-sign::before { background: linear-gradient(transparent 90%, rgba(255, 255, 255, .08)); }
+
+/* Empty states */
+.empty { display: grid; justify-items: center; gap: .5rem; padding: 1.25rem 1rem; text-align: center; border: 3px dashed var(--color-ink); border-radius: var(--radius-chunk); background: rgba(255, 255, 255, .7); }
+.empty-icon { display: inline-flex; width: 3rem; height: 3rem; align-items: center; justify-content: center; border: 3px solid var(--color-ink); border-radius: 999px; background: var(--hs-accent, var(--color-sun)); color: var(--hs-on-accent, var(--color-ink)); box-shadow: var(--shadow-hard-sm); }
+.empty-title { font-family: var(--font-display); font-size: .85rem; text-transform: uppercase; }
+
+/* Theme gallery */
+.gallery-card { position: relative; display: block; width: 100%; padding: 0; text-align: left; overflow: hidden; border: 3px solid var(--color-ink); border-radius: var(--radius-chunk); background: #fff; cursor: pointer; min-height: 44px; transition: transform 150ms var(--ease-snap), box-shadow 150ms var(--ease-snap); }
+.gallery-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-hard-sm); }
+.gallery-card:active { transform: translateY(1px); box-shadow: none; }
+.gallery-card[aria-pressed="true"] { outline: 3px solid var(--color-sun); outline-offset: 2px; box-shadow: var(--shadow-hard-sm); }

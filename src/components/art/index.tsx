@@ -63,10 +63,21 @@ const SKY: Record<NeighbourhoodSlug, React.ReactNode> = {
   </>),
 }
 
+/** Sky details per neighbourhood: they sit behind the skyline, in the top 30 units. Small on purpose. */
+const SKY_EXTRAS: Record<NeighbourhoodSlug, React.ReactNode> = {
+  siliconvalley: (<g fill="var(--color-ink)"><rect x="100" y="8" width="4" height="4" className="twinkle" /><rect x="112" y="14" width="4" height="4" className="twinkle t2" /><rect x="224" y="10" width="4" height="4" className="twinkle t3" /></g>),
+  heartland: (<><path d="M16 12h22a6 6 0 0 0 0-12H28a9 9 0 0 0-16 6 6 6 0 0 0 4 6z" fill="#fff" stroke="var(--color-ink)" strokeWidth="2" /></>),
+  soho: (<path d="M70 8h40M80 16h20" stroke="var(--color-ink)" strokeWidth="3" opacity=".25" />),
+  sunsetstrip: (<><circle cx="34" cy="14" r="8" fill="#ffe3ec" stroke="var(--color-ink)" strokeWidth="2.5" /><g fill="#fff"><rect x="100" y="6" width="3" height="3" className="twinkle" /><rect x="150" y="12" width="3" height="3" className="twinkle t2" /><rect x="212" y="6" width="3" height="3" className="twinkle t3" /></g></>),
+  enchantedforest: (<g fill={a1} stroke="var(--color-ink)" strokeWidth="1.5"><circle cx="20" cy="26" r="3" className="twinkle" /><circle cx="140" cy="14" r="3" className="twinkle t2" /><circle cx="228" cy="24" r="3" className="twinkle t3" /></g>),
+  motorcity: (<g fill="#fff" stroke="var(--color-ink)" strokeWidth="2"><circle cx="48" cy="8" r="5" /><circle cx="58" cy="2" r="4" /></g>),
+}
+
 /** Street scene for one neighbourhood. Sits on a baseline; stretch with className (w-full). */
 export function Skyline({ hood, ...p }: P & { hood: NeighbourhoodSlug }) {
   return (
     <Svg viewBox="0 0 240 80" {...p}>
+      {SKY_EXTRAS[hood]}
       {SKY[hood]}
       <path d="M0 77.5h240" stroke="var(--color-ink)" strokeWidth="3" />
     </Svg>

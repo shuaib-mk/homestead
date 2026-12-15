@@ -20,6 +20,12 @@ export function patternStyle(pattern: Pattern, p: Neighbourhood['palette']): CSS
     case 'netscape':
       // Browser-grey with a fine dither, like the default background of a 1996 browser.
       return { backgroundColor: '#c0c0c0', backgroundImage: 'linear-gradient(45deg, #b4b4b4 25%, transparent 25% 75%, #b4b4b4 75%), linear-gradient(45deg, #b4b4b4 25%, transparent 25% 75%, #b4b4b4 75%)', backgroundSize: '4px 4px', backgroundPosition: '0 0, 2px 2px' }
+    case 'stripes':
+      // Shop awning: wide vertical bands of the tint and the main colour.
+      return { backgroundColor: tint, backgroundImage: `repeating-linear-gradient(90deg, transparent 0 28px, ${mark}30 28px 56px)` }
+    case 'ruled':
+      // Notebook paper: faint blue-free ruled lines in the main colour and a margin rule.
+      return { backgroundColor: '#fffdf6', backgroundImage: `linear-gradient(90deg, transparent 47px, ${mark}66 47px 49px, transparent 49px), repeating-linear-gradient(transparent 0 27px, ${mark}33 27px 28px)` }
     default:
       return { backgroundColor: tint }
   }

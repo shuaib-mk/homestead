@@ -280,3 +280,20 @@ Note: `.agents/run-qa.sh` was not used for the final run. Backgrounded runs are 
 | `node scripts/a11y.mjs` | PASS | 32 page states, 0 axe violations (the rotation confirmation is only rendered after the button is pressed, so it is not in the audited states) |
 | Supabase behaviour | NOT RUN | no live project; server rules only tested on PGlite |
 | COOP and CSP on Vercel | NOT RUN | verified with `vite preview` serving the same `vercel.json` |
+
+## Visual identity pass (feat/visual-identity-and-themes)
+
+Critique with screenshot names: `docs/visual-critique.md`. Before: `docs/screenshots/before-v3/`. After: `docs/screenshots/after-v3/`.
+
+| Check | Result | Evidence |
+|---|---|---|
+| `npm test` | PASS | 214 tests (5 new in `src/lib/themePresets.test.ts`: unique ids, sanitizeTheme round trip, keeps language and extras, clears custom accent, accent text contrast at least 3:1 in all six neighbourhoods) |
+| `node scripts/migration-test.mjs` | PASS | unchanged, no SQL touched |
+| `node scripts/budget.mjs` | PASS | entry 120.6 of 160 kB, total JS 292.5 of 310 kB (limit raised from 290, see DECISIONS.md) |
+| smoke, e2e-public, e2e-builder, qa, csp, ownership | PASS | zero console errors at 390 and 1440; csp.mjs 0 violations |
+| Theme gallery applies a preset | PASS | e2e-builder: 8 cards, apply School notebook, `aria-pressed` true, preview background and accent change |
+| `node scripts/a11y.mjs` | PASS | 32 page states, 0 axe violations |
+| `node scripts/visual.mjs` | PASS | baselines regenerated with `--update`, then 0.000% diff |
+| After merging the server-hardening review fixes | PASS | 228 tests in 28 files, 251 migration checks, total JS 292.8 of 310 kB, smoke, e2e-public, e2e-builder, qa, ownership, csp (0 violations), a11y (32 states, 0 violations) and visual (0.000% diff) rerun on the merge commit |
+| Phones and other browsers | NOT RUN | Chromium only |
+| Dark-mode look of the new sign materials | NOT RUN | |

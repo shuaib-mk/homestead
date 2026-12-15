@@ -6,6 +6,7 @@ import { friendlyTime } from '../../lib/guestbook'
 import { RepoError, repo } from '../../lib/repo'
 import type { Bulletin, Homestead, PageStamp } from '../../types'
 import { STAMPS, getStamp } from './stamps'
+import EmptyState from './EmptyState'
 
 const errText = (e: unknown, fallback: string) => (e instanceof RepoError ? e.message : fallback)
 const addr = (h: Pick<Homestead, 'neighbourhood' | 'name'>) => `/${h.neighbourhood}/${h.name}`
@@ -69,7 +70,7 @@ function Passport({ homestead }: { homestead: Homestead }) {
       </form>
       <div className="mt-4" aria-live="polite">
         {stamps === null && <div className="skeleton h-12" role="status" aria-label="Loading passport" />}
-        {stamps !== null && stamps.length === 0 && <p className="rounded-chunk bg-neutral-100 p-3 text-center">No stamps yet. Be the first.</p>}
+        {stamps !== null && stamps.length === 0 && <EmptyState icon={Stamp}>No stamps yet. Be the first.</EmptyState>}
         {stamps !== null && stamps.length > 0 && (
           <ul className="flex flex-wrap gap-2" aria-label="Visitors who stamped this page">
             {stamps.map((s) => {
@@ -162,7 +163,7 @@ function Neighbours({ homestead, all, hoodName }: { homestead: Homestead; all: H
     <section aria-labelledby={`nb-${homestead.id}`} className="hs-card bg-white p-5 @2xl:p-6">
       <h2 id={`nb-${homestead.id}`} className="mb-2 inline-flex items-center gap-2 text-xl uppercase" style={{ fontFamily: 'var(--hs-heading)' }}><Users aria-hidden size={22} /> Neighbours</h2>
       {list.length === 0 ? (
-        <p className="rounded-chunk bg-neutral-100 p-3 text-center">No neighbours in {hoodName} yet.</p>
+        <EmptyState icon={Users}>No neighbours in {hoodName} yet.</EmptyState>
       ) : (
         <ul className="grid gap-2">
           {list.slice(0, 8).map((n) => (

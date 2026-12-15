@@ -321,6 +321,20 @@ try {
     await show('Preview')
     assert.equal(await p.locator('.hs-page').evaluate((el) => getComputedStyle(el).backgroundColor), 'rgb(192, 192, 192)')
     assert.match(await p.locator('.hs-page').getAttribute('style'), /--hs-accent:\s*#ffd23f/)
+    await show('Theme')
+    // theme gallery: live previews of the page title, apply one, the page theme changes, the card shows pressed
+    const gal = p.getByTestId('theme-gallery')
+    await gal.waitFor()
+    assert.equal(await gal.getByRole('button').count(), 8)
+    assert.match(await gal.getByRole('button', { name: 'Corner store' }).textContent(), /Corner store/)
+    await gal.getByRole('button', { name: 'School notebook' }).click(); await p.waitForTimeout(250)
+    assert.equal(await gal.getByRole('button', { name: 'School notebook' }).getAttribute('aria-pressed'), 'true')
+    await show('Preview')
+    assert.equal(await p.locator('.hs-page').evaluate((el) => getComputedStyle(el).backgroundColor), 'rgb(255, 253, 246)')
+    assert.match(await p.locator('.hs-page').getAttribute('style'), /--hs-accent:\s*#c92a2a/)
+    // put the Netscape look and the yellow accent back for the steps below
+    await show('Theme'); await p.getByRole('button', { name: 'Netscape era preset' }).click(); await p.getByLabel('Custom accent colour', { exact: true }).fill('#ffd23f')
+    await show('Preview')
 
     // templates: apply Recipe, undo, export JSON, import JSON, snapshots
     await show('Theme')

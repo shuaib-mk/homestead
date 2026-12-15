@@ -1,9 +1,12 @@
 export type NeighbourhoodSlug =
   | 'siliconvalley' | 'heartland' | 'soho' | 'sunsetstrip' | 'enchantedforest' | 'motorcity'
 
-export type Pattern = 'starfield' | 'tiles' | 'clouds' | 'grid' | 'plain' | 'netscape'
+export type Pattern = 'starfield' | 'tiles' | 'clouds' | 'grid' | 'plain' | 'netscape' | 'stripes' | 'ruled'
 export type FontPair = 'press' | 'zine' | 'typewriter' | 'netscape'
 export type DividerStyle = 'line' | 'dots' | 'rainbow' | 'zigzag' | 'dashed' | 'checker' | 'wave' | 'stars'
+
+/** Material of the street sign: each neighbourhood has its own. */
+export type SignStyle = 'plate' | 'wood' | 'enamel' | 'neon' | 'mossy' | 'hazard'
 
 export interface Neighbourhood {
   slug: NeighbourhoodSlug
@@ -13,6 +16,8 @@ export interface Neighbourhood {
   /** 5 colours: [0] main, [1] second, [2] third, [3] dark, [4] light tint */
   palette: [string, string, string, string, string]
   pattern: Pattern
+  /** Street sign look on the public page. */
+  sign: SignStyle
 }
 
 export interface Theme {

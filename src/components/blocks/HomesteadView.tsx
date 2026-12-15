@@ -8,6 +8,7 @@ import type { Homestead, Neighbourhood } from '../../types'
 import BlockRenderer from './BlockRenderer'
 import { CursorTrail, DialUp, PageMeta } from './PageExtras'
 import StreetSign from './StreetSign'
+import { Skyline } from '../art'
 
 /** The themed page: street sign, blocks, footer. Used by the public route and the builder preview. */
 export default function HomesteadView({ homestead, hood, views, live = false, extras, selectedId }: { homestead: Homestead; hood: Neighbourhood; views: number | null; /** Extra sections rendered after the blocks (community features on the public page). */ extras?: ReactNode; /** True on the public page: turns on the opt-in cursor trail and dial-up screen. */ live?: boolean; /** Builder preview only: outlines this block. */ selectedId?: string | null }) {
@@ -38,6 +39,7 @@ export default function HomesteadView({ homestead, hood, views, live = false, ex
           <span className="t-label">Made on Homestead</span>
           <Link to="/new" className="hs-pill"><Hammer aria-hidden size={16} /> Claim your own address</Link>
         </footer>
+        <Skyline hood={hood.slug} className={`hood-${hood.slug} hs-skyline block h-16 w-full sm:h-20 print:hidden`} />
       </div>
     </div>
   )
