@@ -7,7 +7,7 @@ on:
 jobs:
   verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -28,6 +28,9 @@ jobs:
       - run: node scripts/qa.mjs
       - run: node scripts/smoke.mjs
       - run: node scripts/a11y.mjs
+      # deterministic subset (320, 390, 540, 1440, 844x390 landscape; about 3 minutes). Blocking.
+      # The full 19 viewport pass is local only: node scripts/layout.mjs
+      - run: node scripts/layout.mjs --ci
       # ADVISORY: visual regression does not block CI. The baselines in docs/visual were generated with the sandbox's
       # fallback fonts and may differ on GitHub runners. Diffs are uploaded below. To make this step blocking again,
       # regenerate on the runner with `node scripts/visual.mjs --update`, commit, and remove continue-on-error.
