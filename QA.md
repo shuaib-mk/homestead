@@ -240,3 +240,18 @@ Every check was run in the foreground, one after another, on the final tree (`do
 | GIF or screen recording | NOT DONE | No recorder installed; README uses a still screenshot strip and says so |
 Note: `.agents/run-qa.sh` was not used for the final run. Backgrounded runs are killed in this sandbox, so its steps were run directly in the foreground, plus `a11y`, `visual`, `budget`, `zip-crosscheck` and `migration-test`, which it does not include.
 
+
+## Redesign (feat/redesign-public-polish-docs): full rerun
+| Check | Result | Numbers |
+|---|---|---|
+| `npm run build` | PASS | no errors |
+| `npm test` | PASS | 22 files, 181 tests |
+| `node scripts/migration-test.mjs` | PASS | 138 checks, 0 failed |
+| `node scripts/budget.mjs` | PASS | entry 119.5 of 160 kB gzip; largest lazy chunk 80.0 of 90; total JS 286.1 of 290; CSS 12.3 of 20 |
+| `node scripts/zip-crosscheck.mjs` | PASS | zip opens in Python `zipfile` |
+| `node scripts/qr-crosscheck.mjs` | NOT RUN | Fails on the unmodified base tree too (script error in this sandbox), unrelated to this branch |
+| smoke, e2e-public, e2e-builder, qa | PASS | zero console errors at 390 and 1440 |
+| `node scripts/a11y.mjs` | PASS | 32 page states, 0 axe violations |
+| `node scripts/visual.mjs` | PASS | 14 baselines regenerated with `--update`, second run 0.000% on all |
+| Screenshots | DONE | `docs/screenshots/` and `after/` regenerated; `before-after-*` strips via `scripts/before-after.mjs` |
+| Visual baselines on the CI runner | NOT RUN | CI-runner baselines still differ from these sandbox baselines (fonts), so visual stays advisory in CI |

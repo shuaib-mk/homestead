@@ -12,6 +12,19 @@ From 1994 to 2009 GeoCities gave millions of people their first home on the web:
 
 ![Screenshot strip: landing, claim, builder, published page, Built with Kiro](docs/screenshots/demo-strip.png)
 
+## The redesign, before and after
+
+Each pair is the first screen at 1440 px (left: before, right: after). Mobile pairs (390 px) and every full-page capture are in `docs/screenshots/`.
+
+![Landing, before and after](docs/screenshots/before-after-landing-1440.png)
+![Explore, before and after](docs/screenshots/before-after-explore-1440.png)
+![Builder, before and after](docs/screenshots/before-after-builder-1440.png)
+![Published page, before and after](docs/screenshots/before-after-published-1440.png)
+
+Phone strip: ![Landing](docs/screenshots/after/landing-390.png) ![Explore](docs/screenshots/after/explore-390.png) ![Builder](docs/screenshots/after/builder-390.png) ![Published](docs/screenshots/after/published-390.png)
+
+Regenerate with `node scripts/shots.mjs docs/screenshots/after` then `node scripts/before-after.mjs`.
+
 ## 60-second demo script
 
 Open the [live site](https://homesteadd.vercel.app) (demo mode, nothing to sign in to). Times are a guide.
