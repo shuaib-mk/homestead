@@ -294,5 +294,6 @@ Critique with screenshot names: `docs/visual-critique.md`. Before: `docs/screens
 | Theme gallery applies a preset | PASS | e2e-builder: 8 cards, apply School notebook, `aria-pressed` true, preview background and accent change |
 | `node scripts/a11y.mjs` | PASS | 32 page states, 0 axe violations |
 | `node scripts/visual.mjs` | PASS | baselines regenerated with `--update`, then 0.000% diff |
+| After merging the server-hardening review fixes | PASS | 228 tests in 28 files, 251 migration checks, total JS 292.8 of 310 kB, smoke, e2e-public, e2e-builder, qa, ownership, csp (0 violations), a11y (32 states, 0 violations) and visual (0.000% diff) rerun on the merge commit |
 | Phones and other browsers | NOT RUN | Chromium only |
 | Dark-mode look of the new sign materials | NOT RUN | |
