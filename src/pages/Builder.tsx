@@ -1,4 +1,5 @@
 import { Check, ClipboardPaste, Copy, Eye, Palette, LayoutList, Pencil, Trash2, X } from 'lucide-react'
+import { jsonbBytes } from '../lib/pageSize'
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import BuilderBar from '../components/builder/BuilderBar'
@@ -146,7 +147,7 @@ export default function Builder() {
     return () => clearTimeout(t)
   }, [justPublished])
 
-  const pageBytes = useMemo(() => (h ? JSON.stringify(h.blocks).length : 0), [h])
+  const pageBytes = useMemo(() => (h ? jsonbBytes(h.blocks) : 0), [h])
 
   // Save anything pending when leaving the page or closing the tab.
   useEffect(() => {

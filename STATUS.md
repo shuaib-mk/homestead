@@ -104,8 +104,9 @@ Everything the plan listed as cut or only partly built is in the table below.
 - New "This is not your homestead" screen, "Make a copy" flow (`/new?copy=...`), shared `safeJsonParse`, import and zip caps, `localRepo.saveHomestead` ownership check, `scripts/ownership.mjs`. 204 tests, 138 migration checks. See DECISIONS.md and QA.md.
 
 ## Security: server hardening (branch feat/security-server-hardening, on feat/security-ownership-gate)
-- Migration `20250108000001`: seeding limited to the five sample pages, claim policy and trigger, JSON shape and size caps, view-count cap, `rotate_edit_token`. 237 migration checks (138 before), including three attackers (no token, wrong token, token of another page) against every write path with a before/after snapshot of the victim.
-- Key rotation in the Theme tab (`Repo.rotateEditKey`), 5 new unit tests (209 total), one browser run in `scripts/ownership.mjs`.
+- Migration `20250108000001`: seeding limited to the five sample pages, claim policy and trigger, JSON shape and size caps, view-count cap, `rotate_edit_token`. 251 migration checks (138 before; 237 before the review fixes), including three attackers (no token, wrong token, token of another page) against every write path with a before/after snapshot of the victim.
+- Key rotation in the Theme tab (`Repo.rotateEditKey`), 12 rotation unit tests (223 tests in 27 files in total), one browser run in `scripts/ownership.mjs`.
 - `style-src` without `'unsafe-inline'`, COOP `same-origin`, `scripts/csp.mjs` (0 violations at 390 and 1440). CORP not added.
 - `SECURITY.md`: threat model, write-path table, what is and is not protected, Supabase Auth upgrade path, reporting.
+- Review fixes: sample pages are created by the migration and anon can no longer insert a key-less page for any id; `NOT VALID` shape constraint; pending-key rotation with recovery; server-accurate page size (`src/lib/pageSize.ts`); hit counter labelled approximate. Claim-quota exhaustion is documented, not fixed.
 - Not done: live Supabase run, Supabase Auth, per-person rate limits. See BLOCKERS.md.

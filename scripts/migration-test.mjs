@@ -506,3 +506,64 @@ await db.exec(`reset role`)
 const hashes = (await db.query(`select (select edit_token_hash from homesteads where id='${RID}') r, (select edit_token_hash from homesteads where id='${hid}') v`)).rows[0]
 const hOk = hashes.r === await hashOf('r3') && hashes.v === await hashOf('tok')
 console.log(hOk ? 'PASS' : 'FAIL', 'rotate: only the rotated page changed hash'); if (!hOk) process.exitCode = 1
+
+// ---- sample ids cannot be squatted (review: sample-id squatting) ----
+// These fail if the policy exception "or hs_is_sample(id)" or the trigger bypass comes back.
+const SAMPLE_IDS = [1, 2, 3, 4, 5].map((n) => `00000000-0000-4000-8000-00000000000${n}`)
+await db.exec(`reset role`)
+{
+  const have = (await db.query(`select count(*)::int n from homesteads where id in (${SAMPLE_IDS.map((i) => `'${i}'`).join(',')}) and published`)).rows[0].n
+  console.log(have === 5 ? 'PASS' : 'FAIL', `samples: the migration created all 5 sample pages (${have})`); if (have !== 5) process.exitCode = 1
+  const hashed = (await db.query(`select count(*)::int n from homesteads where id in (${SAMPLE_IDS.map((i) => `'${i}'`).join(',')}) and edit_token_hash is null`)).rows[0].n
+  console.log(hashed === 3 ? 'PASS' : 'FAIL', `samples: sample pages are token-less (${hashed} of 5; id ...0001 was claimed with a key earlier in this script and id ...0005 was recreated by a test)`); if (hashed !== 3) process.exitCode = 1
+}
+await db.exec(`set role anon`)
+await expectErr('samples: anon insert of a sample id with a null hash rejected (free id)', `insert into homesteads(id,neighbourhood_slug,name) values('00000000-0000-4000-8000-0000000000f5','soho','squat-free')`, /row-level security|violates/)
+await db.exec(`reset role`); await db.exec(`delete from homesteads where id='${SAMPLE_IDS[4]}'`); await db.exec(`set role anon`)
+await expectErr('samples: anon insert of a DELETED sample id with a null hash rejected', `insert into homesteads(id,neighbourhood_slug,name,title,blocks) values('${SAMPLE_IDS[4]}','soho','squatter','owned by nobody','[]')`, /row-level security|violates/)
+await expectErr('samples: anon insert of a deleted sample id with an explicit null hash rejected', `insert into homesteads(id,neighbourhood_slug,name,edit_token_hash) values('${SAMPLE_IDS[4]}','soho','squatter2',null)`, /row-level security|violates/)
+await db.exec(`reset role`)
+{
+  const n = (await db.query(`select count(*)::int n from homesteads where id='${SAMPLE_IDS[4]}'`)).rows[0].n
+  console.log(n === 0 ? 'PASS' : 'FAIL', 'samples: no squatter row exists after the rejected inserts'); if (n !== 0) process.exitCode = 1
+}
+// A sample id inserted by anon WITH a key is an ordinary claim: owned by that visitor, rate limited, server clock.
+await db.exec(`set role anon`)
+await t('samples: a deleted sample id can only be claimed with a key', `insert into homesteads(id,neighbourhood_slug,name,edit_token_hash,created_at) values('${SAMPLE_IDS[4]}','soho','keyed-sample','${NEWHASH}','2001-01-01')`)
+await db.exec(`reset role`)
+{
+  const r = (await db.query(`select created_at > now() - interval '1 minute' fresh from homesteads where id='${SAMPLE_IDS[4]}'`)).rows[0]
+  console.log(r.fresh ? 'PASS' : 'FAIL', 'samples: created_at override applies to sample ids too (no trigger bypass)'); if (!r.fresh) process.exitCode = 1
+}
+
+// Re-running the migration on a database where a sample id was squatted before it shipped resets the squatter.
+await db.exec(`delete from homesteads where id='${SAMPLE_IDS[4]}'; alter table homesteads disable trigger homesteads_guard`)
+await db.exec(`insert into homesteads(id,neighbourhood_slug,name,title,blocks) values('${SAMPLE_IDS[4]}','soho','squatter3','junk','[{"id":"x","type":"text"}]')`)
+await db.exec(`alter table homesteads enable trigger homesteads_guard`)
+await db.exec(hd)
+{
+  const r = (await db.query(`select name, title, edit_token_hash from homesteads where id='${SAMPLE_IDS[4]}'`)).rows[0]
+  const ok = r.name !== 'squatter3' && r.title !== 'junk' && r.edit_token_hash === null
+  console.log(ok ? 'PASS' : 'FAIL', `samples: migration resets a squatted token-less sample id (${r.name})`); if (!ok) process.exitCode = 1
+  const owned = (await db.query(`select name from homesteads where id='${hid}'`)).rows[0]
+  console.log(owned.name === 'mine' ? 'PASS' : 'FAIL', 'samples: migration never touches a sample id that has a key'); if (owned.name !== 'mine') process.exitCode = 1
+}
+
+// An old oversized row must not abort the migration (constraint is added NOT VALID, then validated if it can be).
+await db.exec(`alter table homesteads drop constraint homesteads_shape`)
+await db.exec(`insert into homesteads(id,neighbourhood_slug,name,edit_token_hash,blocks) values('00000000-0000-4000-8000-0000000000e1','heartland','old-huge-row','${NEWHASH}',(select jsonb_agg(repeat('x',100)) from generate_series(1,6000)))`)
+let migOk = true; try { await db.exec(hd) } catch (e) { migOk = false; console.log(e.message) }
+console.log(migOk ? 'PASS' : 'FAIL', 'migration: an existing oversized row does not abort it'); if (!migOk) process.exitCode = 1
+{
+  const v = (await db.query(`select convalidated v from pg_constraint where conname='homesteads_shape'`)).rows[0]
+  console.log(v && v.v === false ? 'PASS' : 'FAIL', 'migration: constraint stays NOT VALID while a bad row exists, and is enforced for new writes'); if (!(v && v.v === false)) process.exitCode = 1
+  await db.exec(`set role anon`)
+  await expectErr('migration: new oversized claim still rejected', `insert into homesteads(neighbourhood_slug,name,edit_token_hash,blocks) values('heartland','new-huge-row','${NEWHASH}',(select jsonb_agg(repeat('x',100)) from generate_series(1,6000)))`, /homesteads_shape|violates/)
+  await db.exec(`reset role`)
+}
+await db.exec(`delete from homesteads where id='00000000-0000-4000-8000-0000000000e1'`)
+await db.exec(hd)
+{
+  const v = (await db.query(`select convalidated v from pg_constraint where conname='homesteads_shape'`)).rows[0]
+  console.log(v.v ? 'PASS' : 'FAIL', 'migration: constraint is validated once the bad row is gone'); if (!v.v) process.exitCode = 1
+}

@@ -270,12 +270,12 @@ Note: `.agents/run-qa.sh` was not used for the final run. Backgrounded runs are 
 ## Server hardening (feat/security-server-hardening)
 | Check | Result | Notes |
 |---|---|---|
-| `npm test` | PASS | 209 tests (204 before): key rotation in demo mode and against a mocked Supabase client |
-| `node scripts/migration-test.mjs` | PASS | 237 checks (138 before), 0 failures. Attackers: no token, wrong token, token of another page, against update, delete entry, flags, reply, owner list, bulletin, rotate and key check; 27 direct-table denials; claim, seeding, view-cap and rotation checks. Each attacker check compares an md5 of every table before and after |
-| Guard removal | PASS | with a guard removed the tests failed: seed allowlist (4 failures), rotate token check (13), claim policy (2), view limiter (1); files restored, run green again |
+| `npm test` | PASS | 223 tests in 27 files (209 before the review fixes): rotation in demo mode and against a mocked Supabase client including cut-off rotations, `jsonbBytes` against Postgres, migration sample section against `seeds.ts` |
+| `node scripts/migration-test.mjs` | PASS | 251 checks (138 before; 237 before the review fixes, 14 added for sample-id squatting and the NOT VALID constraint), 0 failures. Attackers: no token, wrong token, token of another page, against update, delete entry, flags, reply, owner list, bulletin, rotate and key check; 27 direct-table denials; claim, seeding, view-cap and rotation checks. Each attacker check compares an md5 of every table before and after |
+| Guard removal | PASS | with a guard removed the tests failed: seed allowlist (4 failures), rotate token check (13), claim policy (2), view limiter (1); after the review fixes, the sample exception put back into the claim policy (3), and the pending-key write removed from `rotateEditKey` (5 unit tests); files restored, run green again |
 | `node scripts/csp.mjs` | PASS | no `'unsafe-inline'` in `style-src`; 0 CSP violations and 0 console errors across landing, explore, claim, builder, samples, text and box views, 404s at 390 and 1440; the self-check saw 4 injected violations; page background and `--hs-accent` confirmed applied |
 | `node scripts/ownership.mjs` | PASS | adds: rotation confirmation can be cancelled, the old key is refused after rotation, the new key restores ownership (390 and 1440) |
-| `node scripts/budget.mjs` | PASS | entry 120.1 of 160 kB gzip, total JS 289.7 of 290 kB (limit unchanged, 0.3 kB headroom; the next feature must lazy-split or raise the limit deliberately) |
+| `node scripts/budget.mjs` | PASS | entry 120.1 of 160 kB gzip, total JS 289.8 of 290 kB (limit unchanged, 0.3 kB headroom; the next feature must lazy-split or raise the limit deliberately) |
 | smoke, e2e-public, e2e-builder, qa | PASS | zero console errors at 390 and 1440 |
 | `node scripts/a11y.mjs` | PASS | 32 page states, 0 axe violations (the rotation confirmation is only rendered after the button is pressed, so it is not in the audited states) |
 | Supabase behaviour | NOT RUN | no live project; server rules only tested on PGlite |
