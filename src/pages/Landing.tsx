@@ -96,7 +96,7 @@ export default function Landing() {
 
       <section className="band band-ink" aria-labelledby="lost">
         <div className="mx-auto max-w-6xl px-4 py-12">
-          <h2 id="lost" className="t-h2 uppercase">What we lost, and what is back</h2>
+          <h2 id="lost" className="t-h2 t-h2-mark uppercase">What we lost, and what is back</h2>
           <ol className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
             {TIMELINE.map((t, i) => (
               <li key={t.year} className="relative border-t-4 border-sun pt-4">
@@ -110,7 +110,7 @@ export default function Landing() {
       </section>
 
       <section className="mx-auto max-w-6xl px-4 py-14" aria-labelledby="how">
-        <h2 id="how" className="t-h2 uppercase">How it works</h2>
+        <h2 id="how" className="t-h2 t-h2-mark uppercase">How it works</h2>
         <ol className="mt-8 grid gap-6 md:grid-cols-3">
           {STEPS.map((s, i) => (
             <li key={s.title} className="card-lg relative p-6 pt-8">
@@ -125,12 +125,12 @@ export default function Landing() {
 
       <section className="band band-paper2" aria-labelledby="hoods">
         <div className="mx-auto max-w-6xl px-4 py-14">
-          <h2 id="hoods" className="t-h2 uppercase">Pick a neighbourhood</h2>
+          <h2 id="hoods" className="t-h2 t-h2-mark uppercase">Pick a neighbourhood</h2>
           <p className="t-lead mt-2">Six places to settle, each with its own colours and character.</p>
           <ul className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {NEIGHBOURHOODS.map((n) => (
               <li key={n.slug}>
-                <Link to={`/explore?hood=${n.slug}`} className="card-lg group block h-full overflow-hidden no-underline transition-transform duration-150 hover:-translate-y-1 active:translate-y-0.5">
+                <Link to={`/explore?hood=${n.slug}`} className="card-lg lift group block h-full overflow-hidden no-underline">
                   <span className={`hood-${n.slug} relative block overflow-hidden border-b-[3px] border-ink px-3 pt-6`} style={{ background: n.palette[4] }}>
                     <span className="absolute right-3 top-3 h-8 w-8 rounded-full border-[3px] border-ink" style={{ background: n.palette[2] }} />
                     <Skyline hood={n.slug} className="relative block aspect-[3/1] w-full transition-transform duration-300 group-hover:scale-[1.03]" />
@@ -152,7 +152,7 @@ export default function Landing() {
 
       <section className="band band-sun" aria-labelledby="samples">
         <div className="mx-auto max-w-6xl px-4 py-14">
-          <h2 id="samples" className="t-h2 uppercase">Drop in on the neighbours</h2>
+          <h2 id="samples" className="t-h2 t-h2-mark uppercase">Drop in on the neighbours</h2>
           <p className="mt-1">A few homesteads you can visit right now.</p>
           {samples === null ? (
             <div className="mt-6 flex gap-4 overflow-hidden" role="status" aria-label="Loading sample homesteads"><div className="skeleton h-32 w-64 shrink-0" /><div className="skeleton h-32 w-64 shrink-0" /><div className="skeleton h-32 w-64 shrink-0" /></div>
@@ -189,12 +189,12 @@ export default function Landing() {
             {[0, 1, 2, 3].map((i) => <span key={i} className="grid h-11 w-11 place-items-center rounded-full border-[3px] border-ink bg-white font-display text-xs">{i === 0 ? 'Prev' : i === 3 ? 'Next' : '*'}</span>)}
             <Link2 size={32} />
           </div>
-          <h2 className="t-h2 uppercase">Webrings, the original social network</h2>
+          <h2 className="t-h2 t-h2-mark uppercase">Webrings, the original social network</h2>
           <p className="t-prose mt-3">Every page can carry a webring badge. Hit Previous, Random or Next to hop between neighbours in the same neighbourhood. No feed, no algorithm, just doors to knock on.</p>
         </div>
         <div className="card-lg relative overflow-hidden p-6 pb-8 tint-moss">
           <div aria-hidden className="mb-4 flex items-center gap-3"><FileCode2 size={44} strokeWidth={2} /><span className="chip bg-white">index.html</span><Download size={32} /></div>
-          <h2 className="t-h2 uppercase">This time, your page is yours</h2>
+          <h2 className="t-h2 t-h2-mark uppercase">This time, your page is yours</h2>
           <p className="t-prose mt-3">Export your homestead as a single HTML file at any time. Host it anywhere, keep it forever. Nobody can switch it off on you.</p>
         </div>
       </section>

@@ -20,3 +20,8 @@ Retro-modern, not retro-costume and not SaaS. Chunky borders, hard offset shadow
 - Patterns are CSS only (`.pat-dots`, `.pat-grid`, `.pat-stripes`, `.pat-halftone`) and are removed in high contrast.
 - Art lives in `src/components/art/` (inline SVG, decorative, colours from `--art-1..3` set by `.hood-<slug>`): `Skyline` (one per neighbourhood), `StreetStrip`, `HouseMark`, `Mailbox`, `Landscape`, `PixelStars`, `SignPost`, `BrowserFrame`. Reuse these, do not paste SVG into pages.
 - Shell: sticky header with the house mark; `/build/*` keeps a single compact, non-sticky row (the builder tab bar owns the sticky top) and no footer. Footer has link columns and a street strip. Pages fade in with `.anim-page` (off under reduced motion).
+
+## Neighbourhood identity (v3)
+- Each neighbourhood has a street sign material (`Neighbourhood.sign`, CSS overlays on `.hs-sign`) and sky details in its skyline. Do not reuse one material for two neighbourhoods.
+- Public pages carry paper grain from `body` and end with their skyline. New decoration must stay CSS or SVG, with motion off for `prefers-reduced-motion` and `data-motion=reduce`.
+- Theme presets live in `src/lib/themePresets.ts`; add one only with a contrast test row.

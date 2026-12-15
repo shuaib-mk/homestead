@@ -1,11 +1,14 @@
+import { lazy, Suspense } from 'react'
 import { Check, Palette } from 'lucide-react'
 import type { FontPair, Neighbourhood, Pattern, Theme } from '../../types'
 import ColorField from './ColorField'
 import { FONT_PAIRS, patternStyle, readableOn } from '../../lib/theme'
 import { LANGUAGES, langDir, pageLang } from '../../lib/language'
 
+const ThemeGallery = lazy(() => import('./ThemeGallery'))
+
 const PATTERNS: { id: Pattern; label: string }[] = [
-  { id: 'starfield', label: 'Starfield' }, { id: 'tiles', label: 'Tiles' }, { id: 'clouds', label: 'Clouds' }, { id: 'grid', label: 'Grid' }, { id: 'plain', label: 'Plain' }, { id: 'netscape', label: 'Netscape era' },
+  { id: 'starfield', label: 'Starfield' }, { id: 'tiles', label: 'Tiles' }, { id: 'clouds', label: 'Clouds' }, { id: 'grid', label: 'Grid' }, { id: 'plain', label: 'Plain' }, { id: 'netscape', label: 'Netscape era' }, { id: 'stripes', label: 'Awning' }, { id: 'ruled', label: 'Notebook' },
 ]
 const ACCENT_NAMES = ['Main', 'Second', 'Third']
 
@@ -53,6 +56,10 @@ export default function ThemePanel({ theme, hood, title, onTheme, onTitle }: {
           {langDir(pageLang(theme)) === 'rtl' ? ' This language reads right to left, so the page is laid out right to left.' : ' Arabic, Hebrew, Persian and Urdu pages are laid out right to left.'}
         </p>
       </div>
+
+      <Suspense fallback={<div className="skeleton h-40" role="status" aria-label="Loading theme gallery" />}>
+        <ThemeGallery theme={theme} hood={hood} title={title} onTheme={onTheme} />
+      </Suspense>
 
       <div>
         <button type="button" className="btn btn-paper" onClick={() => onTheme({ ...theme, pattern: 'netscape', fontPair: 'netscape' })}>Netscape era preset</button>

@@ -30,7 +30,7 @@ function Highlights({ all, stats }: { all: Homestead[]; stats: Record<string, Pa
             const n = getNeighbourhood(h.neighbourhood)!
             return (
               <li key={h.id}>
-                <Link to={`/${h.neighbourhood}/${h.name}`} className={`card-lg hood-${n.slug} group flex h-full min-h-11 flex-col overflow-hidden no-underline transition-transform duration-150 hover:-translate-y-1 active:translate-y-0.5`}>
+                <Link to={`/${h.neighbourhood}/${h.name}`} className={`card-lg hood-${n.slug} group flex h-full min-h-11 flex-col overflow-hidden lift no-underline`}>
                   <Skyline hood={n.slug} className="block aspect-[3/1] w-full border-b-[3px] border-ink" style={{ background: n.palette[4] }} />
                   <span className="flex flex-1 flex-col gap-2 p-5">
                     <span className="chip self-start" style={{ background: n.palette[2], color: readableOn(n.palette[2]) }}>{n.name}</span>

@@ -5,6 +5,7 @@ import { RepoError, repo } from '../../lib/repo'
 import type { GuestbookEntry } from '../../types'
 import { REPLY_MAX, isPostcard, orderEntries, unseenCount, visibleEntries } from '../../lib/community'
 import { getStamp } from './stamps'
+import EmptyState from './EmptyState'
 import type { BlockCtx } from './types'
 import { parseJsonOr } from '../../lib/safeJson'
 
@@ -161,7 +162,7 @@ export default function GuestbookBlock({ heading, ctx }: { heading: string; ctx:
           </div>
         )}
         {shown !== null && shown.length === 0 && (
-          <p className="rounded-chunk bg-neutral-100 p-4 text-center">No one has signed yet. Be the first.</p>
+          <EmptyState icon={PenLine}>No one has signed yet. Be the first.</EmptyState>
         )}
         {shown !== null && shown.length > 0 && (
           <ul className="grid gap-3">

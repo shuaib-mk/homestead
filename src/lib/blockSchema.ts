@@ -9,7 +9,7 @@ import { isLangTag } from './language'
 import { PAGE_BUDGET } from './imageResize'
 import { safeJsonParse } from './safeJson'
 
-const PATTERNS: Pattern[] = ['starfield', 'tiles', 'clouds', 'grid', 'plain', 'netscape']
+const PATTERNS: Pattern[] = ['starfield', 'tiles', 'clouds', 'grid', 'plain', 'netscape', 'stripes', 'ruled']
 const FONTS: FontPair[] = ['press', 'zine', 'typewriter', 'netscape']
 export const DIVIDER_IDS: DividerStyle[] = ['line', 'dots', 'rainbow', 'zigzag', 'dashed', 'checker', 'wave', 'stars']
 const SPACES: BlockSpacing[] = ['tight', 'normal', 'roomy']

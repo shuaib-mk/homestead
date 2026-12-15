@@ -82,3 +82,6 @@
 - Removed `'unsafe-inline'` from `style-src` without changing components: React sets `style` through the CSSOM, which the CSP allows. `scripts/csp.mjs` has a self-check so a clean run cannot come from a silent detector. Exported HTML files keep their inline `<style>` (they are separate documents).
 - COOP `same-origin` added (no popups, `noopener` links). CORP left out: `same-site` could break link previews of `og.png` and nothing here can test that.
 - No budget change: the rotation UI lives in the lazy `OwnershipPanel`. Total JS is 289.7 of 290 kB.
+- Visual identity pass (v3): total JS budget raised 290 -> 310 kB gzip. Before 289.7 kB, after 292.5 kB (entry 120.1 -> 120.6 of 160 kB). Growth is sign materials and sky details in the entry, plus the lazy `ThemeGallery` chunk. The limit leaves about 17 kB; the entry limit is unchanged.
+- Theme gallery presets use only existing theme fields (plus two new patterns, Awning and Notebook), so saved pages, export and the database need no migration. An older client that does not know the two patterns falls back to the default pattern.
+- Sign materials are `Neighbourhood.sign` and CSS overlays on `.hs-sign`, not images. The exported HTML keeps the plain sign.
