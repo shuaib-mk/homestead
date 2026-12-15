@@ -116,4 +116,6 @@
 
 ## Security: ownership gate
 - [x] Not-your-homestead screen, copy flow, safeJson, import and zip caps, `scripts/ownership.mjs`
-- [ ] Server-side seeding and counter hardening, key rotation (see BLOCKERS.md)
+- [x] Server hardening migration `20250108000001` (sample allowlist for seeding, claim guard, view cap, `rotate_edit_token`), attacker tests for every write path, `Repo.rotateEditKey` and its UI
+- [x] `style-src` without `'unsafe-inline'`, COOP `same-origin`, `scripts/csp.mjs`, `SECURITY.md`
+- [ ] Supabase Auth with `owner_id = auth.uid()` (see SECURITY.md section 9), live-project run of all eight migrations

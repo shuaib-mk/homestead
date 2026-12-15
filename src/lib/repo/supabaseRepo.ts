@@ -1,12 +1,11 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 import type { Bulletin, GuestbookEntry, Homestead, NeighbourhoodSlug, PageStamp, PageStats } from '../../types'
-import { SEED_ENTRIES, SEED_HOMESTEADS, SEED_VIEWS } from '../../data/seeds'
 import { COOLDOWN_MS, checkEntry } from '../guestbook'
 import { checkBulletin, checkReply, checkStamperName, isStampId } from '../community'
 import { uid } from '../ids'
 import { starterBlocks, starterTheme } from '../starter'
 import { validateName } from '../validateName'
-import { getToken, hashToken, newToken, saveToken } from './editToken'
+import { clearPendingToken, getPendingToken, getToken, hashToken, newToken, promotePendingToken, savePendingToken, saveToken } from './editToken'
 import { formatEditKey, parseEditKey } from '../editKey'
 import { RepoError, type Repo } from './types'
 
@@ -48,50 +47,24 @@ function fail(action: string, error: { message: string } | null): never {
 
 export function createSupabaseRepo(url: string, anonKey: string): Repo {
   const db: SupabaseClient = createClient(url, anonKey)
-  let seeding: Promise<void> | null = null
-
   /**
-   * Idempotent and safe on an existing database. Inserts any missing sample homesteads, sample guestbook entries
-   * (fixed ids, so duplicates are ignored) and starting page counters (only set when a page has no counter yet).
-   * Sample pages carry no edit token, so nobody can edit them. Failures are ignored: seeding is cosmetic.
+   * Finishes or abandons a rotation that was cut off. 'promoted': the server holds the pending key, it is now this
+   * browser's key. 'dropped': the server does not, the old key stands. 'kept': could not ask, pending copy stays.
    */
-  function ensureSeeded(): Promise<void> {
-    seeding ??= (async () => {
-      const ids = SEED_HOMESTEADS.map((h) => h.id)
-      const { data: have, error } = await db.from('homesteads').select('id', { count: 'exact' }).in('id', ids)
-      if (error) return
-      const present = new Set((have as { id: string }[]).map((r) => r.id))
-      if (present.size === 0) {
-        const { count } = await db.from('homesteads').select('id', { count: 'exact', head: true })
-        // A database that already has other pages but none of ours was not set up for samples: leave it alone.
-        if ((count ?? 0) > 0) return
-      }
-      const missing = SEED_HOMESTEADS.filter((h) => !present.has(h.id))
-      if (missing.length) {
-        await db.from('homesteads').insert(missing.map((h) => ({
-          id: h.id, neighbourhood_slug: h.neighbourhood, name: h.name, title: h.title,
-          theme: h.theme, blocks: h.blocks, published: true, created_at: h.createdAt,
-        })))
-      }
-      const { count: entryCount } = await db.from('guestbook_entries').select('id', { count: 'exact', head: true }).in('homestead_id', ids)
-      if ((entryCount ?? 0) === 0) {
-        await db.rpc('seed_guestbook_entries', { entries: SEED_ENTRIES.map((x) => ({
-          id: x.id, homestead_id: x.homesteadId, author_name: x.author, message: x.message, created_at: x.createdAt,
-        })) })
-      }
-      const { data: counted } = await db.from('page_views').select('homestead_id').in('homestead_id', ids)
-      const hasCounter = new Set((counted as { homestead_id: string }[] | null)?.map((r) => r.homestead_id))
-      await Promise.all(Object.entries(SEED_VIEWS).filter(([id]) => !hasCounter.has(id))
-        .map(([id, n]) => db.rpc('seed_page_views', { hid: id, n })))
-    })().catch(() => undefined)
-    return seeding
+  async function settlePending(id: string): Promise<'none' | 'promoted' | 'dropped' | 'kept'> {
+    const pending = getPendingToken(id)
+    if (!pending) return 'none'
+    const { data: ok, error } = await db.rpc('check_edit_token', { hid: id, token: pending })
+    if (error) return 'kept'
+    if (ok === true) return promotePendingToken(id) ? 'promoted' : (saveToken(id, pending), 'promoted')
+    clearPendingToken(id)
+    return 'dropped'
   }
 
   return {
     mode: 'supabase',
 
     async listHomesteads(opts) {
-      await ensureSeeded()
       let q = db.from('homesteads').select(HOMESTEAD_COLS).order('created_at', { ascending: false })
       if (opts?.publishedOnly) q = q.eq('published', true)
       const { data, error } = await q
@@ -100,7 +73,6 @@ export function createSupabaseRepo(url: string, anonKey: string): Repo {
     },
 
     async getHomestead(neighbourhood, name) {
-      await ensureSeeded()
       const { data, error } = await db.from('homesteads').select(HOMESTEAD_COLS)
         .eq('neighbourhood_slug', neighbourhood).eq('name', name).maybeSingle()
       if (error) fail('load this homestead', error)
@@ -137,12 +109,18 @@ export function createSupabaseRepo(url: string, anonKey: string): Repo {
     },
 
     async saveHomestead(h) {
-      const token = getToken(h.id)
+      let token = getToken(h.id)
       if (!token) throw new RepoError('This browser does not hold the edit key for this page, so it cannot be changed here.')
       const saved: Homestead = { ...h, theme: { ...h.theme, updatedAt: new Date().toISOString() } }
-      const { error } = await db.rpc('update_homestead', {
-        hid: h.id, token, p_title: h.title, p_theme: saved.theme, p_blocks: h.blocks, p_published: h.published,
+      const send = (t: string) => db.rpc('update_homestead', {
+        hid: h.id, token: t, p_title: h.title, p_theme: saved.theme, p_blocks: h.blocks, p_published: h.published,
       })
+      let { error } = await send(token)
+      // A cut-off key rotation can leave this browser with a stale key. Finish it, then try once more.
+      if (error?.code === '42501' && getPendingToken(h.id) && (await settlePending(h.id)) === 'promoted') {
+        token = getToken(h.id)
+        if (token) ({ error } = await send(token))
+      }
       if (error) fail('save your page', error)
       return saved
     },
@@ -150,6 +128,7 @@ export function createSupabaseRepo(url: string, anonKey: string): Repo {
     isOwner: (id) => getToken(id) !== null,
 
     async getEditKey(h) {
+      await settlePending(h.id)
       const token = getToken(h.id)
       return token ? formatEditKey({ neighbourhood: h.neighbourhood, name: h.name, homesteadId: h.id, token }) : null
     },
@@ -166,6 +145,32 @@ export function createSupabaseRepo(url: string, anonKey: string): Repo {
       if (e2 || !row) fail('find the page for that edit key', e2)
       saveToken(homesteadId, token)
       return { neighbourhood: row.neighbourhood_slug as NeighbourhoodSlug, name: row.name as string }
+    },
+
+    async rotateEditKey(h) {
+      await settlePending(h.id)
+      const old = getToken(h.id)
+      if (!old) throw new RepoError('This browser does not hold the edit key for this page, so it cannot make a new one.')
+      if (!globalThis.crypto?.subtle) throw new RepoError('Your browser cannot create a secure edit key here. Use https or localhost.')
+      const token = newToken()
+      // The new key is stored in this browser first. If it cannot be stored, nothing has changed on the server yet.
+      if (!savePendingToken(h.id, token)) {
+        throw new RepoError('This browser would not store a new key (private mode or full storage), so the key was not changed. Your old key still works.')
+      }
+      const { error } = await db.rpc('rotate_edit_token', { hid: h.id, old_token: old, new_hash: await hashToken(token) })
+      if (error) {
+        if (error.code) { clearPendingToken(h.id); fail('make a new edit key', error) } // the server said no: nothing changed
+        // No answer: the server may or may not have committed. Ask it which key is current.
+        const settled = await settlePending(h.id)
+        if (settled !== 'promoted') {
+          throw new RepoError(settled === 'kept'
+            ? 'Lost the connection while making a new key, and could not check whether it worked. Your new key is saved in this browser. Open this page again later and it will finish by itself; your old key may still work until then.'
+            : 'Could not make a new edit key. Your old key still works.')
+        }
+      } else if (!promotePendingToken(h.id)) {
+        saveToken(h.id, token) // storage worked a moment ago for the pending copy; keep the memory copy at least
+      }
+      return formatEditKey({ neighbourhood: h.neighbourhood, name: h.name, homesteadId: h.id, token })
     },
 
     async listGuestbook(homesteadId) {

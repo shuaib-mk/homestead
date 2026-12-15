@@ -142,6 +142,14 @@ export const localRepo: Repo = {
     return { neighbourhood: h.neighbourhood, name: h.name }
   },
 
+  async rotateEditKey(h) {
+    requireOwner(h.id, 'make a new edit key')
+    const token = newToken()
+    write('keyHashes', { ...read<Record<string, string>>('keyHashes', {}), [h.id]: await hashToken(token) })
+    saveToken(h.id, token)
+    return formatEditKey({ neighbourhood: h.neighbourhood, name: h.name, homesteadId: h.id, token })
+  },
+
   async listGuestbook(homesteadId) {
     const owner = localRepo.isOwner(homesteadId)
     return entries().filter((x) => x.homesteadId === homesteadId && (owner || !x.hidden))

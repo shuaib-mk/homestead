@@ -7,6 +7,7 @@ import { uid } from './ids'
 import { safeImageUrl } from './safeUrl'
 import { isLangTag } from './language'
 import { PAGE_BUDGET } from './imageResize'
+import { jsonbBytes } from './pageSize'
 import { safeJsonParse } from './safeJson'
 
 const PATTERNS: Pattern[] = ['starfield', 'tiles', 'clouds', 'grid', 'plain', 'netscape']
@@ -25,7 +26,7 @@ const hex = (v: unknown, dflt: string): string => (typeof v === 'string' ? norma
 
 export const MAX_BLOCKS = 60
 /** Imports may not exceed the page budget that saving enforces. */
-export const pageTooBig = (blocks: Block[]): boolean => JSON.stringify(blocks).length > PAGE_BUDGET
+export const pageTooBig = (blocks: Block[]): boolean => jsonbBytes(blocks) > PAGE_BUDGET
 
 /** Returns a clean block with a NEW id, or null if the input is not a known block. */
 export function sanitizeBlock(raw: unknown): Block | null {

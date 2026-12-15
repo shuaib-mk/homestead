@@ -21,6 +21,11 @@ export interface Repo {
   getEditKey(h: Homestead): Promise<string | null>
   /** Checks the key against the stored hash; on a match this browser becomes an owner. Throws RepoError otherwise. */
   restoreEditKey(key: string): Promise<{ neighbourhood: NeighbourhoodSlug; name: string }>
+  /**
+   * Owner only. Makes a new edit key and retires the old one: after this call the old key no longer restores or edits
+   * the page. Returns the new key. If the call fails the old key keeps working.
+   */
+  rotateEditKey(h: Homestead): Promise<string>
   listGuestbook(homesteadId: string): Promise<GuestbookEntry[]>
   /** Validates, sanitises and stores. Throws RepoError with a plain-words message. */
   signGuestbook(homesteadId: string, author: string, message: string): Promise<GuestbookEntry>

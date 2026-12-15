@@ -1,4 +1,4 @@
-import { Archive, Copy, Download, Eye, EyeOff, FileText, FileUp, KeyRound, Package, Printer, QrCode as QrIcon } from 'lucide-react'
+import { Archive, Copy, Download, Eye, EyeOff, FileText, FileUp, KeyRound, Package, Printer, QrCode as QrIcon, RefreshCw } from 'lucide-react'
 import { useEffect, useId, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { parseImportBytes } from '../../lib/backup'
@@ -27,6 +27,8 @@ export default function OwnershipPanel({ h, hood, onReplace, flush }: Props) {
   const [keyMsg, setKeyMsg] = useState('')
   const [msg, setMsg] = useState('')
   const [busy, setBusy] = useState(false)
+  const [confirmRotate, setConfirmRotate] = useState(false)
+  const [rotating, setRotating] = useState(false)
 
   // The panel is keyed by page id in the builder, so the key is read once per page, not on every edit.
   const [page] = useState(h)
@@ -46,6 +48,16 @@ export default function OwnershipPanel({ h, hood, onReplace, flush }: Props) {
       setShowKey(true)
       setKeyMsg('Could not reach the clipboard. The key is shown above: select it and copy it by hand.')
     }
+  }
+  async function rotateKey() {
+    setRotating(true); setKeyMsg('')
+    try {
+      const next = await repo.rotateEditKey(page)
+      setKey(next); setShowKey(true); setShowQr(false); setConfirmRotate(false)
+      setKeyMsg('Your new key is shown above and already saved in this browser. The old key no longer works anywhere. Download or copy the new one now.')
+    } catch (e) {
+      setKeyMsg(e instanceof Error ? e.message : 'Could not make a new key. Your old key still works.')
+    } finally { setRotating(false) }
   }
   function downloadKey() {
     if (!key) return
@@ -103,6 +115,20 @@ export default function OwnershipPanel({ h, hood, onReplace, flush }: Props) {
             <button type="button" className="btn btn-paper !px-3 !text-xs" onClick={downloadKey}><Download aria-hidden size={16} /> Download key file</button>
             <button type="button" className="btn btn-paper !px-3 !text-xs" onClick={() => setShowQr((v) => !v)} aria-pressed={showQr} aria-controls={`${keyId}-qr`}><QrIcon aria-hidden size={16} /> {showQr ? 'Hide QR code' : 'Show as QR code'}</button>
           </div>
+          {confirmRotate ? (
+            <div role="group" aria-label="Confirm a new edit key" className="grid gap-2 rounded-chunk border-[3px] border-ink bg-white p-3 text-sm">
+              <p><strong>Retire the old key?</strong> Anyone who has the old key, including a copy you shared or lost, can no longer edit this page. Other browsers that hold the old key stop working until you give them the new one. This cannot be undone.</p>
+              <div className="flex flex-wrap gap-2">
+                <button type="button" className="btn btn-brick !px-3 !text-xs" onClick={() => void rotateKey()} disabled={rotating}><RefreshCw aria-hidden size={16} /> {rotating ? 'Working...' : 'Yes, make a new key'}</button>
+                <button type="button" className="btn btn-paper !px-3 !text-xs" onClick={() => setConfirmRotate(false)} disabled={rotating}>Keep the old key</button>
+              </div>
+            </div>
+          ) : (
+            <div>
+              <button type="button" className="btn btn-paper !px-3 !text-xs" onClick={() => setConfirmRotate(true)}><RefreshCw aria-hidden size={16} /> Make a new key and retire the old one</button>
+              <p className="mt-1 text-sm text-neutral-700">Use this if the key was shared by mistake or you lost a device that held it.</p>
+            </div>
+          )}
           <div id={`${keyId}-qr`} hidden={!showQr}>
             {showQr && <QrCode text={key} label={`QR code of the edit key for /${h.neighbourhood}/${h.name}`} />}
             <p className="mt-1 text-sm text-neutral-700">Scan it with a phone camera to carry the key over. Made in your browser; nothing is sent anywhere.</p>

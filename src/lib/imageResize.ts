@@ -3,7 +3,7 @@ import { DATA_IMAGE_MAX } from './safeUrl'
 
 export const ACCEPTED_TYPES = ['image/jpeg', 'image/png', 'image/webp']
 export const MAX_SOURCE_BYTES = 15_000_000
-/** Total page budget in characters of JSON, safely under the 500 000 byte server limit. */
+/** Page budget in bytes as the server counts them (see pageSize.ts), 50 000 under the 500 000 byte server limit. */
 export const PAGE_BUDGET = 450_000
 
 /** Scales (w, h) down so the longest side is at most max. Never scales up. */

@@ -125,3 +125,10 @@ Repo methods return typed results or throw `RepoError` with a plain-words messag
 
 ## Redesign
 Visual language: retro-modern, chunky borders, hard shadows, Silkscreen for labels and headings on a clamped `.t-*` scale. Art is inline SVG in `src/components/art/`. The public page adds a breadcrumb bar, sign posts under the street sign (`.hs-signs`) and a footer (`.hs-foot`) in `HomesteadView`. Export reuses the same stylesheet so the saved copy matches.
+
+## Security hardening (feat/security-server-hardening)
+- Write paths and their gates are tabulated in `SECURITY.md` section 5. Owner writes are token-checked `security definer` functions; anonymous writes are column-granted, validated by triggers and rate limited per page or neighbourhood.
+- `20250108000001_server_hardening.sql`: `hs_is_sample` allowlist for the two seeding RPCs, insert policy needing a valid hash, `homesteads_guard` trigger (server `created_at`, 30 claims per hood per 10 minutes), JSON shape and size check, `increment_page_views` cap, `rotate_edit_token`.
+- Client: `Repo.rotateEditKey` (localRepo re-hashes in the store; supabaseRepo calls the RPC with the current token and the hash of a fresh one, then saves the new token). UI in `OwnershipPanel` with an inline confirmation. The panel is already a lazy chunk.
+- Theme colours stay `style={{}}` props: React writes them through the CSSOM, which the CSP permits, so `style-src` has no `'unsafe-inline'`. `scripts/csp.mjs` is the proof.
+- Upgrade path to Supabase Auth (`owner_id = auth.uid()` plus RLS in place of the token functions) is in `SECURITY.md` section 9. Not built.
