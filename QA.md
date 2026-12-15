@@ -1,6 +1,13 @@
 # QA
 
-## UI sweep (fix/ui-sweep): BEFORE numbers
+## UI sweep (fix/ui-sweep)
+
+### AFTER (FEAT-002)
+
+Full pass, 19 viewports, including the hostile-content pages, the hostile builder and the exported HTML opened from disk: 0 findings (BEFORE: 1203).
+`node scripts/layout.mjs --ci` also reports 0. Unit tests (247), a11y (45 pages), csp, budget and the e2e scripts pass. `docs/exported-sample.html` and the screenshots in `docs/screenshots` and `docs/visual` were regenerated.
+
+### BEFORE numbers
 
 `node scripts/layout.mjs` (Playwright, 19 viewports, about 35 routes and states each) on main 7bb5564 plus the checker only.
 Two full runs produced byte-identical `docs/layout-before.json`. The full list is in `docs/layout-before.md`.
