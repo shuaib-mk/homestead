@@ -131,7 +131,7 @@ export default function Explore() {
                 className={`card hood-${n.slug} block min-h-11 w-full overflow-hidden p-0 text-left transition-transform duration-150 hover:-translate-y-0.5 active:translate-y-0.5 focus-visible:-translate-y-0.5 ${on ? 'ring-4 ring-ink ring-offset-2 ring-offset-paper' : ''}`}>
                 <Skyline hood={n.slug} className="block aspect-[3/1] w-full border-b-[3px] border-ink" style={{ background: n.palette[4] }} />
                 <span className={`block p-3 ${on ? 'bg-sun' : 'bg-white'}`}>
-                  <span className="block font-display text-sm uppercase">{n.name}</span>
+                  <span className="block font-display text-sm uppercase [overflow-wrap:anywhere] lg:text-[.65rem] xl:text-xs">{n.name}</span>
                   {all
                     ? <span className="chip mt-1 bg-white">{counts(n.slug)} {counts(n.slug) === 1 ? 'page' : 'pages'}</span>
                     : <span className="skeleton mt-1 inline-block h-6 w-16" role="status" aria-label="Loading count" />}
