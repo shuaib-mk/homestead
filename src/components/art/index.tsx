@@ -118,14 +118,29 @@ export function Mailbox(p: P) {
   )
 }
 
-/** Sun, cloud and rolling hills. Wide; use as a section backdrop at the bottom of a container. */
+/** Sun, cloud and rolling hills. Wide; use as a section backdrop at the bottom of a container.
+ *  Sun and cloud sit inside the viewBox and the box never crops them (meet, bottom aligned). The hills repeat every 400 units
+ *  in both directions, so wider boxes are filled with more hills instead of stretching or slicing the picture. */
 export function Landscape(p: P) {
+  const tiles = [-3, -2, -1, 0, 1, 2, 3, 4, 5]
+  const hill1 = 'M0 80c40-24 90-24 140 0s100 24 150 0 80-12 110 0'
+  const hill2 = 'M0 102c50-14 110-10 170 4s150 8 230-4'
   return (
-    <Svg viewBox="0 0 400 120" {...p}>
+    <Svg viewBox="0 0 400 120" {...p} preserveAspectRatio="xMidYMax meet">
       <circle cx="320" cy="34" r="20" fill={a1} {...S} />
       <path d="M40 42h56a12 12 0 0 0 0-24 18 18 0 0 0-34-2 14 14 0 0 0-22 26z" fill="#fff" {...S} strokeWidth="2.5" />
-      <path d="M0 120V80c40-24 90-24 140 0s100 24 150 0 80-12 110 4v36z" fill="var(--color-moss)" {...S} />
-      <path d="M0 120v-18c50-14 110-10 170 4s150 8 230-6v20z" fill={a1} {...S} />
+      {tiles.map((k) => (
+        <g key={k} transform={`translate(${k * 400} 0)`}>
+          <path d={`M-1 80H0${hill1.slice(5)}h1V120H-1z`} fill="var(--color-moss)" />
+          <path d={hill1} fill="none" {...S} />
+        </g>
+      ))}
+      {tiles.map((k) => (
+        <g key={`f${k}`} transform={`translate(${k * 400} 0)`}>
+          <path d={`M-1 102H0${hill2.slice(6)}h1V120H-1z`} fill={a1} />
+          <path d={hill2} fill="none" {...S} />
+        </g>
+      ))}
     </Svg>
   )
 }
