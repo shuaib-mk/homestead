@@ -10,7 +10,7 @@ function DisplayToggles() {
   const [reduce, setReduce] = useState(motionReduced)
   const [high, setHigh] = useState(contrastHigh)
   return (
-    <div className="flex items-center gap-1" role="group" aria-label="Display settings">
+    <div className="flex items-center gap-0 min-[400px]:gap-0.5 sm:gap-1" role="group" aria-label="Display settings">
       <button type="button" className="icon-btn" aria-pressed={reduce} aria-label="Reduce motion" title="Reduce motion"
         onClick={() => { setPref('motion', !reduce); setReduce(!reduce) }}><Activity aria-hidden size={20} strokeWidth={2.5} /></button>
       <button type="button" className="icon-btn" aria-pressed={high} aria-label="High contrast" title="High contrast"
@@ -26,14 +26,14 @@ export default function Shell() {
     <div className="flex min-h-screen flex-col">
       <a href="#main" className="skip-link">Skip to content</a>
       <header className={`${bare ? '' : 'sticky top-0 z-30 '}border-b-4 border-ink bg-sun print:hidden`}>
-        <nav className={`mx-auto flex max-w-6xl items-center justify-between gap-2 px-3 sm:px-4 ${bare ? 'py-0' : 'py-1.5'}`} aria-label="Main">
+        <nav className={`mx-auto flex max-w-6xl items-center justify-between gap-1 px-2 min-[400px]:px-3 sm:gap-2 sm:px-4 ${bare ? 'py-0' : 'py-1.5'}`} aria-label="Main">
           <Link to="/" className="group inline-flex min-h-11 min-w-11 items-center gap-2 rounded-chunk pr-1 font-display text-xl uppercase">
             <HouseMark className="size-9 shrink-0 transition-transform duration-200 group-hover:-rotate-6 group-active:scale-95" />
             <span className="sr-only min-[480px]:not-sr-only group-hover:underline">Homestead</span>
           </Link>
-          <div className="flex items-center gap-1">
+          <div className="flex items-center gap-0 min-[400px]:gap-0.5 sm:gap-1">
             <NavLink to="/explore" className="nav-link">Explore</NavLink>
-            <Link to="/new" className="btn btn-brick !px-3 sm:!px-4">Claim<span className="hidden sm:inline"> yours</span></Link>
+            <Link to="/new" className="btn btn-brick !px-2 min-[400px]:!px-3 sm:!px-4">Claim<span className="hidden sm:inline"> yours</span></Link>
             <DisplayToggles />
           </div>
         </nav>

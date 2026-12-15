@@ -23,10 +23,10 @@ const RANK_BG = ['bg-sun', 'bg-white', 'bg-brick-tint']
 function Highlights({ all, stats }: { all: Homestead[]; stats: Record<string, PageStats> }) {
   const cool = coolSites(all, stats, new Date())
   return (
-    <div className="mt-12 grid gap-12">
+    <div className="mt-12 grid grid-cols-1 gap-12">
       <section aria-labelledby="cool-h">
         <h2 id="cool-h" className="t-h2 inline-flex items-center gap-2 uppercase"><Sparkles aria-hidden size={26} /> Cool sites of the week</h2>
-        <ul className="mt-5 grid gap-6 md:grid-cols-3">
+        <ul className="mt-5 grid grid-cols-1 gap-6 md:grid-cols-3">
           {cool.map((h) => {
             const n = getNeighbourhood(h.neighbourhood)!
             return (
@@ -46,11 +46,11 @@ function Highlights({ all, stats }: { all: Homestead[]; stats: Record<string, Pa
       </section>
       <section aria-labelledby="boards-h">
         <h2 id="boards-h" className="t-h2 inline-flex items-center gap-2 uppercase"><Trophy aria-hidden size={26} /> Leaderboards</h2>
-        <div className="mt-5 grid gap-6 md:grid-cols-2">
+        <div className="mt-5 grid grid-cols-1 gap-6 md:grid-cols-2">
           {BOARDS.map((b) => (
             <div key={b.kind} className="card-lg p-4">
               <h3 className="t-h3 mb-3 uppercase">{b.title}</h3>
-              <ol className="grid gap-2">
+              <ol className="grid grid-cols-1 gap-2">
                 {leaderboard(all, stats, b.kind, 5).map((r, i) => (
                   <li key={r.homestead.id}>
                     <Link to={`/${r.homestead.neighbourhood}/${r.homestead.name}`} title={r.homestead.title}
@@ -167,7 +167,7 @@ export default function Explore() {
       <p role="status" className="mt-2 text-sm text-neutral-700" data-testid="explore-count">{all ? describeResult(list.length, query) : ''}</p>
 
       {all === null && (
-        <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3" role="status" aria-label="Loading homesteads">
+        <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3" role="status" aria-label="Loading homesteads">
           {[0, 1, 2, 3, 4, 5].map((i) => <div key={i} className="skeleton h-32" />)}
         </div>
       )}
@@ -183,7 +183,7 @@ export default function Explore() {
         </div>
       )}
       {list.length > 0 && (
-        <ul className="mt-4 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="mt-4 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {list.map((h) => {
             const n = getNeighbourhood(h.neighbourhood)!
             const accent = (h.theme.customAccent && normalizeHex(h.theme.customAccent)) || n.palette[Math.min(2, Math.max(0, h.theme.accent))]
