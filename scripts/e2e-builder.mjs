@@ -130,6 +130,21 @@ try {
   assert.equal(await p.getByTestId('publish-state').textContent(), 'Published')
   await p.getByRole('link', { name: 'View page' }).click(); await p.waitForURL('**/soho/builder-test')
 
+  // phone width: publish state and the View page link stay visible and usable
+  await p.setViewportSize({ width: 390, height: 800 })
+  await p.goto(B + '/build/soho/builder-test'); await p.waitForTimeout(500)
+  assert.equal((await p.getByTestId('publish-state').textContent()).trim(), 'Published')
+  assert.ok(await p.getByTestId('publish-state').isVisible(), 'publish state visible at 390')
+  assert.ok(await p.getByRole('link', { name: 'View page' }).isVisible(), 'View page visible at 390')
+  await p.getByRole('button', { name: 'Unpublish' }).click(); await p.waitForTimeout(300)
+  assert.equal((await p.getByTestId('publish-state').textContent()).trim(), 'Draft')
+  assert.ok(await p.getByTestId('publish-state').isVisible(), 'draft state visible at 390')
+  assert.equal(await p.getByRole('link', { name: 'View page' }).count(), 0, 'no View page link for a draft')
+  await p.getByRole('button', { name: 'Publish' }).click(); await p.waitForTimeout(300)
+  assert.equal((await p.getByTestId('publish-state').textContent()).trim(), 'Published')
+  await p.getByRole('link', { name: 'View page' }).click(); await p.waitForURL('**/soho/builder-test')
+  await p.setViewportSize({ width: 1440, height: 900 })
+
   // non-owner cannot edit
   const other = await b.newContext(); const op = await other.newPage()
   await op.goto(B + '/build/soho/lenses-by-mara'); assert.match(await op.locator('h1').textContent(), /belongs to someone else/); await other.close()

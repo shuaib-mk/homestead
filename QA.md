@@ -247,11 +247,11 @@ Note: `.agents/run-qa.sh` was not used for the final run. Backgrounded runs are 
 | `npm run build` | PASS | no errors |
 | `npm test` | PASS | 22 files, 181 tests |
 | `node scripts/migration-test.mjs` | PASS | 138 checks, 0 failed |
-| `node scripts/budget.mjs` | PASS | entry 119.5 of 160 kB gzip; largest lazy chunk 80.0 of 90; total JS 286.1 of 290; CSS 12.3 of 20 |
+| `node scripts/budget.mjs` | PASS | entry 119.5 of 160 kB gzip; largest lazy chunk 80.0 of 90; total JS 286.6 of 290; CSS 12.4 of 20. Largest chunks: entry `index` 96.9, `exportBundle` 80.0, `Builder` 35.7; Explore, Claim and Builder are separate lazy chunks, not in the entry |
 | `node scripts/zip-crosscheck.mjs` | PASS | zip opens in Python `zipfile` |
 | `node scripts/qr-crosscheck.mjs` | NOT RUN | Fails on the unmodified base tree too (script error in this sandbox), unrelated to this branch |
-| smoke, e2e-public, e2e-builder, qa | PASS | zero console errors at 390 and 1440 |
+| smoke, e2e-public, e2e-builder, qa | PASS | zero console errors at 390 and 1440; new 390px assertions for View page link, Draft/Published state, and the Claim compact sign. Builder chrome at 390 is 122 px (limit 130) |
 | `node scripts/a11y.mjs` | PASS | 32 page states, 0 axe violations |
-| `node scripts/visual.mjs` | PASS | 14 baselines regenerated with `--update`, second run 0.000% on all |
+| `node scripts/visual.mjs` | PASS | builder baselines regenerated with `--update` after the bar change, second run 0.000% on all |
 | Screenshots | DONE | `docs/screenshots/` and `after/` regenerated; `before-after-*` strips via `scripts/before-after.mjs` |
 | Visual baselines on the CI runner | NOT RUN | CI-runner baselines still differ from these sandbox baselines (fonts), so visual stays advisory in CI |

@@ -104,7 +104,7 @@ export default function Claim() {
             <span className={`grid h-9 w-9 place-items-center rounded-full border-[3px] border-ink font-display text-sm transition-colors duration-200 ${st.ok && current > st.n ? 'bg-moss' : current === st.n ? 'bg-sun' : 'bg-white'}`}>
               {st.ok && current > st.n ? <Check aria-hidden size={18} /> : st.n}
             </span>
-            <span className="t-label hidden sm:inline">{st.label}</span>
+            <span className="t-label sr-only sm:not-sr-only">{st.label}</span>
             {i < steps.length - 1 && <span aria-hidden className="h-1 w-6 border-y-2 border-ink bg-ink sm:w-12" />}
           </li>
         ))}
@@ -139,6 +139,10 @@ export default function Claim() {
             {bad && <X aria-hidden size={18} className="mt-0.5 shrink-0" />}
             <span>{message}</span>
           </p>
+          <div aria-hidden data-testid="claim-sign-compact" className="mt-3 rounded-chunk border-[3px] border-ink px-3 py-2 text-center shadow-hard-sm lg:hidden" style={{ background: hood.palette[3], color: '#fff' }}>
+            <p className="text-xs uppercase opacity-80">homestead.app/{slug}/</p>
+            <p className="break-all font-display text-base leading-tight">{name || 'your-name'}</p>
+          </div>
         </div>
 
         <fieldset>
