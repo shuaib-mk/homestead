@@ -18,8 +18,8 @@ export default function ThemeGallery({ theme, hood, title, onTheme }: { theme: T
             <button key={p.id} type="button" className="gallery-card" aria-pressed={on} title={p.blurb} onClick={() => onTheme(applyPreset(theme, p))}>
               <span aria-hidden className="block px-2 pb-2 pt-3" style={patternStyle(p.theme.pattern, hood.palette)}>
                 <span className="block rounded-chunk border-2 border-ink bg-white px-2 py-1.5">
-                  <span className="block truncate text-sm uppercase leading-tight" style={{ fontFamily: fonts.heading }}>{title || 'Your page'}</span>
-                  <span className="mt-1 block truncate text-xs" style={{ fontFamily: fonts.body }}>Hello from the neighbourhood.</span>
+                  <span className="line-clamp-2 block text-sm uppercase leading-tight [overflow-wrap:anywhere]" style={{ fontFamily: fonts.heading }}>{title || 'Your page'}</span>
+                  <span className="mt-1 block text-xs" style={{ fontFamily: fonts.body }}>Hello from the neighbourhood.</span>
                   <span className="mt-1 inline-block rounded border-2 border-ink px-1.5 text-[10px] font-bold" style={{ background: accent, color: readableOn(accent) }}>Visit</span>
                 </span>
               </span>

@@ -52,7 +52,7 @@ export default function SortableBlock({ block, index, count, selected, checked, 
           <Icon aria-hidden size={18} className="shrink-0" />
           <span className="min-w-0">
             <span className="block font-display text-xs uppercase">{label}</span>
-            <span className="block truncate text-sm text-neutral-700">{summary || 'Empty'}</span>
+            <span className="line-clamp-2 block text-sm text-neutral-700 [overflow-wrap:anywhere]">{summary || 'Empty'}</span>
             <span className="sr-only">, edit</span>
           </span>
         </button>

@@ -46,7 +46,7 @@ export default function ExportMenu({ textPath, boxPath, busy, onExport }: Props)
         <ChevronDown aria-hidden size={18} className={`transition-transform duration-150 ${open ? 'rotate-180' : ''}`} />
       </button>
       {open && (
-        <div role="menu" aria-label="Export options" className="anim-pop absolute right-0 top-full z-50 mt-2 grid w-64 gap-0.5 rounded-chunk border-[3px] border-ink bg-white p-1.5 shadow-hard">
+        <div role="menu" aria-label="Export options" className="anim-pop absolute right-0 top-full z-50 mt-2 grid w-64 max-w-[calc(100vw-1.5rem)] max-sm:fixed max-sm:inset-x-3 max-sm:top-auto max-sm:w-auto max-sm:max-w-none gap-0.5 rounded-chunk border-[3px] border-ink bg-white p-1.5 shadow-hard">
           <button type="button" role="menuitem" className={item} disabled={busy} onClick={() => run('html')}><Globe2 aria-hidden size={18} /> One HTML page</button>
           <button type="button" role="menuitem" className={item} disabled={busy} onClick={() => run('zip')}><Archive aria-hidden size={18} /> Zip with README</button>
           <button type="button" role="menuitem" className={item} disabled={busy} onClick={() => run('json')}><FileJson aria-hidden size={18} /> JSON backup only</button>
