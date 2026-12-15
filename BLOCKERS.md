@@ -3,19 +3,20 @@
 Consolidated at the end of the seven-branch backlog. No QA item is failing (see `QA.md`). Nothing below stops the demo-mode site, which is what runs on Vercel. Items are grouped by what is needed to clear them. Status of each: **open** unless it says fixed.
 
 ## 1. Needs a live Supabase project (never verified live)
-No Supabase project, credentials or MCP exist in this sandbox. All SQL runs on PGlite (Postgres compiled to WASM) with `anon` and `authenticated` roles made by hand: 123 checks. PostgREST, `supabase-js` and Supabase's own schemas were not exercised, so every client call is checked by type-check and by reading the SQL only.
+No Supabase project, credentials or MCP exist in this sandbox. All SQL runs on PGlite (Postgres compiled to WASM) with `anon` and `authenticated` roles made by hand: 237 checks. PostgREST, `supabase-js` and Supabase's own schemas were not exercised, so every client call is checked by type-check and by reading the SQL only.
 - Core: init and owner-token migrations, `supabaseRepo` seeding, claim, save, publish, guestbook delete.
 - `20250103000001_guestbook_rate_limit.sql`: spam guard and rate limit (`hs_spam_reason` uses `regexp_matches` back-references, Postgres 15+).
 - `20250104000001_community.sql`: moderation RPCs, reactions, passport, bulletin, rate limiter.
 - `20250105000001_edit_key_check.sql`: `check_edit_token` and `supabaseRepo.restoreEditKey`.
 - `20250107000001_seed_guestbook.sql`: `20250106000001` narrowed the guestbook insert grant and broke client-side sample seeding; this adds `seed_guestbook_entries` (token-less pages with no entries only, keeps seed dates, skips the visitor quota) and lets an owner clear a bulletin from an unpublished page. Demo mode now also requires a published page to set a bulletin. The concurrent limiter race is still untested on a live database (PGlite is one connection); keep that on the pre-ship list.
+- `20250108000001_server_hardening.sql`: seeding allowlist, claim policy and trigger, JSON caps, view cap, `rotate_edit_token`; attacker tests for every write path (no token, wrong token, token of another page).
 - `20250106000001_review_fixes.sql`: removes the key-check quota, server-side guestbook `created_at`, advisory locks in the limiters, published-only bulletin, grouped `community_stats`.
 - Pages that carry data-URL pictures and newer theme fields (`columns`, `bg`, `space`, `customAccent`, `netscape`, `cursorTrail`, `dialup`, `updatedAt`, `lang`) are plain JSON in existing columns; only exercised in demo mode.
-- To clear: apply the six migrations in order, set the two env vars, click through claim, edit, publish, sign, hide and reply, restore with a key, delete.
+- To clear: apply the eight migrations in order, set the two env vars, click through claim, edit, publish, sign, hide and reply, restore with a key, delete.
 
 ## 2. Needs sign-in or an edge function (anonymous visitors cannot be told apart)
 - **Rate limits are per page or per neighbourhood, not per visitor**: guestbook (10 per 10 minutes, 100 per day), reactions (30 per 10 minutes), passport stamps (10), bulletin changes (3 per neighbourhood), edit-key checks are not limited (see below). A flooder can use up a quota for a while.
-- **Still open to abuse**: claiming free addresses, guestbook spam within length limits (the 30 s cooldown is client-side), counter inflation through `increment_page_views`, reaction dedupe that a script can bypass. Drafts are readable by anyone who knows the address.
+- **Still open to abuse**: claiming free addresses (now capped at 30 per neighbourhood per 10 minutes, which can also block honest claims during a flood), guestbook spam within length limits (the 30 s cooldown is client-side), counter inflation (now capped at 2000 per page per day, not removed), reaction dedupe that a script can bypass. Drafts are readable by anyone who knows the address.
 - **Poll** keeps votes in each visitor's browser (no shared tally); **Guest map** is a list the owner types. Shared versions need a write path, per-visitor limits and tests. Not built.
 - **Edit-key check has no quota (fixed in `20250106000001`).** The old limit (10 per 10 minutes per page id) let anyone with a public page id lock the owner out of restore. The token is 256 random bits, so the limit protected nothing. The comment in `20250105` that says the limit stops hammering is out of date; older migrations are not edited. A per-caller limit would need an edge function with IPs.
 - **Limiter races (fixed, not load-tested).** `hs_rate_check` and `guestbook_guard` take `pg_advisory_xact_lock` per scope before counting. PGlite has one connection, so the migration test checks the lock is taken before the count and that caps still hold; it cannot race two sessions. A live concurrent test is still open.
@@ -28,13 +29,13 @@ No Supabase project, credentials or MCP exist in this sandbox. All SQL runs on P
 
 ## 3. Ownership limits (by design, documented)
 - **Lost key means lost editing.** The key lives in the browser. Clearing storage, a new device or private mode loses edit access. Export the page to keep a copy. Real recovery needs sign-in.
-- **No rotation or revocation** of edit keys. A rotate RPC (old token in, new hash stored) would be a small follow-up migration.
+- **Key rotation exists** (`rotate_edit_token`, migration `20250108000001`, Theme tab: "Make a new key and retire the old one"), but it only helps once you know a key leaked. Nothing expires keys automatically. SQL tested on PGlite only.
 - **Demo mode cannot move a page between browsers**: pages exist in one browser's storage, so the key restores ownership there only.
 - Pages claimed before the second migration are read-only (no token hash). Sample pages are read-only.
 - Snapshots, clipboard and undo history are per browser.
 
 ## 4. Platform and tooling limits
-- **CSP**: `vercel.json` allows inline styles (`style-src 'unsafe-inline'`, per-page theme colours use style attributes); scripts are same-origin only. Headers are verified locally (`vite preview` serves the same values), not on Vercel from here. YouTube and Spotify are link cards, not players (no frames, no new origins).
+- **CSP**: `style-src` no longer has `'unsafe-inline'` (React writes styles through the CSSOM; `scripts/csp.mjs` found 0 violations at 390 and 1440). `img-src https:` and `connect-src https://*.supabase.co` are still broad (any https picture, any Supabase project). `Cross-Origin-Resource-Policy` was not added because link previews of `og.png` could not be proven safe. Scripts are same-origin only. Headers are verified locally (`vite preview` serves the same values), not on Vercel from here. YouTube and Spotify are link cards, not players (no frames, no new origins).
 - **Lighthouse is not in CI.** Chrome starts here only with `--no-sandbox --disable-gpu --disable-crash-reporter`, so scores in `QA.md` come from manual runs.
 - **`robots.txt` and `sitemap.xml` are live only after the branch is deployed** (before, `prod-check.mjs` saw the SPA HTML). The sitemap lists no user pages: demo pages exist only in each visitor's browser.
 - **Visual baselines were made in the sandbox** with its fallback fonts (`docs/visual/*.png`, 18 images). If `visual.mjs` fails in CI with no design change, download the `visual-diff` artefact, check it, run `node scripts/visual.mjs --update` on a matching machine and commit. Not checked on a GitHub runner.
@@ -57,8 +58,5 @@ No Supabase project, credentials or MCP exist in this sandbox. All SQL runs on P
 - Guestbook entries are not re-imported from a backup.
 - No server-side error reporting; the error log is local.
 - Optional `pg_cron` cleanup jobs (`homestead-rate-cleanup`, `homestead-community-cleanup`) are documented and not enabled; triggers prune on their own.
-- Not yet probed or fixed server-side (suspects from review, untested against a live project): anonymous `seed_page_views` and `seed_guestbook_entries` on pages with no token, anonymous INSERT on `homesteads`, `increment_page_views` inflation, edit key rotation. Needs SQL changes and PGlite tests.
-
-## Fixed earlier (kept for the record)
-1. Open update and delete rules: `20250102000000_owner_edit_token.sql` removed them; saves and entry deletes go through token-checked RPCs.
-2. Thin Supabase seeding: `supabaseRepo.ts` inserts missing sample pages, entries and counters, safe to repeat.
+- Server items found by review and fixed in `20250108000001` (PGlite only): anonymous `seed_page_views` and `seed_guestbook_entries` on any token-less page (now the five sample ids only), anonymous INSERT on `homesteads` (now needs a valid hash, content columns only, size and shape caps, claim rate limit, server `created_at`), `increment_page_views` inflation (capped), key rotation (added).
+- Still open after that migration: sample-id squatting on an empty database before the first seed, per-person limits, Supabase Auth, everything in section 1 that needs a live project. See `SECURITY.md` section 7.

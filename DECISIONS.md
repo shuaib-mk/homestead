@@ -73,3 +73,12 @@
 - One JSON parser for untrusted text (`safeJson.ts`): rejects `__proto__`, `constructor` and `prototype` keys, nesting deeper than 24, and oversized text. Every former `JSON.parse` of stored or imported data uses it.
 - Zip import caps: 20 files, 8 MB per file. Links over 2048 characters are not rendered. Picture data URLs stay png, jpeg or webp only (no gif, no svg); links stay http and https only (no mailto), which is stricter than the first plan.
 - Not done here: key rotation, rate limits on anonymous seeding RPCs and page-view inflation. Those are server-side work and are tracked in BLOCKERS.md.
+
+## Security: server hardening (feat/security-server-hardening)
+- Sample pages are a fixed allowlist in SQL (`hs_is_sample`, five ids). The seeding RPCs are still anon-callable because the client seeds on first run, but they now only reach those ids. The cost: someone could insert a sample id with a hash into an empty database before the first seed. Moving seeding into a migration would remove that; not done, to avoid duplicating the sample data.
+- Claim rate limit is per neighbourhood (30 per 10 minutes, 300 per day), because there is no per-person identity. The trade-off is that a flooder can block honest claims for a while. Documented in SECURITY.md.
+- `increment_page_views` returns the current count instead of an error when over the limit, so the page still renders. Counters remain vanity numbers.
+- Rotation changes the key, not the page id. Old key holders lose access at once; nothing is migrated.
+- Removed `'unsafe-inline'` from `style-src` without changing components: React sets `style` through the CSSOM, which the CSP allows. `scripts/csp.mjs` has a self-check so a clean run cannot come from a silent detector. Exported HTML files keep their inline `<style>` (they are separate documents).
+- COOP `same-origin` added (no popups, `noopener` links). CORP left out: `same-site` could break link previews of `og.png` and nothing here can test that.
+- No budget change: the rotation UI lives in the lazy `OwnershipPanel`. Total JS is 289.7 of 290 kB.

@@ -102,3 +102,10 @@ Everything the plan listed as cut or only partly built is in the table below.
 
 ## Security: ownership gate (branch feat/security-ownership-gate, off main)
 - New "This is not your homestead" screen, "Make a copy" flow (`/new?copy=...`), shared `safeJsonParse`, import and zip caps, `localRepo.saveHomestead` ownership check, `scripts/ownership.mjs`. 204 tests, 138 migration checks. See DECISIONS.md and QA.md.
+
+## Security: server hardening (branch feat/security-server-hardening, on feat/security-ownership-gate)
+- Migration `20250108000001`: seeding limited to the five sample pages, claim policy and trigger, JSON shape and size caps, view-count cap, `rotate_edit_token`. 237 migration checks (138 before), including three attackers (no token, wrong token, token of another page) against every write path with a before/after snapshot of the victim.
+- Key rotation in the Theme tab (`Repo.rotateEditKey`), 5 new unit tests (209 total), one browser run in `scripts/ownership.mjs`.
+- `style-src` without `'unsafe-inline'`, COOP `same-origin`, `scripts/csp.mjs` (0 violations at 390 and 1440). CORP not added.
+- `SECURITY.md`: threat model, write-path table, what is and is not protected, Supabase Auth upgrade path, reporting.
+- Not done: live Supabase run, Supabase Auth, per-person rate limits. See BLOCKERS.md.
