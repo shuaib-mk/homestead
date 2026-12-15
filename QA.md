@@ -7,6 +7,23 @@
 Full pass, 19 viewports, including the hostile-content pages, the hostile builder and the exported HTML opened from disk: 0 findings (BEFORE: 1203).
 `node scripts/layout.mjs --ci` also reports 0. Unit tests (247), a11y (45 pages), csp, budget and the e2e scripts pass. `docs/exported-sample.html` and the screenshots in `docs/screenshots` and `docs/visual` were regenerated.
 
+### FEAT-003 verification run (fix/ui-sweep)
+
+| Check | Result | Evidence |
+|---|---|---|
+| `npm run build` | PASS | tsc -b and vite build |
+| `npm test` | PASS | 248 tests in 29 files (one new: counter digits carry `data-layout-overlap-ok` in the export) |
+| `scripts/migration-test.mjs` | PASS | all checks pass |
+| `scripts/budget.mjs` | PASS | entry 121.0 of 160 kB gzip, total JS 300.5 of 310 kB, CSS 13.8 of 20 kB |
+| smoke, e2e-public, e2e-builder, qa, ownership, csp | PASS | each exits 0 with `console errors: []`; the browser scripts cover 390 and 1440 |
+| `scripts/a11y.mjs` | PASS | 45 pages audited, 0 violations |
+| `scripts/visual.mjs --update`, then re-run | PASS | re-run shows 0.000% pixel difference on the compared shots |
+| `scripts/layout.mjs --ci` twice | PASS | 0 findings both times, `.json` and `.md` reports byte-identical |
+| Layout checker catches a re-broken case | PASS | with `main{min-width:700px}` temporarily added, `--ci --widths 320` reported 2310 findings (42 page-overflow-x) and exited 1; the CSS was reverted |
+| CI wiring | DONE | `node scripts/layout.mjs --ci` is a blocking step after `playwright install` in `.github/workflows/ci.yml`; job timeout raised from 15 to 25 minutes |
+
+Not run in this pass: the full 19 viewport `node scripts/layout.mjs` (last full pass is the FEAT-002 result of 0 findings), `zip-crosscheck.mjs`, and any run on a GitHub runner. The CI step has never executed on a runner, so its duration there is unknown. Visual baselines still come from the sandbox fonts and the CI visual step stays advisory. `docs/screenshots/after` was refreshed; `docs/exported-sample.html` was left as committed in FEAT-002.
+
 ### BEFORE numbers
 
 `node scripts/layout.mjs` (Playwright, 19 viewports, about 35 routes and states each) on main 7bb5564 plus the checker only.
