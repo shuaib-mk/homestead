@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { safeUrl } from './safeUrl'
+import { DATA_IMAGE_MAX, URL_MAX, safeImageUrl, safeUrl } from './safeUrl'
 
 describe('safeUrl', () => {
   it('accepts http and https', () => {
@@ -28,5 +28,18 @@ describe('safeUrl', () => {
     expect(out.startsWith('https://')).toBe(true)
     expect(out).not.toContain('"')
     expect(safeUrl('HTTPS://A.B/')).toBe('https://a.b/')
+  })
+})
+
+describe('input caps', () => {
+  it('refuses links longer than URL_MAX', () => {
+    expect(safeUrl('https://a.example/' + 'x'.repeat(URL_MAX))).toBeNull()
+    expect(safeUrl('https://a.example/ok')).not.toBeNull()
+  })
+  it('allows only jpeg, png and webp data images, never svg or gif, and caps their size', () => {
+    expect(safeImageUrl('data:image/svg+xml;base64,PHN2Zz4=')).toBeNull()
+    expect(safeImageUrl('data:image/gif;base64,R0lGODlh')).toBeNull()
+    expect(safeImageUrl('data:image/png;base64,iVBORw0KGgo=')).not.toBeNull()
+    expect(safeImageUrl('data:image/png;base64,' + 'A'.repeat(DATA_IMAGE_MAX))).toBeNull()
   })
 })

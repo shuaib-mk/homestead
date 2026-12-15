@@ -6,12 +6,13 @@ import type { GuestbookEntry } from '../../types'
 import { REPLY_MAX, isPostcard, orderEntries, unseenCount, visibleEntries } from '../../lib/community'
 import { getStamp } from './stamps'
 import type { BlockCtx } from './types'
+import { parseJsonOr } from '../../lib/safeJson'
 
 /** Reactions offered on entries. The server accepts any of the 12 stamps. */
 const REACTIONS = ['heart', 'star', 'flame', 'music', 'coffee']
 const REACTED_KEY = 'homestead:v1:reacted'
 const reactedSet = (): Set<string> => {
-  try { return new Set(JSON.parse(localStorage.getItem(REACTED_KEY) ?? '[]') as string[]) } catch { return new Set() }
+  try { const v = parseJsonOr<unknown>(localStorage.getItem(REACTED_KEY), []); return new Set(Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : []) } catch { return new Set() }
 }
 const rememberReaction = (k: string) => {
   try { localStorage.setItem(REACTED_KEY, JSON.stringify([...reactedSet(), k])) } catch { /* in-session state still shows it */ }

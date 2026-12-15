@@ -1,3 +1,4 @@
+import { parseJsonOr } from './safeJson'
 // Local-only error log: a ring buffer in localStorage. Nothing is sent anywhere.
 export const ERROR_LOG_KEY = 'homestead:errors'
 export const ERROR_LOG_MAX = 50
@@ -13,7 +14,7 @@ function defaultStore(): Store | null {
 export function readErrors(store: Store | null = defaultStore()): LoggedError[] {
   if (!store) return []
   try {
-    const parsed: unknown = JSON.parse(store.getItem(ERROR_LOG_KEY) ?? '[]')
+    const parsed: unknown = parseJsonOr<unknown>(store.getItem(ERROR_LOG_KEY), [])
     return Array.isArray(parsed) ? (parsed as LoggedError[]) : []
   } catch { return [] }
 }

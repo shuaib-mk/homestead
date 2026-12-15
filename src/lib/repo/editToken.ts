@@ -1,3 +1,4 @@
+import { parseJsonOr } from '../safeJson'
 /** Owner edit tokens for Supabase mode. The token stays in this browser; the server stores only its SHA-256 hash. */
 const TOKENS_KEY = 'homestead:v1:tokens'
 const memory = new Map<string, string>()
@@ -14,7 +15,7 @@ export async function hashToken(token: string): Promise<string> {
 }
 
 function readAll(): Record<string, string> {
-  try { return JSON.parse(localStorage.getItem(TOKENS_KEY) ?? '{}') as Record<string, string> } catch { return {} }
+  try { return parseJsonOr<Record<string, string>>(localStorage.getItem(TOKENS_KEY), {}) } catch { return {} }
 }
 
 export function saveToken(homesteadId: string, token: string): void {

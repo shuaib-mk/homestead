@@ -1,5 +1,6 @@
 // Named snapshots of a page, kept in this browser only (localStorage). Never sent to the server.
 import type { Block, Theme } from '../types'
+import { parseJsonOr } from './safeJson'
 
 export const SNAPSHOT_MAX = 10
 export interface Snapshot { id: string; name: string; at: string; title: string; theme: Theme; blocks: Block[] }
@@ -14,7 +15,7 @@ function defaultStore(): Store | null {
 export function listSnapshots(homesteadId: string, store: Store | null = defaultStore()): Snapshot[] {
   if (!store) return []
   try {
-    const parsed: unknown = JSON.parse(store.getItem(keyFor(homesteadId)) ?? '[]')
+    const parsed: unknown = parseJsonOr<unknown>(store.getItem(keyFor(homesteadId)), [])
     return Array.isArray(parsed) ? (parsed as Snapshot[]).filter((s) => s && typeof s.id === 'string' && Array.isArray(s.blocks)) : []
   } catch { return [] }
 }
