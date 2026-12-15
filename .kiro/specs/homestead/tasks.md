@@ -113,3 +113,7 @@
 - [x] 95. Builder: compact bar, grouped palette, framed canvas, tabbed inspector, mobile bottom bar
 - [x] 96. Public page chrome (breadcrumb, sign posts, footer CTA), illustrated 404, restyled error log and Built with Kiro
 - [x] 97. Regenerated screenshots, before/after strips, visual baselines; README, STATUS, QA, DECISIONS updated
+
+## Security: ownership gate
+- [x] Not-your-homestead screen, copy flow, safeJson, import and zip caps, `scripts/ownership.mjs`
+- [ ] Server-side seeding and counter hardening, key rotation (see BLOCKERS.md)
