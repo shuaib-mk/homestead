@@ -3,7 +3,7 @@
 Consolidated at the end of the seven-branch backlog. No QA item is failing (see `QA.md`). Nothing below stops the demo-mode site, which is what runs on Vercel. Items are grouped by what is needed to clear them. Status of each: **open** unless it says fixed.
 
 ## 1. Needs a live Supabase project (never verified live)
-No Supabase project, credentials or MCP exist in this sandbox. All SQL runs on PGlite (Postgres compiled to WASM) with `anon` and `authenticated` roles made by hand: 237 checks. PostgREST, `supabase-js` and Supabase's own schemas were not exercised, so every client call is checked by type-check and by reading the SQL only.
+No Supabase project, credentials or MCP exist in this sandbox. All SQL runs on PGlite (Postgres compiled to WASM) with `anon` and `authenticated` roles made by hand: 251 checks. PostgREST, `supabase-js` and Supabase's own schemas were not exercised, so every client call is checked by type-check and by reading the SQL only.
 - Core: init and owner-token migrations, `supabaseRepo` seeding, claim, save, publish, guestbook delete.
 - `20250103000001_guestbook_rate_limit.sql`: spam guard and rate limit (`hs_spam_reason` uses `regexp_matches` back-references, Postgres 15+).
 - `20250104000001_community.sql`: moderation RPCs, reactions, passport, bulletin, rate limiter.
@@ -59,7 +59,10 @@ No Supabase project, credentials or MCP exist in this sandbox. All SQL runs on P
 - No server-side error reporting; the error log is local.
 - Optional `pg_cron` cleanup jobs (`homestead-rate-cleanup`, `homestead-community-cleanup`) are documented and not enabled; triggers prune on their own.
 - Server items found by review and fixed in `20250108000001` (PGlite only): anonymous `seed_page_views` and `seed_guestbook_entries` on any token-less page (now the five sample ids only), anonymous INSERT on `homesteads` (now needs a valid hash, content columns only, size and shape caps, claim rate limit, server `created_at`), `increment_page_views` inflation (capped), key rotation (added).
-- Still open after that migration: sample-id squatting on an empty database before the first seed, per-person limits, Supabase Auth, everything in section 1 that needs a live project. See `SECURITY.md` section 7.
+- Review fixes on the same branch (still PGlite and mocks only): sample pages are now inserted by the migration and the insert policy and trigger no longer have a sample exception (no squatting; a pre-existing squatter is reset); the shape constraint is `NOT VALID` first so one old oversized row cannot abort the migration; key rotation stores the new key before the server call and settles a cut-off rotation with `check_edit_token`; the browser measures page size as the server does (UTF-8 bytes of the jsonb text form); the hit counter is labelled approximate.
+- **Open, not fixable without identities:** an anonymous script can use up a neighbourhood's claim quota (30 per 10 minutes, 300 per day) and block honest claims; view counts undercount busy pages. Documented in `SECURITY.md` section 7.
+- **Not run:** the migration on a database that already holds real pages (only PGlite with a few test rows), rotation over a real flaky network, and the oversized-row path on Supabase.
+- Still open after that migration: per-person limits (claim quota can be exhausted by a script), Supabase Auth, everything in section 1 that needs a live project. See `SECURITY.md` section 7.
 - Palette drag-and-drop is only exercised with synthetic events (see QA.md). On a long palette the drop target can be out of view; auto-scroll during a native drag is the browser's behaviour and was not tested. Touch has no native drag; phones use the Insert rows.
 - Claim page is 2288 px tall at 390 wide, down from 3334. The global footer is 673 px and was not redesigned.
 - Explore search is client side over the published list. With a real database and many pages it needs server paging and a text index; not built.
