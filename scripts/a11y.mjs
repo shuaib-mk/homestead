@@ -5,11 +5,12 @@ import { chromium } from 'playwright'
 import { spawn } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 import assert from 'node:assert/strict'
+import { skipTour } from './no-tour.mjs'
 const axeSrc = readFileSync(new URL('../node_modules/axe-core/axe.min.js', import.meta.url), 'utf8')
 const srv = spawn('npx', ['vite', 'preview', '--port', '4176'], { stdio: 'ignore' })
 await new Promise((r) => setTimeout(r, 3000))
 const B = 'http://localhost:4176'
-const b = await chromium.launch(); const errs = []; let checked = 0
+const b = skipTour(await chromium.launch()); const errs = []; let checked = 0
 const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'best-practice']
 // axe-core fetches cross-origin stylesheets to inspect them; the page's own CSP (connect-src) blocks that fetch and logs it. That message is an artefact of the audit, not a page error.
 const focused = (loc) => loc.evaluate((e) => e === document.activeElement)
@@ -40,6 +41,29 @@ try {
       const t = p.getByRole('tab', { name: tab }).or(p.getByRole('button', { name: tab, exact: true }))
       if (await t.first().isVisible().catch(() => false)) { await t.first().click(); await p.waitForTimeout(400); await audit(p, `builder ${tab.toLowerCase()} @${width}`) }
     }
+    // States that only exist after a click: axe cannot see them in the pages above.
+    const blocksTab = p.getByRole('tab', { name: 'Blocks', exact: true }); if (await blocksTab.isVisible().catch(() => false)) { await blocksTab.click(); await p.waitForTimeout(300) }
+    await p.getByRole('button', { name: 'Insert a block at the top' }).click(); await p.waitForTimeout(200); await audit(p, `builder insert panel open @${width}`)
+    await p.getByRole('button', { name: 'Cancel insert' }).click()
+    await p.getByRole('button', { name: 'More export options' }).click(); await p.waitForTimeout(250); await audit(p, `builder export menu open @${width}`)
+    await p.keyboard.press('Escape')
+    const editTab = p.getByRole('tab', { name: 'Edit', exact: true })
+    if (await editTab.isVisible().catch(() => false)) {
+      await editTab.click(); await p.waitForTimeout(400)
+      assert.ok(await p.getByRole('dialog', { name: 'Block editor' }).isVisible(), 'phone editor is a dialog'); await audit(p, `builder phone bottom sheet open @${width}`)
+      await p.keyboard.press('Escape'); await p.waitForTimeout(200)
+    }
+    const prevTab = p.getByRole('tab', { name: 'Preview', exact: true }); if (await prevTab.isVisible().catch(() => false)) { await prevTab.click(); await p.waitForTimeout(300) }
+    await p.getByTestId('preview-frame').getByRole('button', { name: /^Move .* block down$/ }).first().focus(); await p.waitForTimeout(250); await audit(p, `builder preview block toolbar shown @${width}`)
+    // The tour needs a profile that has not seen it, so use an unpatched browser and claim a page there.
+    const raw = await chromium.launch(); const tp = await (await raw.newContext({ viewport: { width, height: width === 390 ? 800 : 900 } })).newPage()
+    await tp.goto(B + '/new'); await tp.getByLabel('2. Choose a name').fill(`tour-${width}`); await tp.waitForTimeout(500)
+    await tp.getByRole('button', { name: 'Claim this address' }).click(); await tp.waitForURL(/\/build\//, { timeout: 6000 })
+    await tp.getByTestId('tour').waitFor(); await tp.waitForTimeout(400)
+    await audit(tp, `builder first-run tour open @${width}`)
+    await raw.close()
+    await go('/explore?q=zzzqq'); assert.ok(await p.getByText(/Nothing matches/).isVisible()); await audit(p, `explore empty search @${width}`)
+    await go('/explore?hood=soho&sort=visited'); await audit(p, `explore hood and sort @${width}`)
     // high contrast
     await go('/'); await p.getByRole('button', { name: 'High contrast' }).click()
     assert.equal(await p.evaluate(() => document.documentElement.dataset.contrast), 'high')
@@ -81,7 +105,7 @@ try {
   assert.ok(await focused(p.getByLabel('Your name').first()), 'last entry deleted: focus goes to the name field')
   console.log('PASS guestbook delete focus restoration')
   await p.goto(B + '/build/soho/focus-test'); await p.waitForTimeout(600)
-  const items = p.locator('ul[aria-label="Page blocks"] > li')
+  const items = p.locator('ul[aria-label="Page blocks"] > li[data-id]')
   const n = await items.count()
   const delBtn = () => items.nth(1).getByRole('button', { name: /^Delete .* block$/ })
   await delBtn().focus(); await p.keyboard.press('Enter')

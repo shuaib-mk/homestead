@@ -2,10 +2,11 @@
 import { chromium } from 'playwright'
 import { spawn } from 'node:child_process'
 import assert from 'node:assert/strict'
+import { skipTour } from './no-tour.mjs'
 const srv = spawn('npx', ['vite', 'preview', '--port', '4174'], { stdio: 'ignore' })
 await new Promise((r) => setTimeout(r, 3000))
 const B = 'http://localhost:4174'
-const b = await chromium.launch(); const ctx = await b.newContext({ viewport: { width: 1440, height: 900 } }); const p = await ctx.newPage(); const errs = []
+const b = skipTour(await chromium.launch()); const ctx = await b.newContext({ viewport: { width: 1440, height: 900 } }); const p = await ctx.newPage(); const errs = []
 p.on('console', (m) => m.type() === 'error' && !/ERR_(NAME|INTERNET|CONNECTION|TUNNEL)|Failed to load resource/.test(m.text()) && errs.push(m.text()))
 p.on('pageerror', (e) => errs.push(String(e)))
 try {
@@ -94,12 +95,29 @@ try {
   await p.goto(B + '/explore'); await p.waitForTimeout(800)
   assert.ok(await p.getByRole('region', { name: /Cool sites of the week/ }).getByRole('link').count() >= 1)
   const boards = p.getByRole('region', { name: /Leaderboards/ })
-  for (const t of ['Newest', 'Most visited', 'Most signed']) assert.ok(await boards.getByRole('heading', { name: t }).isVisible(), t)
+  // Newest is no longer a leaderboard: it is the sortable list below (visual-critique item 10).
+  assert.equal(await boards.getByRole('heading', { name: 'Newest', exact: true }).count(), 0)
+  for (const t of ['Most visited', 'Most signed']) assert.ok(await boards.getByRole('heading', { name: t }).isVisible(), t)
   // Webring in multi-page ring + explore
   await p.goto(B + '/heartland/nana-june'); await p.waitForTimeout(500)
   await p.goto(B + '/explore'); await p.getByRole('button', { name: 'Surprise me' }).click()
   assert.ok(await p.getByText('Travelling...').isVisible()); await p.waitForURL(/\/[a-z]+\/[a-z0-9-]+$/, { timeout: 4000 })
   await p.goto(B + '/explore?hood=soho'); await p.getByText('Newest in SoHo').waitFor(); assert.ok(await p.getByText('Newest in SoHo').isVisible())
+  // Explore search, sort and URL state
+  const cards = () => p.locator('main ul.grid > li a[data-pattern]')
+  const soho = await cards().count(); assert.ok(soho >= 1, 'soho has pages')
+  await p.getByLabel('Search titles and names').fill('lenses'); await p.waitForTimeout(200)
+  assert.equal(await cards().count(), 1); assert.match(p.url(), /hood=soho/); assert.match(p.url(), /q=lenses/)
+  assert.match(await p.getByTestId('explore-count').textContent(), /1 page in SoHo matching "lenses"/)
+  await p.getByLabel('Search titles and names').fill('zzzzqq'); await p.waitForTimeout(200)
+  assert.ok(await p.getByText(/Nothing matches "zzzzqq"/).isVisible())
+  await p.getByRole('button', { name: 'Clear the search' }).click(); await p.waitForTimeout(200)
+  assert.ok(await cards().count() > soho, 'clearing shows every neighbourhood'); assert.ok(!/hood=|q=/.test(p.url()))
+  await p.getByLabel('Sort by').selectOption('visited'); await p.waitForTimeout(200)
+  assert.match(p.url(), /sort=visited/); assert.ok(await p.getByRole('heading', { name: 'Most visited' }).first().isVisible())
+  await p.goto(B + '/explore?hood=heartland&q=nana&sort=signed'); await p.waitForTimeout(600)
+  assert.equal(await p.getByLabel('Search titles and names').inputValue(), 'nana'); assert.equal(await p.getByLabel('Sort by').inputValue(), 'signed')
+  assert.ok(await cards().count() >= 1)
   // Spam rule shows an inline message on the guestbook form
   await p.goto(B + '/soho/lenses-by-mara'); await p.waitForTimeout(400)
   await p.evaluate(() => localStorage.removeItem('homestead:v1:lastSign'))

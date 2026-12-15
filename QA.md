@@ -296,3 +296,24 @@ Critique with screenshot names: `docs/visual-critique.md`. Before: `docs/screens
 | `node scripts/visual.mjs` | PASS | baselines regenerated with `--update`, then 0.000% diff |
 | Phones and other browsers | NOT RUN | Chromium only |
 | Dark-mode look of the new sign materials | NOT RUN | |
+
+## Visual round 2: builder onboarding and Explore (feat/visual-builder-explore)
+| Check | Result | Evidence |
+|---|---|---|
+| `npm run build`, `npm test` | PASS | 233 tests (17 explore filter/sort/URL, 2 tour flag) |
+| `node scripts/migration-test.mjs` | PASS | 237 checks, no SQL touched |
+| `node scripts/budget.mjs` | PASS | entry 120.7 of 160 kB, total JS 299.1 of 310 kB, no budget change |
+| smoke, e2e-public, e2e-builder, qa, ownership | PASS | zero console errors at 390 and 1440 |
+| `node scripts/csp.mjs` | PASS | 0 violations; no static style attributes added |
+| `node scripts/a11y.mjs` | PASS | 45 audited states, 0 violations, including tour, export menu, insert panel, phone sheet, block toolbar, Explore empty search |
+| `node scripts/visual.mjs` | PASS | baselines regenerated with `--update`, then 0 problems |
+| Tour appears once, skip/Escape/finish all remember it, no return after reload | PASS | e2e-builder, three runs (1440 finish, 390 skip, 1440 Escape) |
+| Explore search, hood filter, sort in the URL; clear; deep link restores the inputs | PASS | e2e-public |
+| Insert row at top and between blocks; announcement; rows not counted as blocks | PASS | e2e-builder at both widths |
+| Palette drag onto an Insert row | PASS with a caveat | e2e-builder sends synthetic dragstart, dragover and drop events to our handlers. A real mouse drag was tried with Playwright and did not complete: in a 900 px viewport the palette tile and the Insert row sit in the same scrolling column, hundreds of pixels apart. Not verified with a real pointer or on touch. Click-to-add and Insert rows are the dependable paths. |
+| Preview toolbar: hidden until hover on desktop, always on for the selected block on phone, duplicate works | PASS | e2e-builder computed opacity |
+| Phone editor is a dialog over the page, Tab and Shift+Tab stay inside for 40 presses each, Escape closes and focus returns to the block row | PASS | e2e-builder at 390 |
+| Export menu: arrow keys, Escape returns focus, zip, JSON (no edit key inside), text and box links | PASS | e2e-builder |
+| Claim page height at 390 | 2288 px, was 3334 | measured with `scrollHeight`; still long |
+| Real devices, Safari, Firefox | NOT RUN | Chromium only. Firefox is known to treat draggable buttons differently, so the draggable wrapper is a `li` |
+| Screen reader pass (NVDA, VoiceOver) | NOT RUN | only axe and keyboard checks |

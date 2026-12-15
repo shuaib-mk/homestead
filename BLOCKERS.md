@@ -60,3 +60,8 @@ No Supabase project, credentials or MCP exist in this sandbox. All SQL runs on P
 - Optional `pg_cron` cleanup jobs (`homestead-rate-cleanup`, `homestead-community-cleanup`) are documented and not enabled; triggers prune on their own.
 - Server items found by review and fixed in `20250108000001` (PGlite only): anonymous `seed_page_views` and `seed_guestbook_entries` on any token-less page (now the five sample ids only), anonymous INSERT on `homesteads` (now needs a valid hash, content columns only, size and shape caps, claim rate limit, server `created_at`), `increment_page_views` inflation (capped), key rotation (added).
 - Still open after that migration: sample-id squatting on an empty database before the first seed, per-person limits, Supabase Auth, everything in section 1 that needs a live project. See `SECURITY.md` section 7.
+- Palette drag-and-drop is only exercised with synthetic events (see QA.md). On a long palette the drop target can be out of view; auto-scroll during a native drag is the browser's behaviour and was not tested. Touch has no native drag; phones use the Insert rows.
+- Claim page is 2288 px tall at 390 wide, down from 3334. The global footer is 673 px and was not redesigned.
+- Explore search is client side over the published list. With a real database and many pages it needs server paging and a text index; not built.
+- The tour flag is per browser, so a new browser or cleared storage shows it again.
+- Preview toolbar has no delete button on purpose (delete needs the confirm step in the list).

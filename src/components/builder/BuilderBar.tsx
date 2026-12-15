@@ -1,5 +1,6 @@
 import { Download, ExternalLink, EyeOff, Globe, Keyboard, Redo2, Undo2 } from 'lucide-react'
 import { Link } from 'react-router-dom'
+import ExportMenu, { type ExportKind } from './ExportMenu'
 import SaveStatus, { type SaveState } from './SaveStatus'
 
 interface Props {
@@ -15,7 +16,7 @@ interface Props {
   onRedo: () => void
   onShortcuts: () => void
   onTogglePublish: () => void
-  onExport: () => void
+  onExport: (kind: ExportKind) => void
 }
 
 const sq = 'btn btn-paper !px-0 !w-11'
@@ -45,9 +46,12 @@ export default function BuilderBar(p: Props) {
         <button type="button" className={`btn ${p.published ? 'btn-paper' : 'btn-brick'} !px-0 !w-11 lg:!w-auto lg:!px-3`} onClick={p.onTogglePublish}>
           {p.published ? <EyeOff aria-hidden size={18} /> : <Globe aria-hidden size={18} />}<span className={label}>{p.published ? 'Unpublish' : 'Publish'}</span>
         </button>
-        <button type="button" className="btn !px-0 !w-11 lg:!w-auto lg:!px-3" onClick={p.onExport} disabled={p.exporting} title="Export my page">
-          <Download aria-hidden size={18} /><span className={label}>{p.exporting ? 'Exporting...' : 'Export my page'}</span>
-        </button>
+        <div className="flex gap-1">
+          <button type="button" className="btn !px-0 !w-11 lg:!w-auto lg:!px-3" onClick={() => p.onExport('html')} disabled={p.exporting} title="Export my page as one HTML file">
+            <Download aria-hidden size={18} /><span className={label}>{p.exporting ? 'Exporting...' : 'Export my page'}</span>
+          </button>
+          <ExportMenu textPath={`${p.publicPath}/text`} boxPath={`${p.publicPath}/box`} busy={p.exporting} onExport={p.onExport} />
+        </div>
       </div>
     </div>
   )

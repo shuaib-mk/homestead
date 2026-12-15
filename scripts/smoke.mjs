@@ -1,9 +1,10 @@
 // Boots the built app and checks key routes load with zero console errors. Run after `npm run build`.
 import { chromium } from 'playwright'
 import { spawn } from 'node:child_process'
+import { skipTour } from './no-tour.mjs'
 const srv = spawn('npx', ['vite', 'preview', '--port', '4173'], { stdio: 'ignore' })
 await new Promise((r) => setTimeout(r, 3000))
-const b = await chromium.launch(); const p = await b.newPage(); const errs = []
+const b = skipTour(await chromium.launch()); const p = await b.newPage(); const errs = []
 p.on('console', (m) => m.type() === 'error' && !/ERR_(NAME|INTERNET|CONNECTION|TUNNEL)|Failed to load resource/.test(m.text()) && errs.push(m.text()))
 await p.addInitScript(() => document.addEventListener('securitypolicyviolation', (e) => console.error('CSP violation: ' + e.violatedDirective + ' ' + e.blockedURI)))
 p.on('pageerror', (e) => errs.push(String(e)))

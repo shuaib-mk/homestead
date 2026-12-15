@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { PREF_KEY, readPref, writePref } from './prefs'
+import { markTourSeen, PREF_KEY, readPref, tourSeen, TOUR_KEY, writePref } from './prefs'
 
 const mem = () => { const m = new Map<string, string>(); return { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => void m.set(k, v) } }
 const media = (on: string[]) => (q: string) => ({ matches: on.includes(q) })
@@ -23,5 +23,20 @@ describe('prefs', () => {
     expect(readPref('motion', bad, media(['(prefers-reduced-motion: reduce)']))).toBe(true)
     expect(() => writePref('motion', true, bad)).not.toThrow()
     expect(readPref('contrast', null, null)).toBe(false)
+  })
+})
+
+describe('builder tour flag', () => {
+  it('is unseen until marked, then stays seen', () => {
+    const s = mem()
+    expect(tourSeen(s)).toBe(false)
+    markTourSeen(s)
+    expect(s.getItem(TOUR_KEY)).toBe('done')
+    expect(tourSeen(s)).toBe(true)
+  })
+  it('does not nag when storage throws', () => {
+    const broken = { getItem: () => { throw new Error('blocked') }, setItem: () => { throw new Error('blocked') } }
+    expect(tourSeen(broken)).toBe(true)
+    expect(() => markTourSeen(broken)).not.toThrow()
   })
 })

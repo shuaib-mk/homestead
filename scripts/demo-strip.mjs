@@ -4,10 +4,11 @@ import { chromium } from 'playwright'
 import { spawn } from 'node:child_process'
 import { writeFileSync } from 'node:fs'
 import { PNG } from 'pngjs'
+import { skipTour } from './no-tour.mjs'
 const srv = spawn('npx', ['vite', 'preview', '--port', '4178'], { stdio: 'ignore' })
 await new Promise((r) => setTimeout(r, 3000))
 const B = 'http://localhost:4178'
-const b = await chromium.launch(); const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' })
+const b = skipTour(await chromium.launch()); const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' })
 const p = await ctx.newPage(); const frames = []
 const snap = async () => { await p.waitForTimeout(700); frames.push(PNG.sync.read(await p.screenshot({ animations: 'disabled', caret: 'hide' }))) }
 try {

@@ -3,9 +3,10 @@ import {
   DndContext, KeyboardSensor, PointerSensor, closestCenter, useSensor, useSensors, type DragEndEvent,
 } from '@dnd-kit/core'
 import { SortableContext, arrayMove, sortableKeyboardCoordinates, verticalListSortingStrategy } from '@dnd-kit/sortable'
-import { useLayoutEffect, useRef } from 'react'
-import type { Block } from '../../types'
+import { Fragment, useLayoutEffect, useRef } from 'react'
+import type { Block, BlockType } from '../../types'
 import { BLOCK_META } from './blockMeta'
+import InsertPoint from './InsertPoint'
 import SortableBlock from './SortableBlock'
 
 interface Props {
@@ -18,9 +19,11 @@ interface Props {
   checked: Set<string>
   onCheck: (id: string) => void
   onAnnounce: (msg: string) => void
+  full: boolean
+  onInsert: (type: BlockType, index: number) => void
 }
 
-export default function BlockList({ blocks, selectedId, onSelect, onReorder, onDelete, onDuplicate, checked, onCheck, onAnnounce }: Props) {
+export default function BlockList({ blocks, selectedId, onSelect, onReorder, onDelete, onDuplicate, checked, onCheck, onAnnounce, full, onInsert }: Props) {
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
@@ -67,9 +70,13 @@ export default function BlockList({ blocks, selectedId, onSelect, onReorder, onD
       <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
         <SortableContext items={blocks.map((b) => b.id)} strategy={verticalListSortingStrategy}>
           <ul ref={listRef} className="grid grid-cols-[minmax(0,1fr)] gap-3" aria-label="Page blocks">
+            <InsertPoint index={0} where="at the top" full={full} onInsert={onInsert} />
             {blocks.map((b, i) => (
-              <SortableBlock key={b.id} block={b} index={i} count={blocks.length} selected={b.id === selectedId} checked={checked.has(b.id)} onCheck={() => onCheck(b.id)} onDuplicate={() => onDuplicate(b.id)}
+              <Fragment key={b.id}>
+              <SortableBlock block={b} index={i} count={blocks.length} selected={b.id === selectedId} checked={checked.has(b.id)} onCheck={() => onCheck(b.id)} onDuplicate={() => onDuplicate(b.id)}
                 onSelect={() => onSelect(b.id)} onMove={(d) => move(i, i + d)} onDelete={() => onDelete(b.id)} />
+              {i < blocks.length - 1 && <InsertPoint index={i + 1} where={`after ${BLOCK_META[b.type].label}`} full={full} onInsert={onInsert} />}
+              </Fragment>
             ))}
           </ul>
         </SortableContext>

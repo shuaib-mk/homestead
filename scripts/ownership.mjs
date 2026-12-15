@@ -5,11 +5,12 @@
 import { chromium } from 'playwright'
 import { spawn } from 'node:child_process'
 import assert from 'node:assert/strict'
+import { skipTour } from './no-tour.mjs'
 const srv = spawn('npx', ['vite', 'preview', '--port', '4175'], { stdio: 'ignore' })
 await new Promise((r) => setTimeout(r, 3000))
 const B = 'http://localhost:4175'
 const SAMPLES = ['siliconvalley/nullpointer', 'soho/lenses-by-mara', 'sunsetstrip/the-static-hearts', 'heartland/nana-june', 'enchantedforest/fern-and-flame']
-const b = await chromium.launch(); const errs = []; const evidence = []
+const b = skipTour(await chromium.launch()); const errs = []; const evidence = []
 const watch = (p, tag) => {
   p.on('console', (m) => m.type() === 'error' && !/ERR_(NAME|INTERNET|CONNECTION|TUNNEL)|Failed to load resource/.test(m.text()) && errs.push(`${tag}: ${m.text()}`))
   p.on('pageerror', (e) => errs.push(`${tag}: ${e}`))

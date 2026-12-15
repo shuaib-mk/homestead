@@ -6,13 +6,14 @@ import assert from 'node:assert/strict'
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { unzip } from '../src/lib/zip.ts'
+import { skipTour } from './no-tour.mjs'
 // Saved copies may carry JSON data blocks (JSON-LD, the backup); those never execute. Anything else is a failure.
 const execScripts = (h) => [...h.matchAll(/<script\b([^>]*)>/gi)].filter((m) => !/^\s*type="application\/(ld\+)?json"/.test(m[1])).length
 const srv = spawn('npx', ['vite', 'preview', '--port', '4175'], { stdio: 'ignore' })
 await new Promise((r) => setTimeout(r, 3000))
 const B = 'http://localhost:4175'
 const out = resolve('docs/screenshots'); mkdirSync(out, { recursive: true })
-const b = await chromium.launch(); const ctx = await b.newContext({ viewport: { width: 1440, height: 900 }, acceptDownloads: true }); const p = await ctx.newPage(); const errs = []
+const b = skipTour(await chromium.launch()); const ctx = await b.newContext({ viewport: { width: 1440, height: 900 }, acceptDownloads: true }); const p = await ctx.newPage(); const errs = []
 p.on('console', (m) => m.type() === 'error' && !/ERR_(NAME|INTERNET|CONNECTION|TUNNEL)|Failed to load resource|blocked by CORS policy/.test(m.text()) && errs.push(m.text()))
 p.on('pageerror', (e) => errs.push(String(e)))
 const names = async () => p.locator('ul[aria-label="Page blocks"] > li .font-display').allTextContents()
@@ -587,7 +588,116 @@ try {
     await p.goto(`${B}/build/soho/${nm}`); await p.waitForTimeout(600); await show('Theme')
     await p.getByLabel('Page language').selectOption('en'); await p.waitForTimeout(800)
 
+    {
+    // ---- v3: insertion points, palette drag, block toolbar, export menu, phone sheet ----
+    await p.goto(`${B}/build/soho/${nm}`); await p.waitForTimeout(700); await show('Blocks')
+    const v3n0 = (await names()).length
+    await p.getByRole('button', { name: 'Insert a block at the top' }).click()
+    await p.getByRole('button', { name: 'Insert Divider block at the top' }).click(); await p.waitForTimeout(150)
+    assert.equal((await names())[0], 'Divider', 'insert at the top'); assert.equal((await names()).length, v3n0 + 1)
+    await show('Blocks')
+    await p.getByRole('button', { name: /^Insert a block after Divider/ }).first().click()
+    await p.getByRole('button', { name: /^Insert Text block after Divider/ }).click(); await p.waitForTimeout(150)
+    assert.equal((await names())[1], 'Text', 'insert between blocks'); assert.match(await ann(), /position 2 of/)
+    assert.equal(await p.locator('ul[aria-label="Page blocks"] > li[data-id]').count(), v3n0 + 2, 'insert rows are not blocks')
+    if (W >= 1024) {
+      // Palette and insert rows sit in one scrolling column, so a real mouse drag needs auto-scroll; synthetic events exercise our handlers.
+      const dt = await p.evaluateHandle(() => new DataTransfer())
+      await p.getByRole('button', { name: /^Add Quote of the day block$/ }).locator('xpath=..').dispatchEvent('dragstart', { dataTransfer: dt })
+      assert.equal(await dt.evaluate((d) => d.getData('application/x-homestead-block')), 'quote', 'palette tile sets the block type')
+      const drop = p.locator('[data-insert="1"]')
+      await drop.dispatchEvent('dragover', { dataTransfer: dt }); assert.ok(await drop.getByText('Drop here').isVisible(), 'drop row lights up')
+      await drop.dispatchEvent('drop', { dataTransfer: dt })
+      await p.waitForTimeout(200)
+      assert.equal((await names())[1], 'Quote of the day', 'dragging from the palette inserts at the drop row')
+    }
+    // block toolbar in the preview: hover on desktop, always on the selected block on a phone
+    await show('Preview')
+    const frame = p.getByTestId('preview-frame')
+    const tools = frame.getByRole('toolbar', { name: 'Divider block tools' }).first()
+    if (W >= 1024) {
+      assert.equal(await tools.evaluate((e) => getComputedStyle(e).opacity), '0', 'hidden until hover')
+      await frame.locator('.blk').first().hover(); await p.waitForTimeout(250)
+      assert.equal(await tools.evaluate((e) => getComputedStyle(e).opacity), '1', 'shown on hover')
+    } else {
+      await show('Blocks'); await row('Divider').getByRole('button', { name: /, edit$/ }).first().click(); await p.getByRole('button', { name: 'Close editor' }).click()
+      await show('Preview'); await p.waitForTimeout(250)
+      assert.equal(await tools.evaluate((e) => getComputedStyle(e).opacity), '1', 'selected block keeps its toolbar on touch')
+    }
+    const nTools = (await names()).length
+    await tools.getByRole('button', { name: 'Duplicate Divider block' }).click(); await p.waitForTimeout(200)
+    await show('Blocks'); assert.equal((await names()).length, nTools + 1, 'toolbar duplicate')
+    // export menu: the main button keeps working; the arrow adds zip, JSON, text and box
+    const more = p.getByRole('button', { name: 'More export options' })
+    await more.click()
+    assert.equal(await p.getByRole('menuitem').count(), 5)
+    assert.match(await p.evaluate(() => document.activeElement?.textContent ?? ''), /One HTML page/, 'focus lands in the menu')
+    await p.keyboard.press('ArrowDown')
+    assert.match(await p.evaluate(() => document.activeElement?.textContent ?? ''), /Zip with README/)
+    await p.keyboard.press('Escape')
+    assert.equal(await p.getByRole('menu').count(), 0); assert.equal(await p.evaluate(() => document.activeElement?.getAttribute('aria-label')), 'More export options', 'Escape returns focus to the arrow')
+    await more.click()
+    const [zd3] = await Promise.all([p.waitForEvent('download'), p.getByRole('menuitem', { name: 'Zip with README' }).click()])
+    assert.equal(zd3.suggestedFilename(), `${nm}-homestead.zip`)
+    await more.click()
+    const [jd3] = await Promise.all([p.waitForEvent('download'), p.getByRole('menuitem', { name: 'JSON backup only' }).click()])
+    assert.equal(jd3.suggestedFilename(), `${nm}-homestead.json`)
+    const jpath3 = `${out}/_menu.json`; await jd3.saveAs(jpath3)
+    const jb = JSON.parse(readFileSync(jpath3, 'utf8')); rmSync(jpath3)
+    assert.equal(jb.format, 'homestead-backup'); assert.ok(!JSON.stringify(jb).includes('edit_token') && !/hs1-/.test(JSON.stringify(jb)), 'JSON backup holds no edit key')
+    await more.click()
+    assert.equal(await p.getByRole('menuitem', { name: 'Text-only version' }).getAttribute('href'), `/soho/${nm}/text`)
+    assert.equal(await p.getByRole('menuitem', { name: /moving-box label/ }).getAttribute('href'), `/soho/${nm}/box`)
+    await p.screenshot({ path: `${out}/export-menu-${W}.png` })
+    await p.keyboard.press('Escape')
+    // block editor: a real overlay sheet with a focus trap on a phone, the side column on a desktop
+    await show('Blocks')
+    await row('Text').getByRole('button', { name: /, edit$/ }).first().click(); await p.waitForTimeout(350)
+    const sheet = p.getByRole('dialog', { name: 'Block editor' })
+    if (W < 1024) {
+      assert.ok(await sheet.isVisible(), 'sheet opens as a dialog')
+      const box = await sheet.boundingBox(); assert.ok(box.y > 60 && box.y + box.height <= 900, 'sheet floats over the page')
+      assert.equal(await sheet.evaluate((e) => getComputedStyle(e.parentElement).position), 'fixed')
+      for (let i = 0; i < 40; i++) { await p.keyboard.press('Tab'); assert.ok(await p.evaluate(() => !!document.activeElement?.closest('[role=dialog]')), `focus stays in the sheet (tab ${i})`) }
+      for (let i = 0; i < 40; i++) { await p.keyboard.press('Shift+Tab'); assert.ok(await p.evaluate(() => !!document.activeElement?.closest('[role=dialog]')), `shift+tab ${i}`) }
+      await p.screenshot({ path: `${out}/sheet-${W}.png` })
+      await p.keyboard.press('Escape'); await p.waitForTimeout(150)
+      assert.equal(await p.getByRole('dialog', { name: 'Block editor' }).count(), 0, 'Escape closes the sheet')
+      assert.ok(await p.evaluate(() => !!document.activeElement?.closest('ul[aria-label="Page blocks"]')), 'focus returns to the block row')
+    } else {
+      assert.equal(await sheet.count(), 0, 'no dialog role on desktop'); assert.ok(await p.locator('aside').getByLabel('Text', { exact: false }).first().isVisible())
+    }
+    }
     console.log(`v2 flows OK @${W}`)
+  }
+  // ---- first-run tour: shown once, skippable, remembered ----
+  {
+    const raw = await chromium.launch()
+    const dump = await p.evaluate(() => Object.fromEntries(Object.entries(localStorage)))
+    delete dump['homestead:v1:tour']
+    for (const [W, how] of [[1440, 'finish'], [390, 'skip'], [1440, 'escape']]) {
+      const tc = await raw.newContext({ viewport: { width: W, height: 844 } }); const tp = await tc.newPage(); const terrs = []
+      tp.on('console', (m) => m.type() === 'error' && !/Failed to load resource/.test(m.text()) && terrs.push(m.text()))
+      await tp.addInitScript((d) => { if (!sessionStorage.getItem('seeded')) { for (const [k, v] of Object.entries(d)) localStorage.setItem(k, v); sessionStorage.setItem('seeded', '1') } }, dump)
+      await tp.goto(`${B}/build/soho/flow-390`); await tp.waitForTimeout(900)
+      const tour = tp.getByRole('dialog', { name: /Add blocks/ })
+      assert.ok(await tour.isVisible(), `tour appears on first visit (${how} @${W})`)
+      assert.match(await tour.textContent(), /Quick tour, 1 of 4/)
+      if (how === 'finish') {
+        for (let i = 0; i < 3; i++) await tp.getByRole('button', { name: /^Next/ }).click()
+        assert.ok(await tp.getByRole('heading', { name: 'Publish, then keep a copy' }).isVisible())
+        await tp.getByRole('button', { name: 'Start building' }).click()
+      } else if (how === 'skip') await tp.getByRole('button', { name: 'Skip tour' }).click()
+      else await tp.keyboard.press('Escape')
+      await tp.waitForTimeout(200)
+      assert.equal(await tp.getByTestId('tour').count(), 0, 'tour closes')
+      assert.equal(await tp.evaluate(() => localStorage.getItem('homestead:v1:tour')), 'done', 'remembered')
+      await tp.reload(); await tp.waitForTimeout(700)
+      assert.equal(await tp.getByTestId('tour').count(), 0, `tour does not return (${how} @${W})`)
+      assert.deepEqual(terrs, [])
+      await tc.close()
+    }
+    await raw.close()
   }
   await p.setViewportSize({ width: 1440, height: 900 })
   console.log('OK')

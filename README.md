@@ -68,7 +68,8 @@ flowchart LR
 - Autosave and publish, with a live preview that uses the same renderer as the public page
 - Public page with a vintage street sign, guestbook (plain text, owner delete) and animated hit counter
 - Per-neighbourhood webring: previous, random, next, with a single-page fallback
-- Explore with live counts, newest pages and Surprise me
+- Explore with live counts, search over titles and names, neighbourhood filter, sort by newest, most visited or most signed (all in the URL: `?hood=&q=&sort=`), cards drawn in each page's own pattern, accent and font, and Surprise me
+- Builder: a one-time quick tour, `Insert` rows between blocks, blocks can be dragged from the list onto an Insert row (mouse only, see QA.md), a small toolbar on each block in the preview, a bottom sheet for editing on phones, and an arrow beside Export my page with zip, JSON backup, text-only and moving-box views
 - Export to one self-contained HTML file that works with no internet: fonts and pictures embedded (pictures from sites that do not allow it keep their address, and the file says so), JSON-LD, print styles, page language and direction
 - Spam checks on guestbook messages (browser and, with Supabase, server-side) and a per-page signing rate limit
 - Themed error fallback with a local-only error log at `/errors`, skip-to-content link, privacy line

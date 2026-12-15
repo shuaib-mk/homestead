@@ -8,6 +8,7 @@ import BlockList from '../components/builder/BlockList'
 import Palette_ from '../components/builder/Palette'
 import { type SaveState } from '../components/builder/SaveStatus'
 import ShortcutsDialog from '../components/builder/ShortcutsDialog'
+import type { ExportKind } from '../components/builder/ExportMenu'
 import { getNeighbourhood } from '../data/neighbourhoods'
 import { MAX_BLOCKS } from '../lib/blockSchema'
 import { copyBlocks, pasteBlocks } from '../lib/clipboard'
@@ -17,6 +18,9 @@ import { replaceContent } from '../lib/remix'
 import { uid } from '../lib/ids'
 import { newBlock } from '../lib/starter'
 import { useMeta } from '../lib/useMeta'
+import { useMedia } from '../lib/useMedia'
+import { useFocusTrap } from '../lib/useFocusTrap'
+import { builderTourSeen, finishBuilderTour } from '../lib/prefs'
 import { BLOCK_META } from '../components/builder/blockMeta'
 import type { Block, BlockType, Homestead, Theme } from '../types'
 import NotYourHomestead from '../components/builder/NotYourHomestead'
@@ -27,6 +31,8 @@ const OwnershipPanel = lazy(() => import('../components/builder/OwnershipPanel')
 // Theme and template tools are only needed on the Theme tab.
 const ThemePanel = lazy(() => import('../components/builder/ThemePanel'))
 const TemplatePanel = lazy(() => import('../components/builder/TemplatePanel'))
+// The first-run tour is shown once per browser, so it stays out of the main chunk.
+const Tour = lazy(() => import('../components/builder/Tour'))
 
 type View = 'blocks' | 'block' | 'theme' | 'preview'
 const TABS: { id: View; label: string; Icon: typeof Eye }[] = [
@@ -57,6 +63,9 @@ export default function Builder() {
   const [justPublished, setJustPublished] = useState(false)
   const [shortcutsOpen, setShortcutsOpen] = useState(false)
   const [announce, setAnnounce] = useState('')
+  const [tour, setTour] = useState(false)
+  const phone = useMedia('(max-width: 1023px)')
+  const sheetRef = useRef<HTMLDivElement>(null)
   const [clipCount, setClipCount] = useState(() => pasteBlocks().length)
   const hist = useRef<History<Homestead> | null>(null)
   const [, bump] = useState(0)
@@ -146,6 +155,10 @@ export default function Builder() {
     return () => clearTimeout(t)
   }, [justPublished])
 
+  useEffect(() => { if (state === 'ready' && !builderTourSeen()) setTour(true) }, [state])
+  const sheetOpen = phone && (view === 'block' || view === 'theme')
+  useFocusTrap(sheetRef, sheetOpen, () => setView('blocks'))
+
   const pageBytes = useMemo(() => (h ? JSON.stringify(h.blocks).length : 0), [h])
 
   // Save anything pending when leaving the page or closing the tab.
@@ -182,12 +195,12 @@ export default function Builder() {
   const fullMsg = `A page can hold ${MAX_BLOCKS} blocks. Remove one to make room.`
   const label = (b: Block) => BLOCK_META[b.type].label
 
-  function add(type: BlockType) {
+  function add(type: BlockType, at: number = h!.blocks.length) {
     if (full) { setAnnounce(fullMsg); return }
     const b = newBlock(type)
-    setBlocks([...h!.blocks, b])
+    setBlocks([...h!.blocks.slice(0, at), b, ...h!.blocks.slice(at)])
     setSelectedId(b.id)
-    setAnnounce(`Added ${BLOCK_META[type].label} block`)
+    setAnnounce(at < h!.blocks.length ? `Added ${BLOCK_META[type].label} block at position ${at + 1} of ${h!.blocks.length + 1}` : `Added ${BLOCK_META[type].label} block`)
     setToast({ text: `Added ${BLOCK_META[type].label}`, id: Date.now() })
   }
   function updateBlock(b: Block) { setBlocks(h!.blocks.map((x) => (x.id === b.id ? b : x)), `block:${b.id}`) }
@@ -201,7 +214,7 @@ export default function Builder() {
     setAnnounce(`${label} block deleted. ${rest.length} ${rest.length === 1 ? 'block' : 'blocks'} left.`)
     // Put focus on the block that took its place (or the one before it), else on the Blocks tab/heading area.
     setTimeout(() => {
-      const items = document.querySelectorAll<HTMLElement>('ul[aria-label="Page blocks"] > li')
+      const items = document.querySelectorAll<HTMLElement>('ul[aria-label="Page blocks"] > li[data-id]')
       const target = items[Math.min(i, items.length - 1)]?.querySelector<HTMLElement>('button[aria-pressed]')
       ;(target ?? document.getElementById('main'))?.focus()
     }, 0)
@@ -239,8 +252,8 @@ export default function Builder() {
     setSelectedId(incoming[incoming.length - 1].id)
     setAnnounce(`Pasted ${incoming.length} block${incoming.length === 1 ? '' : 's'}`)
   }
-  function moveSelected(dir: -1 | 1) {
-    const i = h!.blocks.findIndex((b) => b.id === selectedId)
+  function moveSelected(dir: -1 | 1, id: string | null = selectedId) {
+    const i = h!.blocks.findIndex((b) => b.id === id)
     const j = i + dir
     if (i < 0 || j < 0 || j >= h!.blocks.length) return
     const next = [...h!.blocks]; [next[i], next[j]] = [next[j], next[i]]
@@ -276,16 +289,24 @@ export default function Builder() {
   const undoable = hist.current ? canUndo(hist.current) : false
   const redoable = hist.current ? canRedo(hist.current) : false
 
-  async function doExport() {
+  async function doExport(kind: ExportKind = 'html') {
     if (!h || !hood) return
     setExporting(true); setExportMsg('')
     try {
       await flush()
-      const { buildExport, download } = await import('../lib/exportBundle')
+      const { buildExport, download, exportZip } = await import('../lib/exportBundle')
       const built = await buildExport(h, hood, window.location.origin)
-      download(`${h.name}-homestead.html`, built.html, 'text/html;charset=utf-8')
       const away = built.remote === 0 ? '' : ` ${built.remote} ${built.remote === 1 ? 'picture comes' : 'pictures come'} from other websites and ${built.remote === 1 ? 'needs' : 'need'} the internet.`
-      setExportMsg(`Downloaded ${h.name}-homestead.html. It is one file with its fonts inside and works offline.${away}`)
+      if (kind === 'zip') {
+        download(`${h.name}-homestead.zip`, exportZip(h, built, window.location.origin), 'application/zip')
+        setExportMsg(`Downloaded ${h.name}-homestead.zip with the page, a JSON backup and a README.${away}`)
+      } else if (kind === 'json') {
+        download(`${h.name}-homestead.json`, JSON.stringify(built.backup, null, 2), 'application/json')
+        setExportMsg(`Downloaded ${h.name}-homestead.json. It holds your blocks and theme, never your edit key. Import it from Theme, Export and backup.`)
+      } else {
+        download(`${h.name}-homestead.html`, built.html, 'text/html;charset=utf-8')
+        setExportMsg(`Downloaded ${h.name}-homestead.html. It is one file with its fonts inside and works offline.${away}`)
+      }
     } catch {
       setExportMsg('Export failed. Please try again.')
     } finally { setExporting(false) }
@@ -298,7 +319,7 @@ export default function Builder() {
     <div className="bg-paper pb-24 lg:pb-0">
       <BuilderBar publicPath={publicPath} published={h.published} save={save} undoable={undoable} redoable={redoable} exporting={exporting} justPublished={justPublished}
         onRetry={() => void flush()} onUndo={() => stepHistory('undo')} onRedo={() => stepHistory('redo')} onShortcuts={() => setShortcutsOpen(true)}
-        onTogglePublish={togglePublish} onExport={doExport} />
+        onTogglePublish={togglePublish} onExport={(k) => void doExport(k)} />
       <p role="status" className="mx-auto max-w-[1500px] px-4 py-1 text-sm font-medium empty:hidden">{exportMsg}</p>
       <p role="status" aria-live="polite" className="sr-only" data-testid="announce">{announce}</p>
       {toast && (
@@ -316,7 +337,7 @@ export default function Builder() {
       </div>
 
       <div className="mx-auto grid max-w-[1500px] grid-cols-[minmax(0,1fr)] gap-4 px-3 py-4 sm:px-4 lg:grid-cols-[320px_minmax(0,1fr)_340px]">
-        <div className={`${view === 'blocks' ? 'anim-sheet grid' : 'hidden'} min-w-0 grid-cols-[minmax(0,1fr)] content-start gap-5 rounded-t-[1.5rem] border-[3px] border-ink bg-white p-3 lg:sticky lg:top-2 lg:grid lg:max-h-[calc(100vh-1rem)] lg:!animate-none lg:self-start lg:overflow-y-auto lg:rounded-chunk lg:shadow-hard`}>
+        <div className={`${view === 'blocks' ? 'anim-sheet grid' : sheetOpen ? 'grid' : 'hidden'} min-w-0 grid-cols-[minmax(0,1fr)] content-start gap-5 rounded-t-[1.5rem] border-[3px] border-ink bg-white p-3 lg:sticky lg:top-2 lg:grid lg:max-h-[calc(100vh-1rem)] lg:!animate-none lg:self-start lg:overflow-y-auto lg:rounded-chunk lg:shadow-hard`}>
           <span aria-hidden className="mx-auto -mb-2 h-1.5 w-12 rounded-full bg-ink lg:hidden" />
           <Palette_ onAdd={(t) => { add(t); if (window.innerWidth < 1024) setView('block') }} />
           <section aria-labelledby="blocks-h">
@@ -343,7 +364,7 @@ export default function Builder() {
                     <button type="button" className="btn btn-paper !px-3 !text-xs" onClick={() => { setChecked(new Set()); setConfirmBulk(false) }}><X aria-hidden size={16} /> Clear</button>
                   </div>
                 )}
-                <BlockList blocks={h.blocks} selectedId={selectedId} checked={checked} onCheck={toggleCheck} onDuplicate={(id) => duplicate([id])} onAnnounce={setAnnounce}
+                <BlockList blocks={h.blocks} selectedId={selectedId} checked={checked} onCheck={toggleCheck} onDuplicate={(id) => duplicate([id])} onAnnounce={setAnnounce} full={full} onInsert={(t, at) => add(t, at)}
                   onSelect={(id) => { setSelectedId(id); setView('block') }} onReorder={(b) => setBlocks(b)} onDelete={remove} />
               </>
             )}
@@ -352,10 +373,14 @@ export default function Builder() {
 
         <div className={`${view === 'preview' ? 'anim-sheet block' : 'hidden'} min-w-0 lg:block lg:!animate-none`}>
           <Canvas h={h} hood={hood} views={views} mode={preview} onMode={setPreview} selectedId={selectedId}
-            onAddHeading={() => add('header')} onPickTemplate={() => setView('theme')} />
+            onAddHeading={() => add('header')} onPickTemplate={() => setView('theme')}
+            onEdit={(id) => { setSelectedId(id); if (!phone) setView('block') }} onMove={(id, d) => { setSelectedId(id); moveSelected(d, id) }} onDuplicate={(id) => duplicate([id])} />
         </div>
 
-        <aside aria-label="Settings" className={`${view === 'block' || view === 'theme' ? 'anim-sheet block' : 'hidden'} min-w-0 lg:sticky lg:top-2 lg:block lg:max-h-[calc(100vh-1rem)] lg:!animate-none lg:self-start lg:overflow-y-auto lg:pr-1`}>
+        {sheetOpen && <div aria-hidden className="fixed inset-x-0 top-0 bottom-14 z-30 bg-ink/50 anim-fade" onClick={() => setView('blocks')} />}
+        <aside aria-label="Settings"
+          className={`${view === 'block' || view === 'theme' ? 'anim-sheet block' : 'hidden'} min-w-0 ${sheetOpen ? 'fixed inset-x-0 bottom-14 z-40 max-h-[82dvh] overflow-y-auto overscroll-contain rounded-t-[1.5rem] border-x-[3px] border-t-[3px] border-ink bg-paper px-2 pb-2 pt-2 shadow-hard' : ''} lg:sticky lg:top-2 lg:block lg:max-h-[calc(100vh-1rem)] lg:!animate-none lg:self-start lg:overflow-y-auto lg:pr-1`}>
+          <div ref={sheetRef} role={sheetOpen ? 'dialog' : undefined} aria-modal={sheetOpen ? true : undefined} aria-label={sheetOpen ? (view === 'theme' ? 'Theme settings' : 'Block editor') : undefined}>
           <h2 className="sr-only">Settings</h2>
           <span aria-hidden className="mx-auto mb-2 block h-1.5 w-12 rounded-full bg-ink lg:hidden" />
           <div role="tablist" aria-label="Settings sections" className="mb-3 hidden grid-cols-2 gap-2 lg:grid">
@@ -374,6 +399,7 @@ export default function Builder() {
                   {rightTab === 'block' && selected && <span className="ml-2 text-xs text-neutral-700">{selIndex} of {h.blocks.length}</span>}
                 </span>
               </p>
+              <button type="button" className="btn btn-paper !w-11 !px-0 ml-auto shrink-0 lg:hidden" onClick={() => setView('blocks')} aria-label="Close editor"><X aria-hidden size={18} /></button>
             </div>
             {rightTab === 'theme' ? (
               <Suspense fallback={<div className="skeleton h-72" role="status" aria-label="Loading theme" />}>
@@ -396,8 +422,12 @@ export default function Builder() {
               </Suspense>
             )}
           </div>
+        </div>
         </aside>
       </div>
+      {tour && (
+        <Suspense fallback={null}><Tour onDone={() => { finishBuilderTour(); setTour(false) }} /></Suspense>
+      )}
       <ShortcutsDialog open={shortcutsOpen} onClose={() => setShortcutsOpen(false)} />
     </div>
   )

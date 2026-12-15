@@ -8,6 +8,7 @@ import { chromium } from 'playwright'
 import { spawn } from 'node:child_process'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { PNG } from 'pngjs'
+import { skipTour } from './no-tour.mjs'
 const CHANNEL = 24
 const MAX_RATIO = 0.01
 const update = process.argv.includes('--update')
@@ -17,7 +18,7 @@ mkdirSync(dir, { recursive: true })
 const srv = spawn('npx', ['vite', 'preview', '--port', '4177'], { stdio: 'ignore' })
 await new Promise((r) => setTimeout(r, 3000))
 const B = 'http://localhost:4177'
-const b = await chromium.launch(); const problems = []
+const b = skipTour(await chromium.launch()); const problems = []
 
 /** Returns { ratio, diff } for two same-size PNG buffers; differing sizes count as a full mismatch. */
 export function compare(a, c) {

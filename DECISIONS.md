@@ -85,3 +85,9 @@
 - Visual identity pass (v3): total JS budget raised 290 -> 310 kB gzip. Before 289.7 kB, after 292.5 kB (entry 120.1 -> 120.6 of 160 kB). Growth is sign materials and sky details in the entry, plus the lazy `ThemeGallery` chunk. The limit leaves about 17 kB; the entry limit is unchanged.
 - Theme gallery presets use only existing theme fields (plus two new patterns, Awning and Notebook), so saved pages, export and the database need no migration. An older client that does not know the two patterns falls back to the default pattern.
 - Sign materials are `Neighbourhood.sign` and CSS overlays on `.hs-sign`, not images. The exported HTML keeps the plain sign.
+- Visual round 2: no budget change. Total JS 292.5 -> 299.1 kB of 310 kB; the tour is a lazy chunk, the export menu and insert rows are small.
+- The tour is a native modal `<dialog>`, so focus trap and Escape come from the browser. Other scripts mark it seen via `scripts/no-tour.mjs` rather than the app having a test flag.
+- Export keeps the main "Export my page" button as a direct HTML download and adds an arrow menu, so existing scripts and habits keep working.
+- Phone editor is a dialog with a small focus-trap hook instead of a library; the tab bar stays outside the sheet so a tap on another tab still closes it. The hook ignores keys while a native dialog is open, otherwise it swallowed Escape for the shortcuts dialog.
+- Explore "Newest" leaderboard removed rather than hidden: the list below now sorts by newest, visits or signatures, so the board was a duplicate.
+- Palette drag uses native HTML5 drag on the `li` (a draggable `button` did not start a drag in headless Chromium), with our own MIME type so foreign drags are ignored.

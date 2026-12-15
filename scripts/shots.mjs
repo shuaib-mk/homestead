@@ -2,12 +2,13 @@
 import { chromium } from 'playwright'
 import { spawn } from 'node:child_process'
 import { mkdirSync } from 'node:fs'
+import { skipTour } from './no-tour.mjs'
 const out = process.argv[2] ?? 'docs/screenshots/after'
 mkdirSync(out, { recursive: true })
 const srv = spawn('npx', ['vite', 'preview', '--port', '4188'], { stdio: 'ignore' })
 await new Promise((r) => setTimeout(r, 3000))
 const B = 'http://localhost:4188'
-const b = await chromium.launch()
+const b = skipTour(await chromium.launch())
 try {
   for (const [w, h] of [[390, 844], [1440, 900]]) {
     const ctx = await b.newContext({ viewport: { width: w, height: h } })
@@ -20,6 +21,7 @@ try {
     await shot('landing', '/'); await shot('explore', '/explore'); await shot('claim', '/new')
     await shot('published', '/soho/lenses-by-mara'); await shot('notfound', '/zzz/yyy')
     await shot('kiro', '/built-with-kiro'); await shot('errors', '/errors')
+    await shot('explore-filtered', '/explore?hood=soho&sort=visited'); await shot('explore-empty', '/explore?q=zzzqq')
     await p.goto(B + '/new'); await p.getByLabel('2. Choose a name').fill('shot-test'); await p.waitForTimeout(500)
     await p.getByRole('button', { name: 'Claim this address' }).click(); await p.waitForURL(/\/build\//); await p.waitForLoadState('networkidle')
     await shot('builder', null, false)
@@ -36,6 +38,19 @@ try {
       await p.getByRole('tab', { name: 'Theme', exact: true }).click(); await shot('builder-theme', null, false)
       await p.getByRole('tab', { name: 'Selected block' }).click()
       await p.getByRole('button', { name: 'Mobile', exact: true }).click(); await shot('builder-preview-phone', null, false)
+    }
+    // v3 states: insert panel, export menu, tour (fresh profile), block toolbar
+    await tab('Blocks')
+    await p.getByRole('button', { name: 'Insert a block at the top' }).click(); await p.waitForTimeout(250); await shot('builder-insert-open', null, false)
+    await p.getByRole('button', { name: 'Cancel insert' }).click()
+    await p.getByRole('button', { name: 'More export options' }).click(); await p.waitForTimeout(250); await shot('builder-export-menu', null, false)
+    await p.keyboard.press('Escape')
+    await tab('Preview'); await p.getByTestId('preview-frame').locator('.blk').first().hover(); await p.waitForTimeout(300); await shot('builder-block-toolbar', null, false)
+    {
+      const raw = await chromium.launch(); const tp = await (await raw.newContext({ viewport: { width: w, height: h } })).newPage()
+      await tp.goto(B + '/new'); await tp.getByLabel('2. Choose a name').fill('tour-shot'); await tp.waitForTimeout(500)
+      await tp.getByRole('button', { name: 'Claim this address' }).click(); await tp.waitForURL(/\/build\//); await tp.getByTestId('tour').waitFor(); await tp.waitForTimeout(500)
+      await tp.screenshot({ path: `${out}/builder-tour-${w}.png` }); await raw.close()
     }
     // empty canvas: select all, delete
     await tab('Blocks')

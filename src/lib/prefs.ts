@@ -40,3 +40,17 @@ export function setPref(p: Pref, on: boolean) {
 
 export const motionReduced = () => readPref('motion', env().store, env().media)
 export const contrastHigh = () => readPref('contrast', env().store, env().media)
+
+// First-run builder tour: shown until the visitor finishes or skips it once. Stored per browser.
+export const TOUR_KEY = 'homestead:v1:tour'
+
+export function tourSeen(store: Store | null): boolean {
+  try { return store?.getItem(TOUR_KEY) === 'done' } catch { return true } // blocked storage: do not nag on every visit
+}
+
+export function markTourSeen(store: Store | null) {
+  try { store?.setItem(TOUR_KEY, 'done') } catch { /* it may show again next visit */ }
+}
+
+export const builderTourSeen = () => tourSeen(env().store)
+export const finishBuilderTour = () => markTourSeen(env().store)

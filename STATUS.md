@@ -109,3 +109,10 @@ Everything the plan listed as cut or only partly built is in the table below.
 - `style-src` without `'unsafe-inline'`, COOP `same-origin`, `scripts/csp.mjs` (0 violations at 390 and 1440). CORP not added.
 - `SECURITY.md`: threat model, write-path table, what is and is not protected, Supabase Auth upgrade path, reporting.
 - Not done: live Supabase run, Supabase Auth, per-person rate limits. See BLOCKERS.md.
+
+## Visual round 2: builder onboarding and Explore (branch feat/visual-builder-explore, on feat/visual-identity-and-themes)
+- Explore: search (title and name, every word must match), neighbourhood filter, sort by newest, most visited or most signed, all in the URL; plain-words empty state with a next action; cards in each page's theme; Newest leaderboard removed (it duplicated the list). Pure functions in `src/lib/explore.ts`, 17 unit tests.
+- Builder: first-run tour (lazy chunk, remembered per browser in `homestead:v1:tour`), Insert rows between blocks, palette tiles are draggable onto Insert rows, hover/focus toolbar on preview blocks (always shown for the selected block so touch can use it), phone editor is a real dialog sheet with focus trap and Escape, split Export button with a menu (one HTML page, zip, JSON backup, text-only, moving-box label). The main button still downloads the HTML file.
+- Claim page at 390 wide: 3334 px to 2288 px. Preview address bar hidden on phones.
+- Numbers: 233 unit tests (214 before), 237 migration checks (unchanged), entry 120.7 of 160 kB gzip, total JS 299.1 of 310 kB (no budget change), a11y 45 audited states with 0 violations (32 before, now including the tour, export menu, insert panel, phone sheet and toolbar).
+- Scripts changed deliberately: `scripts/no-tour.mjs` marks the tour as seen in every context so the modal does not block other tests; e2e-builder tests the tour with an unpatched browser. e2e-public no longer expects a Newest leaderboard. a11y focus test counts `li[data-id]` because Insert rows are also list items.
