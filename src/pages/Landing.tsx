@@ -172,7 +172,7 @@ export default function Landing() {
                       <Skyline hood={n.slug} className="block aspect-[3/1] w-full border-b-[3px] border-ink" style={{ background: n.palette[4] }} />
                       <span className="flex flex-1 flex-col gap-2 p-4">
                         <span className="text-lg font-bold leading-snug">{h.title}</span>
-                        <span className="mt-auto flex items-center justify-between gap-2 font-display text-xs uppercase"><span className="min-w-0 truncate">/{h.neighbourhood}/{h.name}</span><ArrowRight aria-hidden size={18} className="shrink-0" /></span>
+                        <span className="mt-auto flex items-center justify-between gap-2 font-display text-xs uppercase"><span className="min-w-0 [overflow-wrap:anywhere]">/{h.neighbourhood}/{h.name}</span><ArrowRight aria-hidden size={18} className="shrink-0" /></span>
                       </span>
                     </Link>
                   </li>

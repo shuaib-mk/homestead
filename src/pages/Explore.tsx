@@ -36,7 +36,7 @@ function Highlights({ all, stats }: { all: Homestead[]; stats: Record<string, Pa
                   <span className="flex flex-1 flex-col gap-2 p-5">
                     <span className="chip self-start" style={{ background: n.palette[2], color: readableOn(n.palette[2]) }}>{n.name}</span>
                     <span className="t-h3 normal-case">{h.title}</span>
-                    <span className="mt-auto flex items-center justify-between gap-2 pt-2 font-display text-xs uppercase"><span className="min-w-0 truncate">/{h.neighbourhood}/{h.name}</span><ArrowRight aria-hidden size={18} className="shrink-0 transition-transform group-hover:translate-x-1" /></span>
+                    <span className="mt-auto flex items-center justify-between gap-2 pt-2 font-display text-xs uppercase"><span className="min-w-0 [overflow-wrap:anywhere]">/{h.neighbourhood}/{h.name}</span><ArrowRight aria-hidden size={18} className="shrink-0 transition-transform group-hover:translate-x-1" /></span>
                   </span>
                 </Link>
               </li>
@@ -202,7 +202,7 @@ export default function Explore() {
                     <span className="t-h3 normal-case" style={{ fontFamily: FONT_PAIRS[h.theme.fontPair]?.heading }}>{h.title}</span>
                     {s && query.sort !== 'newest' && <span className="text-sm text-neutral-700">{query.sort === 'visited' ? `${s.views.toLocaleString('en')} ${s.views === 1 ? 'visit' : 'visits'}` : `${s.entries} ${s.entries === 1 ? 'signature' : 'signatures'}`}</span>}
                     <span className="mt-auto flex items-center justify-between gap-2 pt-1 font-display text-xs uppercase">
-                      <span className="min-w-0 truncate">/{h.neighbourhood}/{h.name}</span> <ArrowRight aria-hidden size={18} className="shrink-0" />
+                      <span className="min-w-0 [overflow-wrap:anywhere]">/{h.neighbourhood}/{h.name}</span> <ArrowRight aria-hidden size={18} className="shrink-0" />
                     </span>
                   </span>
                 </Link>
