@@ -1,4 +1,4 @@
-import { Check } from 'lucide-react'
+import { Check, Palette } from 'lucide-react'
 import type { FontPair, Neighbourhood, Pattern, Theme } from '../../types'
 import ColorField from './ColorField'
 import { FONT_PAIRS, patternStyle, readableOn } from '../../lib/theme'
@@ -12,12 +12,28 @@ const ACCENT_NAMES = ['Main', 'Second', 'Third']
 const choice = (on: boolean) =>
   `relative rounded-chunk border-[3px] border-ink transition-[transform,box-shadow] duration-150 hover:-translate-y-px hover:shadow-hard-sm active:translate-y-0.5 active:shadow-none ${on ? 'shadow-hard-sm outline outline-[3px] outline-offset-2 outline-sun' : ''}`
 
+/** A small card showing the chosen pattern, accent and fonts together, so a change is visible without leaving the panel. */
+function ThemePreview({ theme, hood, title }: { theme: Theme; hood: Neighbourhood; title: string }) {
+  const accent = theme.customAccent ?? hood.palette[theme.accent] ?? hood.palette[0]
+  const fonts = FONT_PAIRS[theme.fontPair]
+  return (
+    <div aria-hidden className="overflow-hidden rounded-chunk border-[3px] border-ink shadow-hard-sm" style={patternStyle(theme.pattern, hood.palette)}>
+      <div className="m-3 rounded-chunk border-[3px] border-ink bg-white p-3">
+        <p className="truncate text-lg uppercase leading-tight" style={{ fontFamily: fonts.heading }}>{title || 'Your page'}</p>
+        <p className="mt-0.5 text-sm" style={{ fontFamily: fonts.body }}>A peek at your theme.</p>
+        <span className="mt-2 inline-block rounded-chunk border-2 border-ink px-2 py-0.5 text-xs font-bold" style={{ background: accent, color: readableOn(accent) }}>Accent</span>
+      </div>
+    </div>
+  )
+}
+
 export default function ThemePanel({ theme, hood, title, onTheme, onTitle }: {
   theme: Theme; hood: Neighbourhood; title: string; onTheme: (t: Theme) => void; onTitle: (t: string) => void
 }) {
   return (
     <section aria-label="Theme settings" className="grid gap-5">
-      <h3 className="text-lg uppercase">Theme</h3>
+      <h3 className="t-h3 flex items-center gap-2 uppercase"><Palette aria-hidden size={20} /> Theme</h3>
+      <ThemePreview theme={theme} hood={hood} title={title} />
       <div>
         <label htmlFor="page-title" className="mb-1 block font-display text-xs uppercase">Page title</label>
         <input id="page-title" className="field" value={title} maxLength={80} onChange={(e) => onTitle(e.target.value)} />

@@ -15,7 +15,7 @@ export function savedLabel(at: number, now: number): string {
   return m === 1 ? 'Saved a minute ago' : `Saved ${m} minutes ago`
 }
 
-export default function SaveStatus({ state, onRetry }: { state: SaveState; onRetry: () => void }) {
+export default function SaveStatus({ state, onRetry, compact = false }: { state: SaveState; onRetry: () => void; compact?: boolean }) {
   const [now, setNow] = useState(() => Date.now())
   useEffect(() => {
     if (state.kind !== 'saved') return
@@ -25,12 +25,12 @@ export default function SaveStatus({ state, onRetry }: { state: SaveState; onRet
   }, [state])
 
   return (
-    <p role="status" aria-live="polite" className="inline-flex min-h-11 items-center gap-2 text-sm font-bold">
-      {state.kind === 'saving' && <><LoaderCircle aria-hidden size={18} className="animate-spin" /> Saving...</>}
+    <p role="status" aria-live="polite" className={`inline-flex items-center gap-1.5 font-bold ${compact ? 'min-h-5 text-xs' : 'min-h-11 text-sm'}`}>
+      {state.kind === 'saving' && <><LoaderCircle aria-hidden size={compact ? 14 : 18} className="animate-spin" /> Saving...</>}
       {state.kind === 'saved' && (
         // Re-keyed on every save so the check pops each time.
-        <span key={state.at} className="anim-saved inline-flex items-center gap-2 text-moss">
-          <Check aria-hidden size={18} strokeWidth={3} /> <span className="text-ink">{savedLabel(state.at, now)}</span>
+        <span key={state.at} className="anim-saved inline-flex items-center gap-1.5 text-moss">
+          <Check aria-hidden size={compact ? 14 : 18} strokeWidth={3} /> <span className="text-ink">{savedLabel(state.at, now)}</span>
         </span>
       )}
       {state.kind === 'error' && (

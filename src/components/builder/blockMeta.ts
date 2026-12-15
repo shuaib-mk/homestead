@@ -34,6 +34,23 @@ export const BLOCK_META: Record<BlockType, { label: string; hint: string; Icon: 
 
 export const BLOCK_ORDER: BlockType[] = ['header', 'text', 'image', 'gallery', 'linklist', 'guestbook', 'counter', 'webring', 'divider', 'construction', 'stamps', 'columns', 'nowplaying', 'quote', 'mood', 'countdown', 'recipe', 'bookmarks', 'top8', 'nowpage', 'poll', 'guestmap', 'linkcard', 'avatar', 'buttons', 'sound']
 
+export interface BlockCategory { id: string; label: string; chip: string; types: BlockType[] }
+
+/** Palette groups. Every block type appears in exactly one group (tested). `chip` is the tint behind each tile's icon. */
+export const CATEGORIES: BlockCategory[] = [
+  { id: 'basics', label: 'Basics', chip: 'bg-sun', types: ['header', 'text', 'columns', 'divider', 'construction'] },
+  { id: 'media', label: 'Media', chip: 'bg-sky-tint', types: ['image', 'gallery', 'avatar', 'nowplaying', 'linkcard', 'sound'] },
+  { id: 'community', label: 'Community', chip: 'bg-moss-tint', types: ['guestbook', 'counter', 'webring', 'top8', 'poll', 'guestmap'] },
+  { id: 'fun', label: 'Fun', chip: 'bg-brick-tint', types: ['stamps', 'buttons', 'mood', 'quote', 'countdown'] },
+  { id: 'info', label: 'Info', chip: 'bg-plum-tint', types: ['linklist', 'bookmarks', 'recipe', 'nowpage'] },
+]
+
+/** Group block types for the palette, keeping category order and dropping empty groups. */
+export function groupBlocks(types: BlockType[]): { category: BlockCategory; types: BlockType[] }[] {
+  const keep = new Set(types)
+  return CATEGORIES.map((category) => ({ category, types: category.types.filter((t) => keep.has(t)) })).filter((g) => g.types.length > 0)
+}
+
 /** One short line describing a block's content, for the block list. */
 export function blockSummary(b: Block): string {
   switch (b.type) {

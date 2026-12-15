@@ -23,6 +23,9 @@ try {
   await p.waitForURL('**/build/soho/builder-test', { timeout: 6000 })
   assert.equal(await p.getByTestId('publish-state').textContent(), 'Published')
   const start = await names(); assert.equal(start.length, 4)
+  // chrome (site header + builder bar) above the content stays compact at 1440
+  const chrome = async () => p.evaluate(() => Math.round(document.querySelector('[data-testid="builder-bar"]').getBoundingClientRect().bottom + scrollY))
+  const c1440 = await chrome(); console.log('builder chrome 1440:', c1440, 'px'); assert.ok(c1440 <= 110, `builder chrome at 1440 is ${c1440}px, want <= 110`)
 
   // add every block type
   for (const t of ['Heading', 'Text', 'Image', 'Gallery', 'Link list', 'Webring', 'Divider', 'Under construction', 'Stamp wall'])
@@ -172,6 +175,8 @@ try {
   // mobile builder
   await p.setViewportSize({ width: 390, height: 800 }); await p.goto(B + '/build/soho/builder-test'); await p.waitForTimeout(600)
   assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'builder overflow at 390')
+  const c390 = await chrome(); console.log('builder chrome 390:', c390, 'px'); assert.ok(c390 <= 130, `builder chrome at 390 is ${c390}px, want <= 130`)
+  const tabBox = await p.getByRole('tablist', { name: 'Builder sections' }).boundingBox(); assert.ok(Math.abs(tabBox.y + tabBox.height - 800) < 2 && tabBox.height >= 44, 'bottom tab bar is fixed to the bottom and 44px+ tall')
   for (const tab of ['Edit', 'Theme', 'Preview']) { await p.getByRole('tab', { name: tab, exact: true }).click(); await p.waitForTimeout(150); assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'overflow ' + tab) }
   await p.evaluate(() => Promise.all(document.getAnimations().map((x) => x.finished.catch(() => {})))); await p.waitForTimeout(300)
   const small = await p.evaluate(() => [...document.querySelectorAll('a,button,input,select,textarea')].filter((e) => { const r = e.getBoundingClientRect(); return r.width && (r.height < 43.5 || r.width < 43.5) && !e.closest('.sr-only') && !e.closest('.hidden') && getComputedStyle(e).display !== 'none' }).map((e) => (e.getAttribute('aria-label') || e.textContent).trim().slice(0, 30)))

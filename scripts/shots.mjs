@@ -23,6 +23,24 @@ try {
     await p.goto(B + '/new'); await p.getByLabel('2. Choose a name').fill('shot-test'); await p.waitForTimeout(500)
     await p.getByRole('button', { name: 'Claim this address' }).click(); await p.waitForURL(/\/build\//); await p.waitForLoadState('networkidle')
     await shot('builder', null, false)
+    // extra builder states
+    const tab = async (t) => { if (w < 1024) { await p.getByRole('tab', { name: t, exact: true }).click(); await p.waitForTimeout(400) } }
+    if (w < 1024) {
+      await tab('Blocks'); await shot('builder-blocks', null, false)
+      await p.getByRole('button', { name: 'Add Heading block', exact: true }).click(); await p.waitForTimeout(300); await shot('builder-toast-edit-sheet', null, false)
+      await tab('Theme'); await shot('builder-theme', null, false)
+      await tab('Preview'); await shot('builder-preview', null, false)
+      await p.getByRole('button', { name: 'Mobile', exact: true }).click(); await shot('builder-preview-phone', null, false)
+      await tab('Blocks')
+    } else {
+      await p.getByRole('tab', { name: 'Theme', exact: true }).click(); await shot('builder-theme', null, false)
+      await p.getByRole('tab', { name: 'Selected block' }).click()
+      await p.getByRole('button', { name: 'Mobile', exact: true }).click(); await shot('builder-preview-phone', null, false)
+    }
+    // empty canvas: select all, delete
+    await tab('Blocks')
+    await p.getByRole('button', { name: 'Select all' }).click(); await p.getByRole('button', { name: 'Delete selected' }).click(); await p.getByRole('button', { name: /^Delete \d+ for good/ }).click(); await p.waitForTimeout(400)
+    await tab('Preview'); await shot('builder-empty', null, false)
     await ctx.close()
   }
 } finally { await b.close(); srv.kill() }
