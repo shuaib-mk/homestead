@@ -168,6 +168,17 @@ export function createSupabaseRepo(url: string, anonKey: string): Repo {
       return { neighbourhood: row.neighbourhood_slug as NeighbourhoodSlug, name: row.name as string }
     },
 
+    async rotateEditKey(h) {
+      const old = getToken(h.id)
+      if (!old) throw new RepoError('This browser does not hold the edit key for this page, so it cannot make a new one.')
+      if (!globalThis.crypto?.subtle) throw new RepoError('Your browser cannot create a secure edit key here. Use https or localhost.')
+      const token = newToken()
+      const { error } = await db.rpc('rotate_edit_token', { hid: h.id, old_token: old, new_hash: await hashToken(token) })
+      if (error) fail('make a new edit key', error)
+      saveToken(h.id, token)
+      return formatEditKey({ neighbourhood: h.neighbourhood, name: h.name, homesteadId: h.id, token })
+    },
+
     async listGuestbook(homesteadId) {
       // Owners read through a token-checked function so hidden entries come back; everyone else gets the public rows.
       const token = getToken(homesteadId)
