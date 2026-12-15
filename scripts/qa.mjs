@@ -5,11 +5,12 @@ import { spawn } from 'node:child_process'
 import assert from 'node:assert/strict'
 import { mkdirSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
+import { skipTour } from './no-tour.mjs'
 const srv = spawn('npx', ['vite', 'preview', '--port', '4176'], { stdio: 'ignore' })
 await new Promise((r) => setTimeout(r, 3000))
 const B = 'http://localhost:4176'
 const out = resolve('docs/screenshots'); mkdirSync(out, { recursive: true })
-const b = await chromium.launch(); const ctx = await b.newContext({ viewport: { width: 1440, height: 900 }, acceptDownloads: true }); const p = await ctx.newPage(); const errs = []
+const b = skipTour(await chromium.launch()); const ctx = await b.newContext({ viewport: { width: 1440, height: 900 }, acceptDownloads: true }); const p = await ctx.newPage(); const errs = []
 p.on('console', (m) => m.type() === 'error' && !/ERR_(NAME|INTERNET|CONNECTION|TUNNEL)|Failed to load resource/.test(m.text()) && errs.push(m.text()))
 p.on('pageerror', (e) => errs.push(String(e)))
 const noOverflow = (pg) => pg.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)

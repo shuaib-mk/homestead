@@ -119,3 +119,9 @@
 - [x] Server hardening migration `20250108000001` (sample allowlist for seeding, claim guard, view cap, `rotate_edit_token`), attacker tests for every write path, `Repo.rotateEditKey` and its UI
 - [x] `style-src` without `'unsafe-inline'`, COOP `same-origin`, `scripts/csp.mjs`, `SECURITY.md`
 - [ ] Supabase Auth with `owner_id = auth.uid()` (see SECURITY.md section 9), live-project run of all eight migrations
+
+## Visual round 2: builder and Explore
+- [x] Tour, insert rows, palette drag, preview toolbar, phone sheet, export menu
+- [x] Explore search, filter, sort, themed cards, URL state, unit tests
+- [x] Critique items 9 to 12 revisited (9, 10, 12 done; 11 partly, 3334 to 2288 px)
+- [ ] Drag-and-drop verified with a real pointer and on touch; Claim page footer

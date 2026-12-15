@@ -16,7 +16,7 @@ type Avail = { s: 'idle' } | { s: 'checking' } | { s: 'invalid'; error: string }
 function TemplateSketch({ id, colors }: { id: TemplateId; colors: string[] }) {
   const bar = 'rounded-sm border-2 border-ink'
   return (
-    <span aria-hidden className="block overflow-hidden rounded-chunk border-2 border-ink bg-white p-1.5">
+    <span aria-hidden className="hidden overflow-hidden rounded-chunk border-2 border-ink bg-white p-1.5 sm:block">
       <span className={`${bar} mb-1 block h-4`} style={{ background: colors[0] }} />
       {id === 'photos' ? (
         <span className="grid grid-cols-3 gap-1">{[0, 1, 2, 3, 4, 5].map((i) => <span key={i} className={`${bar} block h-5`} style={{ background: colors[i % 3] }} />)}</span>
@@ -146,7 +146,7 @@ export default function Claim() {
                 <Skyline hood={n.slug} className="block aspect-[3/1] w-full border-b-[3px] border-ink" style={{ background: n.palette[4] }} />
                 <span className="flex flex-col gap-0.5 p-2.5">
                   <span className="font-display text-sm uppercase">{n.name}</span>
-                  <span className="text-xs leading-snug">{n.tagline}</span>
+                  <span className="hidden text-xs leading-snug sm:block">{n.tagline}</span>
                 </span>
                 {slug === n.slug && <span aria-hidden className="absolute right-1.5 top-1.5 grid h-6 w-6 place-items-center rounded-full border-2 border-ink bg-sun"><Check size={14} /></span>}
               </label>
@@ -172,13 +172,13 @@ export default function Claim() {
 
         {!copying && <fieldset>
           <legend className="t-label mb-3 text-sm">3. Pick a starting point</legend>
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
             {TEMPLATES.map((t) => (
-              <label key={t.id} className={`card relative flex min-h-11 cursor-pointer flex-col gap-2 p-3 transition-transform duration-150 hover:-translate-y-0.5 active:translate-y-0.5 has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 ${tpl === t.id ? 'bg-sun ring-4 ring-ink ring-offset-2 ring-offset-paper' : ''}`}>
+              <label key={t.id} className={`card relative flex min-h-11 cursor-pointer flex-col gap-1.5 p-2.5 sm:gap-2 sm:p-3 transition-transform duration-150 hover:-translate-y-0.5 active:translate-y-0.5 has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 ${tpl === t.id ? 'bg-sun ring-4 ring-ink ring-offset-2 ring-offset-paper' : ''}`}>
                 <input type="radio" name="template" value={t.id} checked={tpl === t.id} onChange={() => setTpl(t.id)} className="sr-only" />
                 <TemplateSketch id={t.id} colors={hood.palette} />
                 <span className="font-display uppercase">{t.label}</span>
-                <span className="text-sm">{t.description}</span>
+                <span className="line-clamp-3 text-xs sm:text-sm">{t.description}</span>
                 {tpl === t.id && <span aria-hidden className="absolute right-1.5 top-1.5 grid h-6 w-6 place-items-center rounded-full border-2 border-ink bg-white"><Check size={14} /></span>}
               </label>
             ))}
@@ -195,7 +195,7 @@ export default function Claim() {
         </div>
       </form>
 
-      <aside aria-label="Address preview" className="lg:sticky lg:top-20">
+      <aside aria-label="Address preview" className="hidden lg:sticky lg:top-20 lg:block">
         <div className={`hood-${slug} card-lg overflow-hidden`} style={{ background: hood.palette[4] }}>
           <Skyline hood={slug} className="block aspect-[3/1] w-full border-b-[3px] border-ink" />
           <div className="p-4">

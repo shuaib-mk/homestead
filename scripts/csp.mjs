@@ -10,6 +10,7 @@ import { chromium } from 'playwright'
 import { spawn } from 'node:child_process'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
+import { skipTour } from './no-tour.mjs'
 
 const vercel = JSON.parse(fs.readFileSync(new URL('../vercel.json', import.meta.url), 'utf8'))
 const policy = Object.fromEntries(vercel.headers.flatMap((h) => h.headers.map(({ key, value }) => [key.toLowerCase(), value])))
@@ -18,7 +19,7 @@ console.log('style-src:', /style-src [^;]*/.exec(policy['content-security-policy
 const srv = spawn('npx', ['vite', 'preview', '--port', '4177'], { stdio: 'ignore' })
 await new Promise((r) => setTimeout(r, 3000))
 const B = 'http://localhost:4177'
-const b = await chromium.launch()
+const b = skipTour(await chromium.launch())
 const violations = []; const errs = []
 const watch = (p, tag) => {
   p.on('console', (m) => {

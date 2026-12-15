@@ -148,3 +148,9 @@ As a judge or a new contributor I want to see how Kiro was used from inside the 
 - AC-R2: The exported HTML, the builder preview and the public page render the page content the same way.
 - AC-R3: Entry bundle stays under 160 kB gzip and total JS under 290 kB gzip.
 - AC-R4: The 404 offers Claim and Explore actions; empty states point to a next action.
+
+## Visual round 2
+- AC-V2-1: A first-run tour appears once per browser, can be skipped with a button or Escape, and does not return.
+- AC-V2-2: Explore filters by neighbourhood and text and sorts by newest, most visited or most signed; the state is in the URL and an empty result says what to do next.
+- AC-V2-3: On a phone the block editor opens as a modal sheet with a focus trap; Escape closes it.
+- AC-V2-4: Export offers HTML, zip, JSON backup, text-only and box views without removing the one-click HTML export.

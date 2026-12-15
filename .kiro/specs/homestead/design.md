@@ -132,3 +132,7 @@ Visual language: retro-modern, chunky borders, hard shadows, Silkscreen for labe
 - Client: `Repo.rotateEditKey` (localRepo re-hashes in the store; supabaseRepo calls the RPC with the current token and the hash of a fresh one, then saves the new token). UI in `OwnershipPanel` with an inline confirmation. The panel is already a lazy chunk.
 - Theme colours stay `style={{}}` props: React writes them through the CSSOM, which the CSP permits, so `style-src` has no `'unsafe-inline'`. `scripts/csp.mjs` is the proof.
 - Upgrade path to Supabase Auth (`owner_id = auth.uid()` plus RLS in place of the token functions) is in `SECURITY.md` section 9. Not built.
+
+## Visual round 2
+- `src/lib/explore.ts` holds parse, filter, sort and describe as pure functions; `Explore.tsx` reads and writes `?hood=&q=&sort=`.
+- Builder: `Tour` (lazy), `InsertPoint` rows inside `BlockList`, draggable palette items, `blk-tools` toolbar rendered by `HomesteadView` through a `tools` prop only in the preview, `useFocusTrap` and `useMedia` for the phone sheet, `ExportMenu` beside the export button.

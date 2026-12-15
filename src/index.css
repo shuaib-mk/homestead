@@ -241,14 +241,22 @@ a.hs-link:active { transform: translate(2px, 2px); box-shadow: none; }
 /* Builder: selected block outline in the preview, toast, bottom sheet */
 .hs-page [data-selected="true"] { outline: 4px dashed var(--color-brick); outline-offset: 5px; }
 :root[data-contrast="high"] .hs-page [data-selected="true"] { outline-color: #000; }
+/* Builder preview: per-block toolbar, shown on hover, keyboard focus, and always for the selected block (touch has no hover). */
+.hs-page .blk { position: relative; }
+.hs-page .blk-tools { position: absolute; top: -1.4rem; right: .25rem; z-index: 5; display: flex; gap: .25rem; opacity: 0; pointer-events: none; transition: opacity 150ms ease, transform 150ms ease; transform: translateY(4px); }
+.hs-page .blk:hover > .blk-tools, .hs-page .blk:focus-within > .blk-tools, .hs-page .blk[data-selected="true"] > .blk-tools { opacity: 1; pointer-events: auto; transform: none; }
+:root[data-motion="reduce"] .hs-page .blk-tools { transition: none; }
+@media (prefers-reduced-motion: reduce) { .hs-page .blk-tools { transition: none; } }
 @keyframes toast-in { from { opacity: 0; transform: translate(-50%, 14px) scale(.94); } to { opacity: 1; transform: translate(-50%, 0) scale(1); } }
 @keyframes sheet-in { from { opacity: 0; transform: translateY(28px); } to { opacity: 1; transform: none; } }
 @keyframes live-pop { 0% { transform: scale(1); } 40% { transform: scale(1.18) rotate(-4deg); } 100% { transform: scale(1); } }
 .anim-toast { animation: toast-in 240ms var(--ease-snap) both; }
 .anim-sheet { animation: sheet-in 260ms var(--ease-snap) both; }
+.anim-fade { animation: fade-in 200ms ease both; }
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
 .anim-live { animation: live-pop 420ms var(--ease-snap) both; }
 .hs-toast { position: fixed; left: 50%; transform: translateX(-50%); z-index: 40; display: inline-flex; align-items: center; gap: .5rem; max-width: calc(100vw - 2rem); padding: .6rem 1rem; font-family: var(--font-display); font-size: .8rem; text-transform: uppercase; background: var(--color-ink); color: var(--color-paper); border: 3px solid var(--color-ink); border-radius: var(--radius-chunk); box-shadow: var(--shadow-hard-sm); }
-:root[data-motion="reduce"] .anim-live, :root[data-motion="reduce"] .anim-toast, :root[data-motion="reduce"] .anim-sheet { animation: none; }
+:root[data-motion="reduce"] .anim-live, :root[data-motion="reduce"] .anim-toast, :root[data-motion="reduce"] .anim-sheet, :root[data-motion="reduce"] .anim-fade { animation: none; }
 
 /* ---- v3 visual pass ---- */
 /* Paper grain on the page background: two faint dot layers, no images. Sections with their own colour sit on top. */

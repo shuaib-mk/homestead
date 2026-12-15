@@ -63,3 +63,8 @@ No Supabase project, credentials or MCP exist in this sandbox. All SQL runs on P
 - **Open, not fixable without identities:** an anonymous script can use up a neighbourhood's claim quota (30 per 10 minutes, 300 per day) and block honest claims; view counts undercount busy pages. Documented in `SECURITY.md` section 7.
 - **Not run:** the migration on a database that already holds real pages (only PGlite with a few test rows), rotation over a real flaky network, and the oversized-row path on Supabase.
 - Still open after that migration: per-person limits (claim quota can be exhausted by a script), Supabase Auth, everything in section 1 that needs a live project. See `SECURITY.md` section 7.
+- Palette drag-and-drop is only exercised with synthetic events (see QA.md). On a long palette the drop target can be out of view; auto-scroll during a native drag is the browser's behaviour and was not tested. Touch has no native drag; phones use the Insert rows.
+- Claim page is 2288 px tall at 390 wide, down from 3334. The global footer is 673 px and was not redesigned.
+- Explore search is client side over the published list. With a real database and many pages it needs server paging and a text index; not built.
+- The tour flag is per browser, so a new browser or cleared storage shows it again.
+- Preview toolbar has no delete button on purpose (delete needs the confirm step in the list).
