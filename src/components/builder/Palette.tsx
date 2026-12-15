@@ -24,8 +24,8 @@ function Tile({ t, chip }: { t: BlockType; chip: string }) {
   return (
     <>
       <span aria-hidden className={`grid size-8 shrink-0 place-items-center rounded-md border-2 border-ink ${chip} transition-transform duration-150 group-hover:-rotate-6`}><Icon size={17} /></span>
-      <span className="min-w-0 flex-1 leading-tight [overflow-wrap:anywhere]">{name}</span>
-      <Plus aria-hidden size={16} className="shrink-0 opacity-50 transition-transform duration-150 group-hover:rotate-90 group-hover:opacity-100" />
+      <span className="min-w-0 flex-1 hyphens-auto leading-tight [overflow-wrap:anywhere]">{name}</span>
+      <Plus aria-hidden size={16} className="shrink-0 max-[420px]:hidden opacity-50 transition-transform duration-150 group-hover:rotate-90 group-hover:opacity-100" />
     </>
   )
 }

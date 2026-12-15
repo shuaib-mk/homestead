@@ -1,5 +1,6 @@
 // Layout checker. Visits every route and key state at many viewport sizes and flags layout defects.
-//   node scripts/layout.mjs [--widths 390,1440] [--modes normal,landscape,reduced,contrast,zoom] [--out docs/layout-report] [--no-fail]
+//   node scripts/layout.mjs [--ci] [--widths 390,1440] [--modes normal,landscape,reduced,contrast,zoom] [--out docs/layout-report] [--no-fail]
+// --ci is the fast subset (widths 320,390,540,1440 plus 844x390 landscape, about 5 minutes); the default is the full pass (about 20 minutes).
 // Run after `npm run build`. Deterministic: animations and transitions off, fonts awaited, Math.random seeded, fixed demo data.
 // Per page it flags: horizontal page overflow, elements partly outside the viewport horizontally, overlapping text or art,
 // text clipped by overflow hidden, touch targets under 44px, and SVG shapes cut by the viewBox edge.
@@ -7,13 +8,15 @@
 // uses the same attribute on the svg or the shape. Exit code is 1 when anything is flagged.
 import { chromium } from 'playwright'
 import { spawn } from 'node:child_process'
-import { mkdirSync, writeFileSync } from 'node:fs'
+import { mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { skipTour } from './no-tour.mjs'
 
 const arg = (n, d) => { const i = process.argv.indexOf(`--${n}`); return i > 0 ? process.argv[i + 1] : d }
-const WIDTHS = (arg('widths', '320,360,390,430,540,640,768,820,1024,1280,1440,1920')).split(',').map(Number)
-const MODES = arg('modes', 'normal,landscape,reduced,contrast,zoom').split(',')
+const CI = process.argv.includes('--ci')
+const WIDTHS = (arg('widths', CI ? '320,390,540,1440' : '320,360,390,430,540,640,768,820,1024,1280,1440,1920')).split(',').map(Number)
+const MODES = arg('modes', CI ? 'normal,landscape' : 'normal,landscape,reduced,contrast,zoom').split(',')
+const JOBS = Number(arg('jobs', 4))
 const OUT = arg('out', 'docs/layout-report')
 const PORT = 4189
 const B = `http://localhost:${PORT}`
@@ -265,7 +268,7 @@ const counts = new Map()
 async function settle(p) {
   await p.waitForLoadState('networkidle').catch(() => {})
   await p.evaluate(() => document.fonts.ready)
-  await p.waitForTimeout(350)
+  await p.waitForTimeout(200)
 }
 async function check(p, vp, state) {
   await settle(p)
@@ -282,10 +285,10 @@ async function attempt(vp, state, fn) {
 }
 
 try {
-  for (const vp of viewports) {
+  const visit = async (vp) => {
     console.log(`viewport ${vp.id}`)
     const mk = (browser) => browser.newContext({ viewport: { width: vp.w, height: vp.h }, bypassCSP: true, ...vp.opts })
-    const ctx = await mk(b); await ctx.addInitScript(INIT)
+    const ctx = await mk(b); await ctx.addInitScript(INIT); await ctx.route('**://images.invalid/**', (r) => r.abort())
     const p = await ctx.newPage()
     const go = async (u) => { await p.goto(B + u) }
     const at = (state, u, prep) => attempt(vp, state, async () => { if (u) await go(u); if (prep) await prep(); await check(p, vp, state) })
@@ -357,13 +360,13 @@ try {
     await attempt(vp, 'exported hostile html', async () => {
       await p.goto(B + `/build/soho/${MARK}`); await p.getByTestId('preview-frame').waitFor().catch(() => p.waitForTimeout(500))
       const [dl] = await Promise.all([p.waitForEvent('download'), p.getByRole('button', { name: 'Export my page' }).click()])
-      const file = resolve(`${OUT}-export.html`); mkdirSync(dirname(file), { recursive: true }); await dl.saveAs(file)
-      await p.goto('file://' + file); await check(p, vp, 'exported hostile html')
+      const file = resolve(`${OUT}-export-${vp.id.replace(/\W+/g, '_')}.html`); mkdirSync(dirname(file), { recursive: true }); await dl.saveAs(file)
+      await p.goto('file://' + file); await check(p, vp, 'exported hostile html'); rmSync(file, { force: true })
     })
     await ctx.close()
 
     // First-run tour needs a profile that has not seen it
-    const tctx = await mk(raw); await tctx.addInitScript(INIT); const tp = await tctx.newPage()
+    const tctx = await mk(raw); await tctx.addInitScript(INIT); await tctx.route('**://images.invalid/**', (r) => r.abort()); const tp = await tctx.newPage()
     await attempt(vp, 'builder tour', async () => {
       await tp.goto(B + '/new'); await tp.getByLabel('2. Choose a name').fill('layout-tour'); await tp.getByText(/is free/).waitFor()
       await tp.getByRole('button', { name: 'Claim this address' }).click(); await tp.waitForURL(/\/build\//, { timeout: 8000 }); await tp.getByTestId('tour').waitFor()
@@ -371,6 +374,9 @@ try {
     })
     await tctx.close()
   }
+  // Viewports are independent, so a small pool of them runs at once (--jobs, default 4). The report is sorted afterwards.
+  const queue = [...viewports]
+  await Promise.all(Array.from({ length: Math.min(JOBS, queue.length) }, async () => { for (let vp; (vp = queue.shift()); ) await visit(vp) }))
 } finally { await b.close(); await raw.close(); srv.kill() }
 
 // Report, deterministic ordering and no timestamps

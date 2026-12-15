@@ -122,7 +122,7 @@ export default function Explore() {
     </header>
     <section className="mx-auto max-w-6xl px-4 py-10">
       <h2 className="sr-only">Neighbourhoods</h2>
-      <ul className="-mx-4 flex snap-x gap-4 overflow-x-auto px-4 pb-4 lg:mx-0 lg:grid lg:grid-cols-6 lg:overflow-visible lg:px-0">
+      <ul className="-mx-4 flex snap-x scroll-px-4 gap-4 overflow-x-auto px-4 pb-4 lg:mx-0 lg:grid lg:grid-cols-6 lg:overflow-visible lg:px-0">
         {NEIGHBOURHOODS.map((n) => {
           const on = active?.slug === n.slug
           return (
