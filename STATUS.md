@@ -2,6 +2,9 @@
 
 Live at https://homesteadd.vercel.app (demo mode, runs on `main`). The repo is public (MIT). The seven-branch backlog is stacked locally, not yet merged: `chore/foundations-ci` > `feat/builder-improvements` > `feat/new-blocks` > `feat/community` > `feat/export-ownership` > `feat/a11y-craft` > `docs/demo-polish`. The final branch has the full rerun in `QA.md`: 177 Vitest tests, 107 migration checks, 0 axe violations (32 page states), 18 visual baselines, entry bundle 153.5 of 160 kB gzip, four browser scripts with zero console errors at 390 and 1440.
 
+## Redesign (stacked: feat/redesign-foundations > front-doors > builder > public-polish-docs)
+Type scale and tokens, inline SVG art, new shell, redesigned Landing/Explore/Claim, compact builder bar with grouped palette and mobile bottom tab bar, public page chrome (breadcrumb, sign posts, tidy footer with claim CTA), illustrated 404, restyled error log and Built with Kiro. Final numbers: 181 Vitest tests, 138 migration checks, 0 axe violations (32 page states), entry 119.5 of 160 kB, total JS 286.1 of 290 kB, CSS 12.3 of 20 kB. Cut: inline insertion points between canvas blocks, hover toolbar on canvas blocks, palette drag affordance.
+
 ## Done
 - Kiro specs, steering, hook; scaffold; data and repo layers (local and Supabase); migrations.
 - Landing, Explore, Claim, public page, guestbook, hit counter, webring, 404.

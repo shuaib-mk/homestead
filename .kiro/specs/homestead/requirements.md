@@ -142,3 +142,9 @@ As a judge or a new contributor I want to see how Kiro was used from inside the 
 - AC3: `a11y.mjs` (closed and fully open), `visual.mjs` (new baselines at 390 and 1440) and `e2e-public.mjs` cover the page.
 - AC4: README holds a 60-second demo script, a Mermaid architecture diagram, the full feature list and a screenshot strip made from real frames. It says plainly that the strip is a still image.
 - AC5: STATUS.md has a Built / Not built table, BLOCKERS.md lists every open limit by branch, QA.md records a full rerun with numbers, and every task in `tasks.md` is ticked.
+
+## Redesign
+- AC-R1: Every screen is usable and visually checked at 390 and 1440 px, with zero axe violations and zero console errors.
+- AC-R2: The exported HTML, the builder preview and the public page render the page content the same way.
+- AC-R3: Entry bundle stays under 160 kB gzip and total JS under 290 kB gzip.
+- AC-R4: The 404 offers Claim and Explore actions; empty states point to a next action.

@@ -25,22 +25,22 @@ const label = 'sr-only lg:not-sr-only'
 export default function BuilderBar(p: Props) {
   return (
     <div className="border-b-4 border-ink bg-white" data-testid="builder-bar">
-      <div className="mx-auto flex max-w-[1500px] items-center gap-1.5 px-3 py-0.5 sm:gap-2">
-        <div className="flex min-w-0 flex-1 items-center gap-2">
-          <div className="min-w-0 leading-tight">
-            <h1 className="truncate font-display text-[.8rem] uppercase sm:text-sm"><span className="sr-only lg:not-sr-only">Building </span><span className="rounded-sm bg-sun px-1.5 py-0.5">{p.publicPath}</span></h1>
+      <div className="mx-auto flex max-w-[1500px] flex-wrap items-center gap-x-1.5 gap-y-0 sm:flex-nowrap px-3 py-0.5 sm:gap-2">
+        <div className="contents sm:block sm:min-w-0 sm:flex-1">
+          <h1 title={p.publicPath} className="min-w-0 flex-1 truncate font-display text-[.8rem] uppercase leading-tight sm:text-sm"><span className="sr-only lg:not-sr-only">Building </span><span className="rounded-sm bg-sun px-1.5 py-0.5">{p.publicPath}</span></h1>
+          <div className="order-last flex basis-full items-center gap-2 sm:order-none sm:basis-auto">
+            <span className={`chip shrink-0 !min-h-0 !py-0 ${p.justPublished ? 'anim-live' : ''} ${p.published ? 'bg-moss text-ink' : 'bg-neutral-200'}`} data-testid="publish-state">
+              {p.published ? <Globe aria-hidden size={14} /> : <EyeOff aria-hidden size={14} />}
+              {p.published ? 'Published' : 'Draft'}
+            </span>
             <SaveStatus state={p.save} onRetry={p.onRetry} compact />
           </div>
-          <span className={`chip !hidden shrink-0 sm:!inline-flex ${p.justPublished ? 'anim-live' : ''} ${p.published ? 'bg-moss text-ink' : 'bg-neutral-200'}`} data-testid="publish-state">
-            {p.published ? <Globe aria-hidden size={14} /> : <EyeOff aria-hidden size={14} />}
-            {p.published ? 'Published' : 'Draft'}
-          </span>
         </div>
         <button type="button" className={sq} onClick={p.onUndo} disabled={!p.undoable} aria-label="Undo" title="Undo (Ctrl+Z)"><Undo2 aria-hidden size={18} /></button>
         <button type="button" className={sq} onClick={p.onRedo} disabled={!p.redoable} aria-label="Redo" title="Redo (Ctrl+Shift+Z)"><Redo2 aria-hidden size={18} /></button>
         <button type="button" className={`${sq} !hidden lg:!inline-flex`} onClick={p.onShortcuts} aria-label="Keyboard shortcuts" title="Keyboard shortcuts (?)"><Keyboard aria-hidden size={18} /></button>
         {p.published && (
-          <Link to={p.publicPath} className="btn btn-paper !hidden !w-11 !px-0 sm:!inline-flex lg:!w-auto lg:!px-3"><ExternalLink aria-hidden size={18} /><span className={label}>View page</span></Link>
+          <Link to={p.publicPath} className="btn btn-paper !w-11 !px-0 lg:!w-auto lg:!px-3"><ExternalLink aria-hidden size={18} /><span className={label}>View page</span></Link>
         )}
         <button type="button" className={`btn ${p.published ? 'btn-paper' : 'btn-brick'} !px-0 !w-11 lg:!w-auto lg:!px-3`} onClick={p.onTogglePublish}>
           {p.published ? <EyeOff aria-hidden size={18} /> : <Globe aria-hidden size={18} />}<span className={label}>{p.published ? 'Unpublish' : 'Publish'}</span>

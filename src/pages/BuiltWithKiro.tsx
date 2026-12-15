@@ -39,16 +39,16 @@ const groups: { id: string; title: string; intro: string; docs: Doc[] }[] = [
 export default function BuiltWithKiro() {
   useMeta('Built with Kiro · Homestead', 'The Kiro specs, steering files and hook this app was built from, shown as plain text.')
   return (
-    <section className="mx-auto max-w-3xl px-4 py-10">
-      <h1 className="text-3xl uppercase sm:text-4xl">Built with Kiro</h1>
-      <p className="mt-2">Homestead was planned and built with Kiro. These are the real files from the repository's <code>.kiro</code> folder, copied into this page when the site was built. Nothing here is edited for display.</p>
+    <section className="mx-auto max-w-3xl px-4 py-10"><div className="hs-crumb-strip mb-4" aria-hidden="true" />
+      <h1 className="t-h1 uppercase">Built with Kiro</h1>
+      <p className="t-prose mt-2">Homestead was planned and built with Kiro. These are the real files from the repository's <code>.kiro</code> folder, copied into this page when the site was built. Nothing here is edited for display.</p>
       <ul className="mt-4 flex flex-wrap gap-3" aria-label="Jump to a section">
         {groups.map((g) => <li key={g.id}><a href={`#${g.id}`} className="btn btn-paper">{g.title}</a></li>)}
         <li><Link to="/" className="btn btn-paper">Home</Link></li>
       </ul>
       {groups.map((g) => (
         <section key={g.id} id={g.id} className="mt-10 scroll-mt-4" aria-labelledby={`${g.id}-h`}>
-          <h2 id={`${g.id}-h`} className="text-2xl uppercase">{g.title}</h2>
+          <h2 id={`${g.id}-h`} className="t-h2 uppercase">{g.title}</h2>
           <p className="mt-1">{g.intro}</p>
           <div className="mt-4 space-y-4">
             {g.docs.map((d) => (

@@ -34,9 +34,10 @@ export default function HomesteadView({ homestead, hood, views, live = false, ex
         )}
         {extras}
         <PageMeta homestead={homestead} views={views} />
-        <p className="pb-2 text-center print:hidden" lang="en" dir="ltr">
-          <Link to="/new" className="hs-pill"><Hammer aria-hidden size={16} /> A Homestead page. Build yours</Link>
-        </p>
+        <footer className="hs-foot print:hidden" lang="en" dir="ltr">
+          <span className="t-label">Made on Homestead</span>
+          <Link to="/new" className="hs-pill"><Hammer aria-hidden size={16} /> Claim your own address</Link>
+        </footer>
       </div>
     </div>
   )

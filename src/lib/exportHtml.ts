@@ -170,7 +170,7 @@ export function exportHtml(o: ExportOptions): string {
     return `<div${w.className ? ` class="${w.className}"` : ''}${style}>${renderBlock(b, o, firstHeaderId)}</div>`
   }).join('\n')
   const empty = homestead.blocks.length === 0 ? '<div class="hs-card bg-white p-6 text-center">This page has no blocks yet.</div>' : ''
-  const sign = `<div class="mx-auto flex max-w-full flex-col items-stretch" aria-label="Address: ${esc(hood.name)}, ${esc(homestead.name)}"><div class="hs-sign" style="background:${esc(hood.palette[3])};color:#fff"><span class="text-xs uppercase opacity-80">Neighbourhood</span><span class="font-display text-xl uppercase @2xl:text-2xl">${esc(hood.name)}</span></div><div class="hs-sign hs-sign-2" style="background:#fff;color:#1a1a1a"><span class="text-xs uppercase opacity-70">Homestead</span><span class="font-display break-all text-lg @2xl:text-xl">/${esc(hood.slug)}/${esc(homestead.name)}</span></div></div>`
+  const sign = `<div class="hs-signs mx-auto flex max-w-full flex-col items-stretch" aria-label="Address: ${esc(hood.name)}, ${esc(homestead.name)}"><div class="hs-sign" style="background:${esc(hood.palette[3])};color:#fff"><span class="text-xs uppercase opacity-80">Neighbourhood</span><span class="font-display text-xl uppercase @2xl:text-2xl">${esc(hood.name)}</span></div><div class="hs-sign hs-sign-2" style="background:#fff;color:#1a1a1a"><span class="text-xs uppercase opacity-70">Homestead</span><span class="font-display break-all text-lg @2xl:text-xl">/${esc(hood.slug)}/${esc(homestead.name)}</span></div></div>`
   const pageCss = styleToCss(pageStyle(hood, homestead.theme) as Record<string, unknown>)
   const title = `${homestead.title} · ${hood.name} · Homestead`
   let body = `${sign}

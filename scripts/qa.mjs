@@ -34,6 +34,14 @@ try {
   await p.getByLabel('2. Choose a name').fill('-bad-'); await p.waitForTimeout(400)
   assert.ok(/hyphen/i.test(await p.locator('#name-help').textContent()))
   await p.getByLabel('2. Choose a name').fill('qa-garage'); await p.waitForTimeout(500)
+  // phone width: compact sign sits next to the name field and echoes the typed name
+  await p.setViewportSize({ width: 390, height: 800 }); await p.waitForTimeout(200)
+  const sign = p.getByTestId('claim-sign-compact')
+  assert.ok(await sign.isVisible(), 'compact sign visible at 390')
+  assert.match(await sign.textContent(), /qa-garage/)
+  assert.equal(await p.locator('ol[aria-label], ol').first().locator('.sr-only').count() > 0, true, 'step labels remain for screen readers')
+  await p.setViewportSize({ width: 1440, height: 900 }); await p.waitForTimeout(200)
+  assert.ok(!(await sign.isVisible()), 'compact sign hidden at 1440')
   await p.getByRole('button', { name: 'Claim this address' }).click()
   await p.waitForURL('**/build/motorcity/qa-garage', { timeout: 6000 })
 
@@ -64,6 +72,12 @@ try {
   assert.equal(await p.getByTestId('publish-state').textContent(), 'Published')
 
   // 5. view public page, counter, guestbook
+  // phone width: publish state and View page stay available in the builder
+  await p.setViewportSize({ width: 390, height: 800 }); await p.waitForTimeout(300)
+  assert.ok(await p.getByTestId('publish-state').isVisible(), 'publish state visible at 390')
+  assert.equal((await p.getByTestId('publish-state').textContent()).trim(), 'Published')
+  assert.ok(await p.getByRole('link', { name: 'View page' }).isVisible(), 'View page visible at 390')
+  await p.setViewportSize({ width: 1440, height: 900 }); await p.waitForTimeout(300)
   await p.getByRole('link', { name: 'View page' }).click(); await p.waitForURL('**/motorcity/qa-garage'); await p.waitForTimeout(900)
   assert.match(await p.title(), /qa-garage's page · MotorCity · Homestead|QA Garage/i)
   const c1 = await digits()

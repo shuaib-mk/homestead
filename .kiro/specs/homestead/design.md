@@ -122,3 +122,6 @@ Repo methods return typed results or throw `RepoError` with a plain-words messag
 - **Built with Kiro**: `pages/BuiltWithKiro.tsx` imports the seven `.kiro` files with Vite's `?raw` suffix, so the text is part of that lazy chunk (about 20 kB gzip) and not the entry. The route `/built-with-kiro` is a single path segment, so it does not collide with `/:neighbourhood/:name`. Each file sits in a `details` with a `pre` that has `tabIndex=0` and an `aria-label` (axe requires scrollable regions to be focusable). The site is built from the repository, so the page always shows the files as they were at that build.
 - **Budget**: the total-JS limit in `scripts/budget.mjs` moved from 260 to 290 kB gzip for this chunk. The entry limit (160 kB) is unchanged.
 - **Screenshot strip**: `scripts/demo-strip.mjs` drives the built app at 390 px and joins five viewport screenshots with `pngjs` into `docs/screenshots/demo-strip.png`. No GIF: no recorder is installed.
+
+## Redesign
+Visual language: retro-modern, chunky borders, hard shadows, Silkscreen for labels and headings on a clamped `.t-*` scale. Art is inline SVG in `src/components/art/`. The public page adds a breadcrumb bar, sign posts under the street sign (`.hs-signs`) and a footer (`.hs-foot`) in `HomesteadView`. Export reuses the same stylesheet so the saved copy matches.

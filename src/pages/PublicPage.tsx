@@ -1,4 +1,4 @@
-import { Check, FileText, Pencil, Share2 } from 'lucide-react'
+import { Check, ChevronRight, FileText, Pencil, Share2 } from 'lucide-react'
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import HomesteadView from '../components/blocks/HomesteadView'
@@ -78,7 +78,7 @@ export default function PublicPage() {
   if (state === 'loading') {
     return (
       <div className="mx-auto grid max-w-2xl gap-4 px-4 py-10" role="status" aria-label="Loading page">
-        <div className="skeleton h-24" /><div className="skeleton h-40" /><div className="skeleton h-32" />
+        <div className="skeleton mx-auto h-20 w-64 max-w-full" /><div className="skeleton h-40" /><div className="skeleton h-24" /><div className="skeleton h-32" />
       </div>
     )
   }
@@ -86,6 +86,11 @@ export default function PublicPage() {
   return (
     <>
       <div className="flex flex-wrap items-center justify-center gap-3 border-b-4 border-ink bg-white px-4 py-2 text-center print:hidden">
+        <nav aria-label="Breadcrumb" className="t-label flex items-center gap-1">
+          <Link to="/explore" className="hs-crumb">Explore</Link><ChevronRight aria-hidden size={14} />
+          <Link to={`/explore?hood=${hood.slug}`} className="hs-crumb">{hood.name}</Link><ChevronRight aria-hidden size={14} />
+          <span aria-current="page" className="break-all">{state.name}</span>
+        </nav>
         {repo.isOwner(state.id) && (
           <Link to={`/build/${state.neighbourhood}/${state.name}`} className="btn btn-paper"><Pencil aria-hidden size={16} /> Back to the builder</Link>
         )}

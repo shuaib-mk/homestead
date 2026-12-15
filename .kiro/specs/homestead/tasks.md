@@ -106,3 +106,10 @@
 - [x] 90. README: 60-second demo script, Mermaid architecture, feature list, screenshot strip, checklist
 - [x] 91. STATUS.md Built / Not built table, consolidated BLOCKERS.md
 - [x] 92. Full rerun of every check; QA.md evidence with numbers; spec files R19, design, tasks 87-92
+
+## Redesign
+- [x] 93. Foundations: type scale, tokens, inline SVG art, new shell
+- [x] 94. Front doors: Landing, Explore, Claim
+- [x] 95. Builder: compact bar, grouped palette, framed canvas, tabbed inspector, mobile bottom bar
+- [x] 96. Public page chrome (breadcrumb, sign posts, footer CTA), illustrated 404, restyled error log and Built with Kiro
+- [x] 97. Regenerated screenshots, before/after strips, visual baselines; README, STATUS, QA, DECISIONS updated

@@ -58,3 +58,9 @@
 - Import restores original block ids when they are safe and unique so a round trip is exact; otherwise ids are regenerated.
 - The bundle budget now counts preloaded chunks as entry code. Without that, Vite moving `repo` into a preloaded chunk would have made the entry look 15 kB smaller than what the browser actually loads.
 - Redesign foundations: headings drop the wide letter-spacing and use clamped sizes (`.t-*` scale) because Silkscreen at large sizes read slowly. Illustration is inline SVG in `src/components/art/` driven by CSS variables, to stay inside the CSP and the 160 kB entry budget. Header is sticky and the wordmark hides below 480px to keep one row.
+
+## Redesign: public polish (feat/redesign-public-polish-docs)
+- The exported HTML shares `index.css` with the app, so public chrome is CSS only (`.hs-signs` sign posts, `.hs-foot`). The export gets the same sign markup; the "Made on Homestead" footer and breadcrumb exist only on the live page, because a saved copy has its own "saved copy" line.
+- The 404 reuses `Mailbox` and `SignPost` art already in the entry bundle, so it costs no new JS. Total JS is 286.1 of 290 kB, so no limits were raised.
+- Cut from the builder redesign for budget and risk: inline insertion points between blocks, hover toolbar on canvas blocks, palette drag affordance.
+- Visual baselines are regenerated from this sandbox; CI-runner baselines still differ, so the visual step stays advisory.
