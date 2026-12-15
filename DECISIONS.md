@@ -57,3 +57,4 @@
 - The backup inside the saved HTML is a JSON data block. That makes the HTML copy importable on its own. The copy still has no executable script.
 - Import restores original block ids when they are safe and unique so a round trip is exact; otherwise ids are regenerated.
 - The bundle budget now counts preloaded chunks as entry code. Without that, Vite moving `repo` into a preloaded chunk would have made the entry look 15 kB smaller than what the browser actually loads.
+- Redesign foundations: headings drop the wide letter-spacing and use clamped sizes (`.t-*` scale) because Silkscreen at large sizes read slowly. Illustration is inline SVG in `src/components/art/` driven by CSS variables, to stay inside the CSP and the 160 kB entry budget. Header is sticky and the wordmark hides below 480px to keep one row.
