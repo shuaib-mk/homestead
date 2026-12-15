@@ -2,14 +2,14 @@ import { lazy, Suspense } from 'react'
 import { Route, Routes } from 'react-router-dom'
 import Shell from './components/Shell'
 import Landing from './pages/Landing'
-import Explore from './pages/Explore'
-import Claim from './pages/Claim'
-import Builder from './pages/Builder'
 import PublicPage from './pages/PublicPage'
 import NotFound from './pages/NotFound'
 import ErrorLog from './pages/ErrorLog'
 
-// Read-only views that few visitors open: separate chunks, outside the entry bundle.
+// Route-level chunks keep the entry bundle (landing, public page, shell) small.
+const Explore = lazy(() => import('./pages/Explore'))
+const Claim = lazy(() => import('./pages/Claim'))
+const Builder = lazy(() => import('./pages/Builder'))
 const TextView = lazy(() => import('./pages/TextView'))
 const BoxView = lazy(() => import('./pages/BoxView'))
 const BuiltWithKiro = lazy(() => import('./pages/BuiltWithKiro'))
@@ -20,11 +20,11 @@ export default function App() {
     <Routes>
       <Route element={<Shell />}>
         <Route path="/" element={<Landing />} />
-        <Route path="/explore" element={<Explore />} />
-        <Route path="/new" element={<Claim />} />
+        <Route path="/explore" element={<Suspense fallback={loading}><Explore /></Suspense>} />
+        <Route path="/new" element={<Suspense fallback={loading}><Claim /></Suspense>} />
         <Route path="/built-with-kiro" element={<Suspense fallback={loading}><BuiltWithKiro /></Suspense>} />
         <Route path="/errors" element={<ErrorLog />} />
-        <Route path="/build/:neighbourhood/:name" element={<Builder />} />
+        <Route path="/build/:neighbourhood/:name" element={<Suspense fallback={loading}><Builder /></Suspense>} />
         <Route path="/:neighbourhood/:name" element={<PublicPage />} />
         <Route path="/:neighbourhood/:name/text" element={<Suspense fallback={loading}><TextView /></Suspense>} />
         <Route path="/:neighbourhood/:name/box" element={<Suspense fallback={loading}><BoxView /></Suspense>} />
