@@ -303,3 +303,5 @@ body { background-image: radial-gradient(rgba(120, 90, 40, .07) .6px, transparen
 
 /* Long unbroken words (names, titles, URLs) wrap instead of stretching their box. */
 .t-display, .t-h1, .t-h2, .t-h3, .t-lead, .t-prose { overflow-wrap: anywhere; }
+/* break-words alone does not shrink min-content inside flex rows; anywhere does. */
+.break-words { overflow-wrap: anywhere; }

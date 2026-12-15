@@ -33,7 +33,7 @@ export function SafeImg({ url, alt, className, compact }: { url: string; alt: st
   const src = safeImageUrl(url)
   if (!src || failedFor === src) {
     return (
-      <div className={`flex h-full min-h-32 flex-col items-center justify-center gap-2 overflow-auto bg-neutral-100 p-2 text-center text-sm [overflow-wrap:anywhere] @sm:p-4 text-neutral-700 ${className ?? ''}`} role="img" aria-label={alt || 'Image unavailable'}>
+      <div className={`flex h-full ${compact ? "" : "min-h-32"} flex-col items-center justify-center gap-2 overflow-auto bg-neutral-100 p-2 text-center text-sm [overflow-wrap:anywhere] @sm:p-4 text-neutral-700 ${className ?? ''}`} role="img" aria-label={alt || 'Image unavailable'}>
         <ImageOff aria-hidden size={28} />
         <span className={compact ? 'sr-only' : undefined}>{src ? 'This image could not be loaded.' : 'No image yet.'}</span>
         {src && (

@@ -8,7 +8,7 @@
 import { chromium } from 'playwright'
 import { spawn } from 'node:child_process'
 import { mkdirSync, writeFileSync } from 'node:fs'
-import { dirname } from 'node:path'
+import { dirname, resolve } from 'node:path'
 import { skipTour } from './no-tour.mjs'
 
 const arg = (n, d) => { const i = process.argv.indexOf(`--${n}`); return i > 0 ? process.argv[i + 1] : d }
@@ -342,6 +342,24 @@ try {
       await at('builder theme gallery', null, async () => { await p.getByRole('tab', { name: 'Theme', exact: true }).click() })
       await at('builder preview phone frame', null, async () => { await p.getByRole('button', { name: 'Mobile', exact: true }).click() })
     }
+    // Builder with hostile content on the page the context owns
+    await attempt(vp, 'builder hostile seed', async () => {
+      await p.evaluate(({ blocks, mark, long }) => {
+        const k = 'homestead:v1:homesteads'; const all = JSON.parse(localStorage.getItem(k))
+        for (const h of all) if (h.name === mark) { h.blocks = blocks; h.title = long }
+        localStorage.setItem(k, JSON.stringify(all))
+      }, { blocks: HOSTILE_BLOCKS, mark: MARK, long: LONG })
+    })
+    await at('builder hostile', `/build/soho/${MARK}`, async () => { await p.getByTestId('preview-frame').waitFor().catch(() => p.waitForTimeout(500)) })
+    await at('builder hostile blocks', null, async () => { await tab('Blocks') })
+    await at('builder hostile select block', null, async () => { await p.getByRole('button', { name: /^Open editor for .* block$/ }).nth(4).click(); await p.waitForTimeout(300) })
+    // The exported single HTML file of the hostile page, opened from disk (no app, no network): same checks
+    await attempt(vp, 'exported hostile html', async () => {
+      await p.goto(B + `/build/soho/${MARK}`); await p.getByTestId('preview-frame').waitFor().catch(() => p.waitForTimeout(500))
+      const [dl] = await Promise.all([p.waitForEvent('download'), p.getByRole('button', { name: 'Export my page' }).click()])
+      const file = resolve(`${OUT}-export.html`); mkdirSync(dirname(file), { recursive: true }); await dl.saveAs(file)
+      await p.goto('file://' + file); await check(p, vp, 'exported hostile html')
+    })
     await ctx.close()
 
     // First-run tour needs a profile that has not seen it
