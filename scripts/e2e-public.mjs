@@ -10,7 +10,7 @@ p.on('console', (m) => m.type() === 'error' && !/ERR_(NAME|INTERNET|CONNECTION|T
 p.on('pageerror', (e) => errs.push(String(e)))
 try {
   await p.goto(B + '/'); assert.match(await p.title(), /Homestead/)
-  assert.equal(await p.locator('a[href^="/explore?hood="]').count(), 6)
+  assert.equal(await p.locator('main a[href^="/explore?hood="]').count(), 6)
   // Claim
   await p.getByRole('link', { name: /Claim your address/ }).first().click()
   await p.getByLabel('2. Choose a name').fill('Bad Name'); await p.waitForTimeout(300)

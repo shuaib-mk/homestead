@@ -1,6 +1,7 @@
 import { ArrowRight, Download, Link2, Users } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { Landscape, Skyline } from '../components/art'
 import { NEIGHBOURHOODS, getNeighbourhood } from '../data/neighbourhoods'
 import { SEED_HOMESTEADS } from '../data/seeds'
 import { readableOn } from '../lib/theme'
@@ -45,11 +46,12 @@ export default function Landing() {
 
   return (
     <>
-      <section className="border-b-4 border-ink bg-paper">
-        <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-12 lg:grid-cols-2 lg:py-20">
+      <section className="relative overflow-hidden border-b-4 border-ink bg-sky-tint pat-dots text-ink">
+        <Landscape className="pointer-events-none absolute inset-x-0 bottom-0 h-28 w-full opacity-90 sm:h-40" />
+        <div className="relative mx-auto grid max-w-6xl items-center gap-10 px-4 py-12 lg:grid-cols-2 lg:pt-20 pt-12 pb-36 sm:pb-44 lg:pb-48">
           <div>
             <p className="chip bg-sun">1994 to 2009, and back again</p>
-            <h1 className="mt-4 text-4xl uppercase leading-tight sm:text-5xl">Your first home on the web is back.</h1>
+            <h1 className="t-display mt-4">Your first home on the web is back.</h1>
             <p className="mt-4 text-lg">GeoCities gave millions of people their first home online. In 2009 Yahoo shut it down and those pages vanished. Today every profile looks the same. Homestead brings the personal homepage back, with a guestbook, a hit counter and neighbours down the street.</p>
             <div className="mt-6 flex flex-wrap gap-3">
               <Link to="/new" className="btn btn-brick">Claim your address <ArrowRight aria-hidden size={18} /></Link>
@@ -61,13 +63,13 @@ export default function Landing() {
       </section>
 
       <section className="mx-auto max-w-6xl px-4 py-14" aria-labelledby="hoods">
-        <h2 id="hoods" className="text-2xl uppercase sm:text-3xl">Pick a neighbourhood</h2>
+        <h2 id="hoods" className="t-h2 uppercase">Pick a neighbourhood</h2>
         <p className="mt-1">Six places to settle, each with its own colours and character.</p>
         <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {NEIGHBOURHOODS.map((n) => (
             <li key={n.slug}>
               <Link to={`/explore?hood=${n.slug}`} className="card block h-full overflow-hidden no-underline transition-transform duration-150 hover:-translate-y-0.5 active:translate-y-0.5">
-                <span className="flex h-4">{n.palette.slice(0, 3).map((c) => <span key={c} className="flex-1" style={{ background: c }} />)}</span>
+                <span className={`hood-${n.slug} block border-b-[3px] border-ink`} style={{ background: n.palette[4] }}><Skyline hood={n.slug} className="block aspect-[3/1] w-full" /></span>
                 <span className="block p-4">
                   <span className="block font-display text-lg uppercase">{n.name}</span>
                   <span className="block font-medium">{n.tagline}</span>

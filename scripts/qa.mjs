@@ -28,7 +28,7 @@ try {
 
   // 2. claim in MotorCity (no seeded pages: single-page webring case)
   await p.getByRole('link', { name: /Claim your address/ }).first().click()
-  await p.getByText('MotorCity', { exact: true }).click()
+  await p.locator('main').getByText('MotorCity', { exact: true }).click()
   await p.getByLabel('2. Choose a name').fill('admin'); await p.waitForTimeout(400)
   assert.match(await p.locator('#name-help').textContent(), /reserved|can't|not available/i)
   await p.getByLabel('2. Choose a name').fill('-bad-'); await p.waitForTimeout(400)
@@ -78,7 +78,7 @@ try {
   await p.screenshot({ path: `${out}/published-1440.png`, fullPage: true })
 
   // 6. webring hop in a multi-page ring
-  await p.goto(B + '/new'); await p.getByText('SoHo', { exact: true }).click()
+  await p.goto(B + '/new'); await p.locator('main').getByText('SoHo', { exact: true }).click()
   await p.getByLabel('2. Choose a name').fill('qa-second'); await p.waitForTimeout(500)
   await p.getByRole('button', { name: 'Claim this address' }).click(); await p.waitForURL('**/build/soho/qa-second', { timeout: 6000 })
   await p.goto(B + '/soho/lenses-by-mara'); await p.waitForTimeout(900)

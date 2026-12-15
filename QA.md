@@ -1,5 +1,18 @@
 # QA
 
+## Redesign foundations run (feat/redesign-foundations)
+Demo mode, headless Chromium against `vite preview` with the real CSP.
+
+| Check | Result | Evidence |
+|---|---|---|
+| `npm run build` | PASS | |
+| `node scripts/budget.mjs` | PASS | entry 155.3 kB gzip of 160 (was 153.5) |
+| `npm test` | PASS, 21 files, 177 tests | |
+| `node scripts/migration-test.mjs` | PASS, 138 PASS lines, 0 FAIL | unchanged from baseline |
+| smoke, e2e-public, e2e-builder, qa | PASS, console errors [] | 390 and 1440 |
+| `node scripts/a11y.mjs` | PASS | 32 pages audited, 0 problems |
+| Landing overflow | PASS | scrollWidth 390 at 390, 1440 at 1440 |
+
 ## Builder improvements run (feat/builder-improvements, current)
 Demo mode, headless Chromium via Playwright against `vite preview` with the `vercel.json` headers (real CSP). Run with `bash .agents/run-qa.sh`.
 
