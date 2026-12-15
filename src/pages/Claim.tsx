@@ -1,6 +1,7 @@
 import { Check, Loader2, X } from 'lucide-react'
 import { useEffect, useState, type FormEvent } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
+import { HouseMark, Skyline } from '../components/art'
 import { NEIGHBOURHOODS, getNeighbourhood } from '../data/neighbourhoods'
 import { RepoError, repo } from '../lib/repo'
 import { TEMPLATES, getTemplate, type TemplateId } from '../lib/starter'
@@ -10,10 +11,32 @@ import type { NeighbourhoodSlug } from '../types'
 
 type Avail = { s: 'idle' } | { s: 'checking' } | { s: 'invalid'; error: string } | { s: 'taken' } | { s: 'free' }
 
+/** Tiny wireframe so each starting point is recognisable at a glance. Decorative. */
+function TemplateSketch({ id, colors }: { id: TemplateId; colors: string[] }) {
+  const bar = 'rounded-sm border-2 border-ink'
+  return (
+    <span aria-hidden className="block overflow-hidden rounded-chunk border-2 border-ink bg-white p-1.5">
+      <span className={`${bar} mb-1 block h-4`} style={{ background: colors[0] }} />
+      {id === 'photos' ? (
+        <span className="grid grid-cols-3 gap-1">{[0, 1, 2, 3, 4, 5].map((i) => <span key={i} className={`${bar} block h-5`} style={{ background: colors[i % 3] }} />)}</span>
+      ) : id === 'band' ? (
+        <span className="grid gap-1"><span className={`${bar} block h-3`} style={{ background: colors[1] }} /><span className={`${bar} block h-3 w-2/3`} style={{ background: colors[2] }} /><span className="block h-3 border-y-2 border-dashed border-ink" /></span>
+      ) : id === 'recipe' ? (
+        <span className="grid grid-cols-[2fr_3fr] gap-1"><span className={`${bar} block h-10`} style={{ background: colors[2] }} /><span className="grid gap-1"><span className="block h-2 bg-ink" /><span className="block h-2 bg-ink/40" /><span className="block h-2 bg-ink/40" /></span></span>
+      ) : id === 'project' ? (
+        <span className="grid gap-1"><span className="block h-2 bg-ink" /><span className={`${bar} block h-3 w-1/2`} style={{ background: colors[1] }} /><span className="block h-2 bg-ink/40" /><span className="block h-2 w-3/4 bg-ink/40" /></span>
+      ) : (
+        <span className="grid gap-1"><span className="block h-2 bg-ink" /><span className="block h-2 bg-ink/40" /><span className={`${bar} block h-3`} style={{ background: colors[2] }} /></span>
+      )}
+    </span>
+  )
+}
+
 export default function Claim() {
   useMeta('Claim your address · Homestead', 'Pick a neighbourhood and a name, and claim your own address on Homestead.')
   const navigate = useNavigate()
-  const [slug, setSlug] = useState<NeighbourhoodSlug>('soho')
+  const [params] = useSearchParams()
+  const [slug, setSlug] = useState<NeighbourhoodSlug>(() => getNeighbourhood(params.get('hood') ?? '')?.slug ?? 'soho')
   const [name, setName] = useState('')
   const [avail, setAvail] = useState<Avail>({ s: 'idle' })
   const [tpl, setTpl] = useState<TemplateId>('starter')
@@ -63,36 +86,54 @@ export default function Claim() {
     avail.s === 'checking' ? 'Checking the address book...' : `${3}-${NAME_MAX} characters: lowercase letters, numbers and hyphens.`
   const bad = avail.s === 'invalid' || avail.s === 'taken'
 
-  return (
-    <section className="mx-auto max-w-3xl px-4 py-10">
-      <h1 className="text-3xl uppercase sm:text-4xl">Claim your address</h1>
-      <p className="mt-1">Pick a neighbourhood, pick a name. It takes ten seconds and costs nothing.</p>
+  const steps = [
+    { n: 1, label: 'Neighbourhood', ok: true },
+    { n: 2, label: 'Name', ok: avail.s === 'free' },
+    { n: 3, label: 'Template', ok: avail.s === 'free' },
+  ]
+  const current = avail.s === 'free' ? 3 : name ? 2 : 1
 
-      <form onSubmit={submit} className="mt-8 grid gap-8" noValidate>
+  return (
+    <section className="mx-auto max-w-5xl px-4 py-10">
+      <h1 className="t-h1 uppercase">Claim your address</h1>
+      <p className="t-lead mt-2">Pick a neighbourhood, pick a name. It takes ten seconds and costs nothing.</p>
+
+      <ol className="mt-6 flex items-center gap-2" aria-label="Progress">
+        {steps.map((st, i) => (
+          <li key={st.n} className="flex items-center gap-2" aria-current={current === st.n ? 'step' : undefined}>
+            <span className={`grid h-9 w-9 place-items-center rounded-full border-[3px] border-ink font-display text-sm transition-colors duration-200 ${st.ok && current > st.n ? 'bg-moss' : current === st.n ? 'bg-sun' : 'bg-white'}`}>
+              {st.ok && current > st.n ? <Check aria-hidden size={18} /> : st.n}
+            </span>
+            <span className="t-label hidden sm:inline">{st.label}</span>
+            {i < steps.length - 1 && <span aria-hidden className="h-1 w-6 border-y-2 border-ink bg-ink sm:w-12" />}
+          </li>
+        ))}
+      </ol>
+
+      <div className="mt-8 grid items-start gap-8 lg:grid-cols-[1fr_20rem]">
+      <form onSubmit={submit} className="grid gap-10" noValidate>
         <fieldset>
-          <legend className="mb-3 font-display text-sm uppercase">1. Choose a neighbourhood</legend>
-          <div className="grid gap-3 sm:grid-cols-2">
+          <legend className="t-label mb-3 text-sm">1. Choose a neighbourhood</legend>
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
             {NEIGHBOURHOODS.map((n) => (
-              <label key={n.slug} className={`card relative flex min-h-11 cursor-pointer flex-col gap-1 p-3 transition-transform duration-150 hover:-translate-y-0.5 active:translate-y-0.5 has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 ${slug === n.slug ? 'bg-sun' : ''}`}>
+              <label key={n.slug} className={`card hood-${n.slug} relative flex min-h-11 cursor-pointer flex-col overflow-hidden transition-transform duration-150 hover:-translate-y-0.5 active:translate-y-0.5 has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 ${slug === n.slug ? 'bg-sun ring-4 ring-ink ring-offset-2 ring-offset-paper' : ''}`}>
                 <input type="radio" name="hood" value={n.slug} checked={slug === n.slug} onChange={() => setSlug(n.slug)} className="sr-only" />
-                <span className="flex items-center justify-between gap-2">
-                  <span className="font-display uppercase">{n.name}</span>
-                  <span className="flex gap-1" aria-hidden>
-                    {n.palette.slice(0, 3).map((c) => <span key={c} className="h-4 w-4 rounded-full border-2 border-ink" style={{ background: c }} />)}
-                  </span>
+                <Skyline hood={n.slug} className="block aspect-[3/1] w-full border-b-[3px] border-ink" style={{ background: n.palette[4] }} />
+                <span className="flex flex-col gap-0.5 p-2.5">
+                  <span className="font-display text-sm uppercase">{n.name}</span>
+                  <span className="text-xs leading-snug">{n.tagline}</span>
                 </span>
-                <span className="text-sm">{n.tagline}</span>
-                {slug === n.slug && <Check aria-hidden size={18} className="absolute bottom-2 right-2" />}
+                {slug === n.slug && <span aria-hidden className="absolute right-1.5 top-1.5 grid h-6 w-6 place-items-center rounded-full border-2 border-ink bg-sun"><Check size={14} /></span>}
               </label>
             ))}
           </div>
         </fieldset>
 
         <div>
-          <label htmlFor="name" className="mb-2 block font-display text-sm uppercase">2. Choose a name</label>
+          <label htmlFor="name" className="t-label mb-2 block text-sm">2. Choose a name</label>
           <input id="name" className="field" value={name} onChange={(e) => setName(e.target.value)} autoComplete="off" autoCapitalize="none" spellCheck={false}
-            aria-invalid={bad} aria-describedby="name-help" maxLength={40} />
-          <p id="name-help" role="status" className={`mt-2 flex items-start gap-2 text-sm font-medium ${bad ? 'text-red-700' : avail.s === 'free' ? 'text-emerald-800' : 'text-neutral-700'}`}>
+            aria-invalid={bad} aria-describedby="name-help" maxLength={40} placeholder="your-name" />
+          <p id="name-help" role="status" className={`mt-2 flex items-start gap-2 rounded-chunk border-2 px-3 py-2 text-sm font-medium ${bad ? 'border-red-700 bg-red-50 text-red-800' : avail.s === 'free' ? 'border-emerald-800 bg-emerald-50 text-emerald-900' : 'border-transparent text-neutral-700'}`}>
             {avail.s === 'checking' && <Loader2 aria-hidden size={18} className="mt-0.5 shrink-0 animate-spin" />}
             {avail.s === 'free' && <Check aria-hidden size={18} className="mt-0.5 shrink-0" />}
             {bad && <X aria-hidden size={18} className="mt-0.5 shrink-0" />}
@@ -101,42 +142,59 @@ export default function Claim() {
         </div>
 
         <fieldset>
-          <legend className="mb-3 font-display text-sm uppercase">3. Pick a starting point</legend>
-          <div className="grid gap-3 sm:grid-cols-2">
+          <legend className="t-label mb-3 text-sm">3. Pick a starting point</legend>
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {TEMPLATES.map((t) => (
-              <label key={t.id} className={`card relative flex min-h-11 cursor-pointer flex-col gap-1 p-3 transition-transform duration-150 hover:-translate-y-0.5 active:translate-y-0.5 has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 ${tpl === t.id ? 'bg-sun' : ''}`}>
+              <label key={t.id} className={`card relative flex min-h-11 cursor-pointer flex-col gap-2 p-3 transition-transform duration-150 hover:-translate-y-0.5 active:translate-y-0.5 has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 ${tpl === t.id ? 'bg-sun ring-4 ring-ink ring-offset-2 ring-offset-paper' : ''}`}>
                 <input type="radio" name="template" value={t.id} checked={tpl === t.id} onChange={() => setTpl(t.id)} className="sr-only" />
+                <TemplateSketch id={t.id} colors={hood.palette} />
                 <span className="font-display uppercase">{t.label}</span>
                 <span className="text-sm">{t.description}</span>
-                {tpl === t.id && <Check aria-hidden size={18} className="absolute right-2 top-2" />}
+                {tpl === t.id && <span aria-hidden className="absolute right-1.5 top-1.5 grid h-6 w-6 place-items-center rounded-full border-2 border-ink bg-white"><Check size={14} /></span>}
               </label>
             ))}
           </div>
           <p className="mt-2 text-sm text-neutral-700">You can change everything later in the builder.</p>
         </fieldset>
 
-        <div className="rounded-chunk border-[3px] border-ink p-4 text-center" style={{ background: hood.palette[3], color: '#fff' }}>
-          <p className="text-xs uppercase opacity-80">Your address</p>
-          <p className="break-all font-display text-lg sm:text-2xl">homestead.app/{slug}/{name || 'your-name'}</p>
-        </div>
-
         <div>
           <button type="submit" className="btn btn-brick" disabled={avail.s !== 'free' || busy}>
             {busy ? 'Claiming...' : 'Claim this address'}
           </button>
+          {avail.s !== 'free' && !busy && <p className="mt-2 text-sm text-neutral-700">Choose a free name in step 2 to continue.</p>}
           {error && <p role="alert" className="mt-3 font-medium text-red-700">{error}</p>}
         </div>
       </form>
 
+      <aside aria-label="Address preview" className="lg:sticky lg:top-20">
+        <div className={`hood-${slug} card-lg overflow-hidden`} style={{ background: hood.palette[4] }}>
+          <Skyline hood={slug} className="block aspect-[3/1] w-full border-b-[3px] border-ink" />
+          <div className="p-4">
+            <p className="t-label text-center">Your street sign</p>
+            <div className="relative mx-auto mt-3 max-w-[18rem] pb-8">
+              <div className="rounded-chunk border-[3px] border-ink px-3 py-3 text-center shadow-hard-sm" style={{ background: hood.palette[3], color: '#fff' }}>
+                <p className="text-xs uppercase opacity-80">homestead.app/{slug}/</p>
+                <p className="break-all font-display text-lg leading-tight sm:text-xl">{name || 'your-name'}</p>
+              </div>
+              <span aria-hidden className="absolute bottom-0 left-1/2 h-8 w-3 -translate-x-1/2 border-x-[3px] border-b-[3px] border-ink bg-ink" />
+            </div>
+            <p className="text-center text-sm">{hood.name}: {hood.vibe}</p>
+          </div>
+        </div>
+      </aside>
+      </div>
+
       {done && (
-        <div role="status" className="fixed inset-0 z-50 flex items-center justify-center bg-ink/90 p-6 anim-pop">
-          {Array.from({ length: 36 }, (_, i) => (
-            <span key={i} className="confetti" style={{ left: `${(i * 29) % 100}%`, background: hood.palette[i % 3], animationDelay: `${(i % 9) * 90}ms` }} />
+        <div role="status" className="fixed inset-0 z-50 flex items-center justify-center overflow-hidden bg-ink/90 p-6 anim-pop">
+          {Array.from({ length: 56 }, (_, i) => (
+            <span key={i} className="confetti" style={{ left: `${(i * 37) % 100}%`, background: hood.palette[i % 3], width: `${8 + (i % 4) * 3}px`, height: `${8 + ((i + 1) % 3) * 5}px`, borderRadius: i % 4 === 0 ? '999px' : undefined, border: '2px solid var(--color-ink)', animationDelay: `${(i % 11) * 80}ms` }} />
           ))}
-          <div className="card anim-stamp max-w-md p-8 text-center">
-            <p className="font-display text-sm uppercase">Welcome home</p>
-            <h2 className="my-2 break-all text-2xl uppercase">{done.name}</h2>
-            <p>Your address is yours. Unpacking the starter boxes and opening the builder...</p>
+          <div className="card-lg anim-stamp max-w-md p-8 text-center">
+            <HouseMark className="mx-auto h-16 w-16" />
+            <p className="t-label mt-3">Welcome home</p>
+            <h2 className="t-h1 my-2 break-all uppercase">{done.name}</h2>
+            <p className="font-display text-sm uppercase">/{done.slug}/{done.name}</p>
+            <p className="mt-3">Your address is yours. Unpacking the starter boxes and opening the builder...</p>
           </div>
         </div>
       )}

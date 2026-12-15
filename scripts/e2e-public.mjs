@@ -99,7 +99,7 @@ try {
   await p.goto(B + '/heartland/nana-june'); await p.waitForTimeout(500)
   await p.goto(B + '/explore'); await p.getByRole('button', { name: 'Surprise me' }).click()
   assert.ok(await p.getByText('Travelling...').isVisible()); await p.waitForURL(/\/[a-z]+\/[a-z0-9-]+$/, { timeout: 4000 })
-  await p.goto(B + '/explore?hood=soho'); assert.ok(await p.getByText('Newest in SoHo').isVisible())
+  await p.goto(B + '/explore?hood=soho'); await p.getByText('Newest in SoHo').waitFor(); assert.ok(await p.getByText('Newest in SoHo').isVisible())
   // Spam rule shows an inline message on the guestbook form
   await p.goto(B + '/soho/lenses-by-mara'); await p.waitForTimeout(400)
   await p.evaluate(() => localStorage.removeItem('homestead:v1:lastSign'))
