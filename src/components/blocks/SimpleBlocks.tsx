@@ -26,15 +26,16 @@ export function TextBlock({ block }: { block: Of<'text'> }) {
   )
 }
 
-export function SafeImg({ url, alt, className }: { url: string; alt: string; className?: string }) {
+/** compact drops the sentence in the fallback, for small square tiles (the alt text still labels it). */
+export function SafeImg({ url, alt, className, compact }: { url: string; alt: string; className?: string; compact?: boolean }) {
   const [failedFor, setFailedFor] = useState<string | null>(null)
   const [attempt, setAttempt] = useState(0)
   const src = safeImageUrl(url)
   if (!src || failedFor === src) {
     return (
-      <div className={`flex h-full min-h-32 flex-col items-center justify-center gap-2 bg-neutral-100 p-4 text-center text-sm text-neutral-700 ${className ?? ''}`} role="img" aria-label={alt || 'Image unavailable'}>
+      <div className={`flex h-full ${compact ? "" : "min-h-32"} flex-col items-center justify-center gap-2 overflow-auto bg-neutral-100 p-2 text-center text-sm [overflow-wrap:anywhere] @sm:p-4 text-neutral-700 ${className ?? ''}`} role="img" aria-label={alt || 'Image unavailable'}>
         <ImageOff aria-hidden size={28} />
-        <span>{src ? 'This image could not be loaded.' : 'No image yet.'}</span>
+        <span className={compact ? 'sr-only' : undefined}>{src ? 'This image could not be loaded.' : 'No image yet.'}</span>
         {src && (
           <button type="button" className="btn btn-paper !min-h-11 !px-3 !text-xs" onClick={() => { setFailedFor(null); setAttempt((n) => n + 1) }}>
             <RotateCw aria-hidden size={14} /> Try again
@@ -60,7 +61,7 @@ export function GalleryBlock({ block }: { block: Of<'gallery'> }) {
   return (
     <div className="hs-card grid grid-cols-2 gap-3 bg-white p-3 @2xl:grid-cols-3">
       {images.map((img, i) => (
-        <div key={i} className="aspect-square overflow-hidden rounded-chunk border-[3px] border-ink"><SafeImg url={img.url} alt={img.alt} /></div>
+        <div key={i} className="aspect-square overflow-hidden rounded-chunk border-[3px] border-ink"><SafeImg url={img.url} alt={img.alt} compact /></div>
       ))}
     </div>
   )

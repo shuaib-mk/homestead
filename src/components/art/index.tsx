@@ -59,18 +59,18 @@ const SKY: Record<NeighbourhoodSlug, React.ReactNode> = {
     <rect x="8" y="30" width="60" height="46" fill={a2} {...S} /><path d="M8 30 38 12l30 18" fill={a3} {...S} /><rect x="26" y="48" width="24" height="28" fill="var(--color-ink)" {...S} />
     <rect x="78" y="42" width="14" height="34" fill={a1} {...S} /><rect x="100" y="16" width="16" height="60" fill={a1} {...S} /><path d="M100 28h16M100 40h16" stroke="var(--color-ink)" strokeWidth="3" />
     <path d="M128 76V58c0-6 4-8 10-8h30c8 0 14 8 18 14h20c6 0 8 4 8 8v4z" fill={a3} {...S} />
-    <circle cx="150" cy="76" r="8" fill="var(--color-ink)" /><circle cx="204" cy="76" r="8" fill="var(--color-ink)" />
+    <circle cx="150" cy="69" r="8" fill="var(--color-ink)" /><circle cx="204" cy="69" r="8" fill="var(--color-ink)" />
   </>),
 }
 
 /** Sky details per neighbourhood: they sit behind the skyline, in the top 30 units. Small on purpose. */
 const SKY_EXTRAS: Record<NeighbourhoodSlug, React.ReactNode> = {
   siliconvalley: (<g fill="var(--color-ink)"><rect x="100" y="8" width="4" height="4" className="twinkle" /><rect x="112" y="14" width="4" height="4" className="twinkle t2" /><rect x="224" y="10" width="4" height="4" className="twinkle t3" /></g>),
-  heartland: (<><path d="M16 12h22a6 6 0 0 0 0-12H28a9 9 0 0 0-16 6 6 6 0 0 0 4 6z" fill="#fff" stroke="var(--color-ink)" strokeWidth="2" /></>),
+  heartland: (<g transform="translate(0 6)"><path d="M16 12h22a6 6 0 0 0 0-12H28a9 9 0 0 0-16 6 6 6 0 0 0 4 6z" fill="#fff" stroke="var(--color-ink)" strokeWidth="2" /></g>),
   soho: (<path d="M70 8h40M80 16h20" stroke="var(--color-ink)" strokeWidth="3" opacity=".25" />),
   sunsetstrip: (<><circle cx="34" cy="14" r="8" fill="#ffe3ec" stroke="var(--color-ink)" strokeWidth="2.5" /><g fill="#fff"><rect x="100" y="6" width="3" height="3" className="twinkle" /><rect x="150" y="12" width="3" height="3" className="twinkle t2" /><rect x="212" y="6" width="3" height="3" className="twinkle t3" /></g></>),
   enchantedforest: (<g fill={a1} stroke="var(--color-ink)" strokeWidth="1.5"><circle cx="20" cy="26" r="3" className="twinkle" /><circle cx="140" cy="14" r="3" className="twinkle t2" /><circle cx="228" cy="24" r="3" className="twinkle t3" /></g>),
-  motorcity: (<g fill="#fff" stroke="var(--color-ink)" strokeWidth="2"><circle cx="48" cy="8" r="5" /><circle cx="58" cy="2" r="4" /></g>),
+  motorcity: (<g fill="#fff" stroke="var(--color-ink)" strokeWidth="2"><circle cx="48" cy="12" r="5" /><circle cx="58" cy="6" r="4" /></g>),
 }
 
 /** Street scene for one neighbourhood. Sits on a baseline; stretch with className (w-full). */
@@ -118,14 +118,29 @@ export function Mailbox(p: P) {
   )
 }
 
-/** Sun, cloud and rolling hills. Wide; use as a section backdrop at the bottom of a container. */
+/** Sun, cloud and rolling hills. Wide; use as a section backdrop at the bottom of a container.
+ *  Sun and cloud sit inside the viewBox and the box never crops them (meet, bottom aligned). The hills repeat every 400 units
+ *  in both directions, so wider boxes are filled with more hills instead of stretching or slicing the picture. */
 export function Landscape(p: P) {
+  const tiles = [-3, -2, -1, 0, 1, 2, 3, 4, 5]
+  const hill1 = 'M0 80c40-24 90-24 140 0s100 24 150 0 80-12 110 0'
+  const hill2 = 'M0 102c50-14 110-10 170 4s150 8 230-4'
   return (
-    <Svg viewBox="0 0 400 120" {...p}>
+    <Svg viewBox="0 0 400 120" {...p} preserveAspectRatio="xMidYMax meet">
       <circle cx="320" cy="34" r="20" fill={a1} {...S} />
       <path d="M40 42h56a12 12 0 0 0 0-24 18 18 0 0 0-34-2 14 14 0 0 0-22 26z" fill="#fff" {...S} strokeWidth="2.5" />
-      <path d="M0 120V80c40-24 90-24 140 0s100 24 150 0 80-12 110 4v36z" fill="var(--color-moss)" {...S} />
-      <path d="M0 120v-18c50-14 110-10 170 4s150 8 230-6v20z" fill={a1} {...S} />
+      {tiles.map((k) => (
+        <g key={k} transform={`translate(${k * 400} 0)`}>
+          <path d={`M-1 80H0${hill1.slice(5)}h1V120H-1z`} fill="var(--color-moss)" />
+          <path d={hill1} fill="none" {...S} />
+        </g>
+      ))}
+      {tiles.map((k) => (
+        <g key={`f${k}`} transform={`translate(${k * 400} 0)`}>
+          <path d={`M-1 102H0${hill2.slice(6)}h1V120H-1z`} fill={a1} />
+          <path d={hill2} fill="none" {...S} />
+        </g>
+      ))}
     </Svg>
   )
 }

@@ -68,3 +68,7 @@ No Supabase project, credentials or MCP exist in this sandbox. All SQL runs on P
 - Explore search is client side over the published list. With a real database and many pages it needs server paging and a text index; not built.
 - The tour flag is per browser, so a new browser or cleared storage shows it again.
 - Preview toolbar has no delete button on purpose (delete needs the confirm step in the list).
+
+## UI sweep
+- The `layout.mjs --ci` CI step has not run on a GitHub runner; runner fonts may differ from the sandbox and could surface findings the sandbox does not. The full 19 viewport pass is local only (roughly 20 minutes).
+- Visual baselines in `docs/visual` are from sandbox fonts; the CI visual step stays advisory.

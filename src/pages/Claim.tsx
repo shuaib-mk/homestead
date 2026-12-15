@@ -139,13 +139,13 @@ export default function Claim() {
       <form onSubmit={submit} className="grid gap-10" noValidate>
         <fieldset>
           <legend className="t-label mb-3 text-sm">1. Choose a neighbourhood</legend>
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+          <div className="grid grid-cols-1 gap-3 min-[360px]:grid-cols-2 sm:grid-cols-3">
             {NEIGHBOURHOODS.map((n) => (
               <label key={n.slug} className={`card hood-${n.slug} relative flex min-h-11 cursor-pointer flex-col overflow-hidden transition-transform duration-150 hover:-translate-y-0.5 active:translate-y-0.5 has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 ${slug === n.slug ? 'bg-sun ring-4 ring-ink ring-offset-2 ring-offset-paper' : ''}`}>
                 <input type="radio" name="hood" value={n.slug} checked={slug === n.slug} onChange={() => setSlug(n.slug)} className="sr-only" />
                 <Skyline hood={n.slug} className="block aspect-[3/1] w-full border-b-[3px] border-ink" style={{ background: n.palette[4] }} />
                 <span className="flex flex-col gap-0.5 p-2.5">
-                  <span className="font-display text-sm uppercase">{n.name}</span>
+                  <span className="font-display text-[clamp(.7rem,3vw,.75rem)] uppercase tracking-tighter [overflow-wrap:anywhere]">{n.name}</span>
                   <span className="hidden text-xs leading-snug sm:block">{n.tagline}</span>
                 </span>
                 {slug === n.slug && <span aria-hidden className="absolute right-1.5 top-1.5 grid h-6 w-6 place-items-center rounded-full border-2 border-ink bg-sun"><Check size={14} /></span>}
@@ -178,7 +178,7 @@ export default function Claim() {
                 <input type="radio" name="template" value={t.id} checked={tpl === t.id} onChange={() => setTpl(t.id)} className="sr-only" />
                 <TemplateSketch id={t.id} colors={hood.palette} />
                 <span className="font-display uppercase">{t.label}</span>
-                <span className="line-clamp-3 text-xs sm:text-sm">{t.description}</span>
+                <span className="text-xs sm:text-sm">{t.description}</span>
                 {tpl === t.id && <span aria-hidden className="absolute right-1.5 top-1.5 grid h-6 w-6 place-items-center rounded-full border-2 border-ink bg-white"><Check size={14} /></span>}
               </label>
             ))}

@@ -26,10 +26,10 @@ const label = 'sr-only lg:not-sr-only'
 export default function BuilderBar(p: Props) {
   return (
     <div className="border-b-4 border-ink bg-white" data-testid="builder-bar">
-      <div className="mx-auto flex max-w-[1500px] flex-wrap items-center gap-x-1.5 gap-y-0 sm:flex-nowrap px-3 py-0.5 sm:gap-2">
-        <div className="contents sm:block sm:min-w-0 sm:flex-1">
-          <h1 title={p.publicPath} className="min-w-0 flex-1 truncate font-display text-[.8rem] uppercase leading-tight sm:text-sm"><span className="sr-only lg:not-sr-only">Building </span><span className="rounded-sm bg-sun px-1.5 py-0.5">{p.publicPath}</span></h1>
-          <div className="order-last flex basis-full items-center gap-2 sm:order-none sm:basis-auto">
+      <div className="mx-auto flex max-w-[1500px] flex-wrap items-center gap-x-1 gap-y-0.5 sm:flex-nowrap px-2 py-1 sm:gap-2 sm:px-3 sm:py-0.5">
+        <div className="flex basis-full flex-wrap items-center gap-x-2 sm:block sm:basis-auto sm:min-w-0 sm:flex-1">
+          <h1 title={p.publicPath} className="min-w-0 flex-1 basis-40 font-display text-[.8rem] uppercase leading-tight [overflow-wrap:anywhere] sm:truncate sm:text-sm"><span className="sr-only lg:not-sr-only">Building </span><span className="rounded-sm bg-sun px-1.5 py-0.5">{p.publicPath}</span></h1>
+          <div className="flex shrink-0 items-center gap-2">
             <span className={`chip shrink-0 !min-h-0 !py-0 ${p.justPublished ? 'anim-live' : ''} ${p.published ? 'bg-moss text-ink' : 'bg-neutral-200'}`} data-testid="publish-state">
               {p.published ? <Globe aria-hidden size={14} /> : <EyeOff aria-hidden size={14} />}
               {p.published ? 'Published' : 'Draft'}

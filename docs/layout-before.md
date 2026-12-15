@@ -1,0 +1,1242 @@
+# Layout report
+
+Total findings: 1203
+
+| Viewport | Findings |
+|---|---|
+| 320 | 203 |
+| 360 | 68 |
+| 390 | 49 |
+| 430 | 43 |
+| 540 | 42 |
+| 640 | 34 |
+| 768 | 34 |
+| 820 | 34 |
+| 1024 | 52 |
+| 1280 | 55 |
+| 1440 | 55 |
+| 1920 | 55 |
+| 844x390 landscape | 34 |
+| 390 reduced-motion | 49 |
+| 1440 reduced-motion | 55 |
+| 390 high-contrast | 49 |
+| 1440 high-contrast | 55 |
+| 1280 zoom200 (640px) | 34 |
+| 640 zoom200 (320px) | 203 |
+
+| Kind | Findings |
+|---|---|
+| outside-viewport | 217 |
+| overlap-art-text | 22 |
+| overlap-text | 13 |
+| page-overflow-x | 65 |
+| svg-cut | 19 |
+| text-clipped | 326 |
+| text-truncated | 123 |
+| touch-target | 418 |
+
+## Findings
+
+- [1024] 404 page: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [1024] 404 unknown route: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [1024] builder blocks: **text-clipped** `div.hs-card.flex > p.flex.gap-1 > span.hs-digit` "0123456789" scrollHeight 480 > clientHeight 44
+- [1024] builder blocks: **text-truncated** `button.flex.min-h-11 > span.min-w-0 > span.block.truncate` "This is my little corner of the internet" shows under half: scrollWidth 825, clientWidth 130
+- [1024] builder export menu: **text-clipped** `div.hs-card.flex > p.flex.gap-1 > span.hs-digit` "0123456789" scrollHeight 480 > clientHeight 44
+- [1024] builder export menu: **text-truncated** `button.flex.min-h-11 > span.min-w-0 > span.block.truncate` "This is my little corner of the internet" shows under half: scrollWidth 825, clientWidth 130
+- [1024] builder insert palette: **text-clipped** `div.hs-card.flex > p.flex.gap-1 > span.hs-digit` "0123456789" scrollHeight 480 > clientHeight 44
+- [1024] builder insert palette: **text-truncated** `button.flex.min-h-11 > span.min-w-0 > span.block.truncate` "This is my little corner of the internet" shows under half: scrollWidth 825, clientWidth 130
+- [1024] builder inspector: **text-clipped** `div.hs-card.flex > p.flex.gap-1 > span.hs-digit` "0123456789" scrollHeight 480 > clientHeight 44
+- [1024] builder inspector: **text-truncated** `button.flex.min-h-11 > span.min-w-0 > span.block.truncate` "This is my little corner of the internet" shows under half: scrollWidth 825, clientWidth 130
+- [1024] builder preview phone frame: **text-clipped** `div.bg-paper-2.pat-dots > div.mx-auto.w-full > div.overflow-hidden.bg-white` "NeighbourhoodSoHoHomestead/soho/layout-t" scrollWidth 284 > clientWidth 248
+- [1024] builder preview phone frame: **text-clipped** `div.hs-card.flex > p.flex.gap-1 > span.hs-digit` "0123456789" scrollHeight 480 > clientHeight 44
+- [1024] builder preview phone frame: **text-truncated** `button.flex.min-h-11 > span.min-w-0 > span.block.truncate` "This is my little corner of the internet" shows under half: scrollWidth 825, clientWidth 130
+- [1024] builder theme gallery: **text-clipped** `div.hs-card.flex > p.flex.gap-1 > span.hs-digit` "0123456789" scrollHeight 480 > clientHeight 44
+- [1024] builder theme gallery: **text-truncated** `button.flex.min-h-11 > span.min-w-0 > span.block.truncate` "This is my little corner of the internet" shows under half: scrollWidth 825, clientWidth 130
+- [1024] builder tour: **text-clipped** `div.hs-card.flex > p.flex.gap-1 > span.hs-digit` "0123456789" scrollHeight 480 > clientHeight 44
+- [1024] builder tour: **text-truncated** `button.flex.min-h-11 > span.min-w-0 > span.block.truncate` "This is my little corner of the internet" shows under half: scrollWidth 825, clientWidth 130
+- [1024] builder: **text-clipped** `div.hs-card.flex > p.flex.gap-1 > span.hs-digit` "0123456789" scrollHeight 480 > clientHeight 44
+- [1024] builder: **text-truncated** `button.flex.min-h-11 > span.min-w-0 > span.block.truncate` "This is my little corner of the internet" shows under half: scrollWidth 825, clientWidth 130
+- [1024] built-with-kiro open: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [1024] built-with-kiro: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [1024] claim name free: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [1024] claim name invalid: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [1024] claim name taken: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [1024] claim success: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [1024] claim: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [1024] errors: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [1024] explore empty: **text-clipped** `ul.-mx-4.flex > li.w-52.shrink-0 > button.card.hood-enchantedforest` "EnchantedForest1 page" scrollWidth 171 > clientWidth 146
+- [1024] explore empty: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [1024] explore filtered: **text-clipped** `ul.-mx-4.flex > li.w-52.shrink-0 > button.card.hood-enchantedforest` "EnchantedForest1 page" scrollWidth 171 > clientWidth 146
+- [1024] explore filtered: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [1024] explore: **text-clipped** `ul.-mx-4.flex > li.w-52.shrink-0 > button.card.hood-enchantedforest` "EnchantedForest1 page" scrollWidth 171 > clientWidth 146
+- [1024] explore: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [1024] landing: **overlap-art-text** `div.grid.gap-3 > div.relative.overflow-hidden > p.font-display.text-xl` "The Static Hearts" with div.grid.gap-3 > div.relative.overflow-hidden > svg
+- [1024] landing: **overlap-art-text** `div.grid.gap-3 > p.mx-auto.flex > span.w-7.rounded` "7" with div.relative.mx-auto > div.relative.mx-auto > svg
+- [1024] landing: **overlap-text** `div.card.absolute > div.h-24.p-3 > div.rounded-chunk.border-2` "Tomato season" with div.grid.gap-3 > p.mx-auto.flex > span.w-7.rounded 0
+- [1024] landing: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [1024] public box view: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [1024] public enchantedforest/fern-and-flame: **text-clipped** `div.hs-card.flex > p.flex.gap-1 > span.hs-digit` "0123456789" scrollHeight 480 > clientHeight 44
+- [1024] public enchantedforest/fern-and-flame: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [1024] public heartland/nana-june: **svg-cut** `div.mx-auto.grid > svg > path` "" path cut top in div.hs-page.@container > div.mx-auto.grid > svg
+- [1024] public heartland/nana-june: **text-clipped** `div.hs-card.flex > p.flex.gap-1 > span.hs-digit` "0123456789" scrollHeight 480 > clientHeight 44
+- [1024] public heartland/nana-june: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [1024] public own page: **text-clipped** `div.hs-card.flex > p.flex.gap-1 > span.hs-digit` "0123456789" scrollHeight 480 > clientHeight 44
+- [1024] public own page: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [1024] public siliconvalley/nullpointer: **text-clipped** `div.hs-card.flex > p.flex.gap-1 > span.hs-digit` "0123456789" scrollHeight 480 > clientHeight 44
+- [1024] public siliconvalley/nullpointer: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [1024] public soho/lenses-by-mara: **text-clipped** `div.hs-card.flex > p.flex.gap-1 > span.hs-digit` "0123456789" scrollHeight 480 > clientHeight 44
+- [1024] public soho/lenses-by-mara: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [1024] public sunsetstrip/the-static-hearts: **text-clipped** `div.hs-card.flex > p.flex.gap-1 > span.hs-digit` "0123456789" scrollHeight 480 > clientHeight 44
+- [1024] public sunsetstrip/the-static-hearts: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [1024] public text view: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [1280 zoom200 (640px)] 404 page: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [1280 zoom200 (640px)] 404 unknown route: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [1280 zoom200 (640px)] builder preview phone frame: **text-clipped** `div.hs-card.flex > p.flex.gap-1 > span.hs-digit` "0123456789" scrollHeight 480 > clientHeight 44
+- [1280 zoom200 (640px)] builder preview: **text-clipped** `div.hs-card.flex > p.flex.gap-1 > span.hs-digit` "0123456789" scrollHeight 480 > clientHeight 44
+- [1280 zoom200 (640px)] builder preview: **text-clipped** `span.hs-digit > span.hs-digit-strip > span` "9" cut by div.mx-auto.grid > div.anim-sheet.block > div.overflow-hidden.rounded-chunk
+- [1280 zoom200 (640px)] built-with-kiro open: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [1280 zoom200 (640px)] built-with-kiro: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [1280 zoom200 (640px)] claim name free: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [1280 zoom200 (640px)] claim name invalid: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [1280 zoom200 (640px)] claim name taken: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [1280 zoom200 (640px)] claim success: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [1280 zoom200 (640px)] claim: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [1280 zoom200 (640px)] errors: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [1280 zoom200 (640px)] explore empty: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [1280 zoom200 (640px)] explore filtered: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [1280 zoom200 (640px)] explore: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [1280 zoom200 (640px)] landing: **overlap-art-text** `div.grid.gap-3 > div.relative.overflow-hidden > p.font-display.text-xl` "The Static Hearts" with div.grid.gap-3 > div.relative.overflow-hidden > svg
+- [1280 zoom200 (640px)] landing: **overlap-text** `div.card.absolute > div.h-24.p-3 > div.rounded-chunk.border-2` "Tomato season" with div.grid.gap-3 > p.mx-auto.flex > span.w-7.rounded 0
+- [1280 zoom200 (640px)] landing: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [1280 zoom200 (640px)] public box view: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [1280 zoom200 (640px)] public enchantedforest/fern-and-flame: **text-clipped** `div.hs-card.flex > p.flex.gap-1 > span.hs-digit` "0123456789" scrollHeight 480 > clientHeight 44
+- [1280 zoom200 (640px)] public enchantedforest/fern-and-flame: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [1280 zoom200 (640px)] public heartland/nana-june: **svg-cut** `div.mx-auto.grid > svg > path` "" path cut top in div.hs-page.@container > div.mx-auto.grid > svg
+- [1280 zoom200 (640px)] public heartland/nana-june: **text-clipped** `div.hs-card.flex > p.flex.gap-1 > span.hs-digit` "0123456789" scrollHeight 480 > clientHeight 44
+- [1280 zoom200 (640px)] public heartland/nana-june: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [1280 zoom200 (640px)] public own page: **text-clipped** `div.hs-card.flex > p.flex.gap-1 > span.hs-digit` "0123456789" scrollHeight 480 > clientHeight 44
+- [1280 zoom200 (640px)] public own page: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [1280 zoom200 (640px)] public siliconvalley/nullpointer: **text-clipped** `div.hs-card.flex > p.flex.gap-1 > span.hs-digit` "0123456789" scrollHeight 480 > clientHeight 44
+- [1280 zoom200 (640px)] public siliconvalley/nullpointer: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [1280 zoom200 (640px)] public soho/lenses-by-mara: **text-clipped** `div.hs-card.flex > p.flex.gap-1 > span.hs-digit` "0123456789" scrollHeight 480 > clientHeight 44
+- [1280 zoom200 (640px)] public soho/lenses-by-mara: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [1280 zoom200 (640px)] public sunsetstrip/the-static-hearts: **text-clipped** `div.hs-card.flex > p.flex.gap-1 > span.hs-digit` "0123456789" scrollHeight 480 > clientHeight 44
+- [1280 zoom200 (640px)] public sunsetstrip/the-static-hearts: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [1280 zoom200 (640px)] public text view: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [1280] 404 page: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [1280] 404 unknown route: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [1280] builder blocks: **text-clipped** `div.hs-card.flex > p.flex.gap-1 > span.hs-digit` "0123456789" scrollHeight 480 > clientHeight 44
+- [1280] builder blocks: **text-clipped** `span.hs-digit > span.hs-digit-strip > span` "9" cut by div.mx-auto.grid > div.hidden.min-w-0 > div.overflow-hidden.rounded-chunk
+- [1280] builder blocks: **text-truncated** `button.flex.min-h-11 > span.min-w-0 > span.block.truncate` "This is my little corner of the internet" shows under half: scrollWidth 825, clientWidth 130
+- [1280] builder export menu: **text-clipped** `div.hs-card.flex > p.flex.gap-1 > span.hs-digit` "0123456789" scrollHeight 480 > clientHeight 44
+- [1280] builder export menu: **text-clipped** `span.hs-digit > span.hs-digit-strip > span` "9" cut by div.mx-auto.grid > div.hidden.min-w-0 > div.overflow-hidden.rounded-chunk
+- [1280] builder export menu: **text-truncated** `button.flex.min-h-11 > span.min-w-0 > span.block.truncate` "This is my little corner of the internet" shows under half: scrollWidth 825, clientWidth 130
+- [1280] builder insert palette: **text-clipped** `div.hs-card.flex > p.flex.gap-1 > span.hs-digit` "0123456789" scrollHeight 480 > clientHeight 44
+- [1280] builder insert palette: **text-clipped** `span.hs-digit > span.hs-digit-strip > span` "9" cut by div.mx-auto.grid > div.hidden.min-w-0 > div.overflow-hidden.rounded-chunk
+- [1280] builder insert palette: **text-truncated** `button.flex.min-h-11 > span.min-w-0 > span.block.truncate` "This is my little corner of the internet" shows under half: scrollWidth 825, clientWidth 130
+- [1280] builder inspector: **text-clipped** `div.hs-card.flex > p.flex.gap-1 > span.hs-digit` "0123456789" scrollHeight 480 > clientHeight 44
+- [1280] builder inspector: **text-clipped** `span.hs-digit > span.hs-digit-strip > span` "9" cut by div.mx-auto.grid > div.hidden.min-w-0 > div.overflow-hidden.rounded-chunk
+- [1280] builder inspector: **text-truncated** `button.flex.min-h-11 > span.min-w-0 > span.block.truncate` "This is my little corner of the internet" shows under half: scrollWidth 825, clientWidth 130
+- [1280] builder preview phone frame: **text-clipped** `div.hs-card.flex > p.flex.gap-1 > span.hs-digit` "0123456789" scrollHeight 480 > clientHeight 44
+- [1280] builder preview phone frame: **text-truncated** `button.flex.min-h-11 > span.min-w-0 > span.block.truncate` "This is my little corner of the internet" shows under half: scrollWidth 825, clientWidth 130
+- [1280] builder theme gallery: **text-clipped** `div.hs-card.flex > p.flex.gap-1 > span.hs-digit` "0123456789" scrollHeight 480 > clientHeight 44
+- [1280] builder theme gallery: **text-clipped** `span.hs-digit > span.hs-digit-strip > span` "9" cut by div.mx-auto.grid > div.hidden.min-w-0 > div.overflow-hidden.rounded-chunk
+- [1280] builder theme gallery: **text-truncated** `button.flex.min-h-11 > span.min-w-0 > span.block.truncate` "This is my little corner of the internet" shows under half: scrollWidth 825, clientWidth 130
+- [1280] builder tour: **text-clipped** `div.hs-card.flex > p.flex.gap-1 > span.hs-digit` "0123456789" scrollHeight 480 > clientHeight 44
+- [1280] builder tour: **text-clipped** `span.hs-digit > span.hs-digit-strip > span` "9" cut by div.mx-auto.grid > div.hidden.min-w-0 > div.overflow-hidden.rounded-chunk
+- [1280] builder tour: **text-truncated** `button.flex.min-h-11 > span.min-w-0 > span.block.truncate` "This is my little corner of the internet" shows under half: scrollWidth 825, clientWidth 130
+- [1280] builder: **text-clipped** `div.hs-card.flex > p.flex.gap-1 > span.hs-digit` "0123456789" scrollHeight 480 > clientHeight 44
+- [1280] builder: **text-clipped** `span.hs-digit > span.hs-digit-strip > span` "9" cut by div.mx-auto.grid > div.hidden.min-w-0 > div.overflow-hidden.rounded-chunk
+- [1280] builder: **text-truncated** `button.flex.min-h-11 > span.min-w-0 > span.block.truncate` "This is my little corner of the internet" shows under half: scrollWidth 825, clientWidth 130
+- [1280] built-with-kiro open: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [1280] built-with-kiro: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [1280] claim name free: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [1280] claim name invalid: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [1280] claim name taken: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [1280] claim success: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [1280] claim: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [1280] errors: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [1280] explore empty: **text-clipped** `ul.-mx-4.flex > li.w-52.shrink-0 > button.card.hood-enchantedforest` "EnchantedForest1 page" scrollWidth 171 > clientWidth 167
+- [1280] explore empty: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [1280] explore filtered: **text-clipped** `ul.-mx-4.flex > li.w-52.shrink-0 > button.card.hood-enchantedforest` "EnchantedForest1 page" scrollWidth 171 > clientWidth 167
+- [1280] explore filtered: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [1280] explore: **text-clipped** `ul.-mx-4.flex > li.w-52.shrink-0 > button.card.hood-enchantedforest` "EnchantedForest1 page" scrollWidth 171 > clientWidth 167
+- [1280] explore: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [1280] landing: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [1280] public box view: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [1280] public enchantedforest/fern-and-flame: **text-clipped** `div.hs-card.flex > p.flex.gap-1 > span.hs-digit` "0123456789" scrollHeight 480 > clientHeight 44
+- [1280] public enchantedforest/fern-and-flame: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [1280] public heartland/nana-june: **svg-cut** `div.mx-auto.grid > svg > path` "" path cut top in div.hs-page.@container > div.mx-auto.grid > svg
+- [1280] public heartland/nana-june: **text-clipped** `div.hs-card.flex > p.flex.gap-1 > span.hs-digit` "0123456789" scrollHeight 480 > clientHeight 44
+- [1280] public heartland/nana-june: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [1280] public own page: **text-clipped** `div.hs-card.flex > p.flex.gap-1 > span.hs-digit` "0123456789" scrollHeight 480 > clientHeight 44
+- [1280] public own page: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [1280] public siliconvalley/nullpointer: **text-clipped** `div.hs-card.flex > p.flex.gap-1 > span.hs-digit` "0123456789" scrollHeight 480 > clientHeight 44
+- [1280] public siliconvalley/nullpointer: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [1280] public soho/lenses-by-mara: **text-clipped** `div.hs-card.flex > p.flex.gap-1 > span.hs-digit` "0123456789" scrollHeight 480 > clientHeight 44
+- [1280] public soho/lenses-by-mara: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [1280] public sunsetstrip/the-static-hearts: **text-clipped** `div.hs-card.flex > p.flex.gap-1 > span.hs-digit` "0123456789" scrollHeight 480 > clientHeight 44
+- [1280] public sunsetstrip/the-static-hearts: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [1280] public text view: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [1440 high-contrast] 404 page: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [1440 high-contrast] 404 unknown route: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [1440 high-contrast] builder blocks: **text-clipped** `div.hs-card.flex > p.flex.gap-1 > span.hs-digit` "0123456789" scrollHeight 480 > clientHeight 44
+- [1440 high-contrast] builder blocks: **text-clipped** `span.hs-digit > span.hs-digit-strip > span` "9" cut by div.mx-auto.grid > div.hidden.min-w-0 > div.overflow-hidden.rounded-chunk
+- [1440 high-contrast] builder blocks: **text-truncated** `button.flex.min-h-11 > span.min-w-0 > span.block.truncate` "This is my little corner of the internet" shows under half: scrollWidth 825, clientWidth 130
+- [1440 high-contrast] builder export menu: **text-clipped** `div.hs-card.flex > p.flex.gap-1 > span.hs-digit` "0123456789" scrollHeight 480 > clientHeight 44
+- [1440 high-contrast] builder export menu: **text-clipped** `span.hs-digit > span.hs-digit-strip > span` "9" cut by div.mx-auto.grid > div.hidden.min-w-0 > div.overflow-hidden.rounded-chunk
+- [1440 high-contrast] builder export menu: **text-truncated** `button.flex.min-h-11 > span.min-w-0 > span.block.truncate` "This is my little corner of the internet" shows under half: scrollWidth 825, clientWidth 130
+- [1440 high-contrast] builder insert palette: **text-clipped** `div.hs-card.flex > p.flex.gap-1 > span.hs-digit` "0123456789" scrollHeight 480 > clientHeight 44
+- [1440 high-contrast] builder insert palette: **text-clipped** `span.hs-digit > span.hs-digit-strip > span` "9" cut by div.mx-auto.grid > div.hidden.min-w-0 > div.overflow-hidden.rounded-chunk
+- [1440 high-contrast] builder insert palette: **text-truncated** `button.flex.min-h-11 > span.min-w-0 > span.block.truncate` "This is my little corner of the internet" shows under half: scrollWidth 825, clientWidth 130
+- [1440 high-contrast] builder inspector: **text-clipped** `div.hs-card.flex > p.flex.gap-1 > span.hs-digit` "0123456789" scrollHeight 480 > clientHeight 44
+- [1440 high-contrast] builder inspector: **text-clipped** `span.hs-digit > span.hs-digit-strip > span` "9" cut by div.mx-auto.grid > div.hidden.min-w-0 > div.overflow-hidden.rounded-chunk
+- [1440 high-contrast] builder inspector: **text-truncated** `button.flex.min-h-11 > span.min-w-0 > span.block.truncate` "This is my little corner of the internet" shows under half: scrollWidth 825, clientWidth 130
+- [1440 high-contrast] builder preview phone frame: **text-clipped** `div.hs-card.flex > p.flex.gap-1 > span.hs-digit` "0123456789" scrollHeight 480 > clientHeight 44
+- [1440 high-contrast] builder preview phone frame: **text-truncated** `button.flex.min-h-11 > span.min-w-0 > span.block.truncate` "This is my little corner of the internet" shows under half: scrollWidth 825, clientWidth 130
+- [1440 high-contrast] builder theme gallery: **text-clipped** `div.hs-card.flex > p.flex.gap-1 > span.hs-digit` "0123456789" scrollHeight 480 > clientHeight 44
+- [1440 high-contrast] builder theme gallery: **text-clipped** `span.hs-digit > span.hs-digit-strip > span` "9" cut by div.mx-auto.grid > div.hidden.min-w-0 > div.overflow-hidden.rounded-chunk
+- [1440 high-contrast] builder theme gallery: **text-truncated** `button.flex.min-h-11 > span.min-w-0 > span.block.truncate` "This is my little corner of the internet" shows under half: scrollWidth 825, clientWidth 130
+- [1440 high-contrast] builder tour: **text-clipped** `div.hs-card.flex > p.flex.gap-1 > span.hs-digit` "0123456789" scrollHeight 480 > clientHeight 44
+- [1440 high-contrast] builder tour: **text-clipped** `span.hs-digit > span.hs-digit-strip > span` "9" cut by div.mx-auto.grid > div.hidden.min-w-0 > div.overflow-hidden.rounded-chunk
+- [1440 high-contrast] builder tour: **text-truncated** `button.flex.min-h-11 > span.min-w-0 > span.block.truncate` "This is my little corner of the internet" shows under half: scrollWidth 825, clientWidth 130
+- [1440 high-contrast] builder: **text-clipped** `div.hs-card.flex > p.flex.gap-1 > span.hs-digit` "0123456789" scrollHeight 480 > clientHeight 44
+- [1440 high-contrast] builder: **text-clipped** `span.hs-digit > span.hs-digit-strip > span` "9" cut by div.mx-auto.grid > div.hidden.min-w-0 > div.overflow-hidden.rounded-chunk
+- [1440 high-contrast] builder: **text-truncated** `button.flex.min-h-11 > span.min-w-0 > span.block.truncate` "This is my little corner of the internet" shows under half: scrollWidth 825, clientWidth 130
+- [1440 high-contrast] built-with-kiro open: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [1440 high-contrast] built-with-kiro: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [1440 high-contrast] claim name free: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [1440 high-contrast] claim name invalid: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [1440 high-contrast] claim name taken: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [1440 high-contrast] claim success: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [1440 high-contrast] claim: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [1440 high-contrast] errors: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [1440 high-contrast] explore empty: **text-clipped** `ul.-mx-4.flex > li.w-52.shrink-0 > button.card.hood-enchantedforest` "EnchantedForest1 page" scrollWidth 171 > clientWidth 167
+- [1440 high-contrast] explore empty: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [1440 high-contrast] explore filtered: **text-clipped** `ul.-mx-4.flex > li.w-52.shrink-0 > button.card.hood-enchantedforest` "EnchantedForest1 page" scrollWidth 171 > clientWidth 167
+- [1440 high-contrast] explore filtered: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [1440 high-contrast] explore: **text-clipped** `ul.-mx-4.flex > li.w-52.shrink-0 > button.card.hood-enchantedforest` "EnchantedForest1 page" scrollWidth 171 > clientWidth 167
+- [1440 high-contrast] explore: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [1440 high-contrast] landing: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [1440 high-contrast] public box view: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [1440 high-contrast] public enchantedforest/fern-and-flame: **text-clipped** `div.hs-card.flex > p.flex.gap-1 > span.hs-digit` "0123456789" scrollHeight 480 > clientHeight 44
+- [1440 high-contrast] public enchantedforest/fern-and-flame: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [1440 high-contrast] public heartland/nana-june: **svg-cut** `div.mx-auto.grid > svg > path` "" path cut top in div.hs-page.@container > div.mx-auto.grid > svg
+- [1440 high-contrast] public heartland/nana-june: **text-clipped** `div.hs-card.flex > p.flex.gap-1 > span.hs-digit` "0123456789" scrollHeight 480 > clientHeight 44
+- [1440 high-contrast] public heartland/nana-june: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [1440 high-contrast] public own page: **text-clipped** `div.hs-card.flex > p.flex.gap-1 > span.hs-digit` "0123456789" scrollHeight 480 > clientHeight 44
+- [1440 high-contrast] public own page: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [1440 high-contrast] public siliconvalley/nullpointer: **text-clipped** `div.hs-card.flex > p.flex.gap-1 > span.hs-digit` "0123456789" scrollHeight 480 > clientHeight 44
+- [1440 high-contrast] public siliconvalley/nullpointer: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [1440 high-contrast] public soho/lenses-by-mara: **text-clipped** `div.hs-card.flex > p.flex.gap-1 > span.hs-digit` "0123456789" scrollHeight 480 > clientHeight 44
+- [1440 high-contrast] public soho/lenses-by-mara: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [1440 high-contrast] public sunsetstrip/the-static-hearts: **text-clipped** `div.hs-card.flex > p.flex.gap-1 > span.hs-digit` "0123456789" scrollHeight 480 > clientHeight 44
+- [1440 high-contrast] public sunsetstrip/the-static-hearts: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [1440 high-contrast] public text view: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [1440 reduced-motion] 404 page: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [1440 reduced-motion] 404 unknown route: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [1440 reduced-motion] builder blocks: **text-clipped** `div.hs-card.flex > p.flex.gap-1 > span.hs-digit` "0123456789" scrollHeight 480 > clientHeight 44
+- [1440 reduced-motion] builder blocks: **text-clipped** `span.hs-digit > span.hs-digit-strip > span` "9" cut by div.mx-auto.grid > div.hidden.min-w-0 > div.overflow-hidden.rounded-chunk
+- [1440 reduced-motion] builder blocks: **text-truncated** `button.flex.min-h-11 > span.min-w-0 > span.block.truncate` "This is my little corner of the internet" shows under half: scrollWidth 825, clientWidth 130
+- [1440 reduced-motion] builder export menu: **text-clipped** `div.hs-card.flex > p.flex.gap-1 > span.hs-digit` "0123456789" scrollHeight 480 > clientHeight 44
+- [1440 reduced-motion] builder export menu: **text-clipped** `span.hs-digit > span.hs-digit-strip > span` "9" cut by div.mx-auto.grid > div.hidden.min-w-0 > div.overflow-hidden.rounded-chunk
+- [1440 reduced-motion] builder export menu: **text-truncated** `button.flex.min-h-11 > span.min-w-0 > span.block.truncate` "This is my little corner of the internet" shows under half: scrollWidth 825, clientWidth 130
+- [1440 reduced-motion] builder insert palette: **text-clipped** `div.hs-card.flex > p.flex.gap-1 > span.hs-digit` "0123456789" scrollHeight 480 > clientHeight 44
+- [1440 reduced-motion] builder insert palette: **text-clipped** `span.hs-digit > span.hs-digit-strip > span` "9" cut by div.mx-auto.grid > div.hidden.min-w-0 > div.overflow-hidden.rounded-chunk
+- [1440 reduced-motion] builder insert palette: **text-truncated** `button.flex.min-h-11 > span.min-w-0 > span.block.truncate` "This is my little corner of the internet" shows under half: scrollWidth 825, clientWidth 130
+- [1440 reduced-motion] builder inspector: **text-clipped** `div.hs-card.flex > p.flex.gap-1 > span.hs-digit` "0123456789" scrollHeight 480 > clientHeight 44
+- [1440 reduced-motion] builder inspector: **text-clipped** `span.hs-digit > span.hs-digit-strip > span` "9" cut by div.mx-auto.grid > div.hidden.min-w-0 > div.overflow-hidden.rounded-chunk
+- [1440 reduced-motion] builder inspector: **text-truncated** `button.flex.min-h-11 > span.min-w-0 > span.block.truncate` "This is my little corner of the internet" shows under half: scrollWidth 825, clientWidth 130
+- [1440 reduced-motion] builder preview phone frame: **text-clipped** `div.hs-card.flex > p.flex.gap-1 > span.hs-digit` "0123456789" scrollHeight 480 > clientHeight 44
+- [1440 reduced-motion] builder preview phone frame: **text-truncated** `button.flex.min-h-11 > span.min-w-0 > span.block.truncate` "This is my little corner of the internet" shows under half: scrollWidth 825, clientWidth 130
+- [1440 reduced-motion] builder theme gallery: **text-clipped** `div.hs-card.flex > p.flex.gap-1 > span.hs-digit` "0123456789" scrollHeight 480 > clientHeight 44
+- [1440 reduced-motion] builder theme gallery: **text-clipped** `span.hs-digit > span.hs-digit-strip > span` "9" cut by div.mx-auto.grid > div.hidden.min-w-0 > div.overflow-hidden.rounded-chunk
+- [1440 reduced-motion] builder theme gallery: **text-truncated** `button.flex.min-h-11 > span.min-w-0 > span.block.truncate` "This is my little corner of the internet" shows under half: scrollWidth 825, clientWidth 130
+- [1440 reduced-motion] builder tour: **text-clipped** `div.hs-card.flex > p.flex.gap-1 > span.hs-digit` "0123456789" scrollHeight 480 > clientHeight 44
+- [1440 reduced-motion] builder tour: **text-clipped** `span.hs-digit > span.hs-digit-strip > span` "9" cut by div.mx-auto.grid > div.hidden.min-w-0 > div.overflow-hidden.rounded-chunk
+- [1440 reduced-motion] builder tour: **text-truncated** `button.flex.min-h-11 > span.min-w-0 > span.block.truncate` "This is my little corner of the internet" shows under half: scrollWidth 825, clientWidth 130
+- [1440 reduced-motion] builder: **text-clipped** `div.hs-card.flex > p.flex.gap-1 > span.hs-digit` "0123456789" scrollHeight 480 > clientHeight 44
+- [1440 reduced-motion] builder: **text-clipped** `span.hs-digit > span.hs-digit-strip > span` "9" cut by div.mx-auto.grid > div.hidden.min-w-0 > div.overflow-hidden.rounded-chunk
+- [1440 reduced-motion] builder: **text-truncated** `button.flex.min-h-11 > span.min-w-0 > span.block.truncate` "This is my little corner of the internet" shows under half: scrollWidth 825, clientWidth 130
+- [1440 reduced-motion] built-with-kiro open: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [1440 reduced-motion] built-with-kiro: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [1440 reduced-motion] claim name free: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [1440 reduced-motion] claim name invalid: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [1440 reduced-motion] claim name taken: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [1440 reduced-motion] claim success: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [1440 reduced-motion] claim: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [1440 reduced-motion] errors: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [1440 reduced-motion] explore empty: **text-clipped** `ul.-mx-4.flex > li.w-52.shrink-0 > button.card.hood-enchantedforest` "EnchantedForest1 page" scrollWidth 171 > clientWidth 167
+- [1440 reduced-motion] explore empty: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [1440 reduced-motion] explore filtered: **text-clipped** `ul.-mx-4.flex > li.w-52.shrink-0 > button.card.hood-enchantedforest` "EnchantedForest1 page" scrollWidth 171 > clientWidth 167
+- [1440 reduced-motion] explore filtered: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [1440 reduced-motion] explore: **text-clipped** `ul.-mx-4.flex > li.w-52.shrink-0 > button.card.hood-enchantedforest` "EnchantedForest1 page" scrollWidth 171 > clientWidth 167
+- [1440 reduced-motion] explore: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [1440 reduced-motion] landing: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [1440 reduced-motion] public box view: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [1440 reduced-motion] public enchantedforest/fern-and-flame: **text-clipped** `div.hs-card.flex > p.flex.gap-1 > span.hs-digit` "0123456789" scrollHeight 480 > clientHeight 44
+- [1440 reduced-motion] public enchantedforest/fern-and-flame: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [1440 reduced-motion] public heartland/nana-june: **svg-cut** `div.mx-auto.grid > svg > path` "" path cut top in div.hs-page.@container > div.mx-auto.grid > svg
+- [1440 reduced-motion] public heartland/nana-june: **text-clipped** `div.hs-card.flex > p.flex.gap-1 > span.hs-digit` "0123456789" scrollHeight 480 > clientHeight 44
+- [1440 reduced-motion] public heartland/nana-june: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [1440 reduced-motion] public own page: **text-clipped** `div.hs-card.flex > p.flex.gap-1 > span.hs-digit` "0123456789" scrollHeight 480 > clientHeight 44
+- [1440 reduced-motion] public own page: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [1440 reduced-motion] public siliconvalley/nullpointer: **text-clipped** `div.hs-card.flex > p.flex.gap-1 > span.hs-digit` "0123456789" scrollHeight 480 > clientHeight 44
+- [1440 reduced-motion] public siliconvalley/nullpointer: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [1440 reduced-motion] public soho/lenses-by-mara: **text-clipped** `div.hs-card.flex > p.flex.gap-1 > span.hs-digit` "0123456789" scrollHeight 480 > clientHeight 44
+- [1440 reduced-motion] public soho/lenses-by-mara: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [1440 reduced-motion] public sunsetstrip/the-static-hearts: **text-clipped** `div.hs-card.flex > p.flex.gap-1 > span.hs-digit` "0123456789" scrollHeight 480 > clientHeight 44
+- [1440 reduced-motion] public sunsetstrip/the-static-hearts: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [1440 reduced-motion] public text view: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [1440] 404 page: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [1440] 404 unknown route: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [1440] builder blocks: **text-clipped** `div.hs-card.flex > p.flex.gap-1 > span.hs-digit` "0123456789" scrollHeight 480 > clientHeight 44
+- [1440] builder blocks: **text-clipped** `span.hs-digit > span.hs-digit-strip > span` "9" cut by div.mx-auto.grid > div.hidden.min-w-0 > div.overflow-hidden.rounded-chunk
+- [1440] builder blocks: **text-truncated** `button.flex.min-h-11 > span.min-w-0 > span.block.truncate` "This is my little corner of the internet" shows under half: scrollWidth 825, clientWidth 130
+- [1440] builder export menu: **text-clipped** `div.hs-card.flex > p.flex.gap-1 > span.hs-digit` "0123456789" scrollHeight 480 > clientHeight 44
+- [1440] builder export menu: **text-clipped** `span.hs-digit > span.hs-digit-strip > span` "9" cut by div.mx-auto.grid > div.hidden.min-w-0 > div.overflow-hidden.rounded-chunk
+- [1440] builder export menu: **text-truncated** `button.flex.min-h-11 > span.min-w-0 > span.block.truncate` "This is my little corner of the internet" shows under half: scrollWidth 825, clientWidth 130
+- [1440] builder insert palette: **text-clipped** `div.hs-card.flex > p.flex.gap-1 > span.hs-digit` "0123456789" scrollHeight 480 > clientHeight 44
+- [1440] builder insert palette: **text-clipped** `span.hs-digit > span.hs-digit-strip > span` "9" cut by div.mx-auto.grid > div.hidden.min-w-0 > div.overflow-hidden.rounded-chunk
+- [1440] builder insert palette: **text-truncated** `button.flex.min-h-11 > span.min-w-0 > span.block.truncate` "This is my little corner of the internet" shows under half: scrollWidth 825, clientWidth 130
+- [1440] builder inspector: **text-clipped** `div.hs-card.flex > p.flex.gap-1 > span.hs-digit` "0123456789" scrollHeight 480 > clientHeight 44
+- [1440] builder inspector: **text-clipped** `span.hs-digit > span.hs-digit-strip > span` "9" cut by div.mx-auto.grid > div.hidden.min-w-0 > div.overflow-hidden.rounded-chunk
+- [1440] builder inspector: **text-truncated** `button.flex.min-h-11 > span.min-w-0 > span.block.truncate` "This is my little corner of the internet" shows under half: scrollWidth 825, clientWidth 130
+- [1440] builder preview phone frame: **text-clipped** `div.hs-card.flex > p.flex.gap-1 > span.hs-digit` "0123456789" scrollHeight 480 > clientHeight 44
+- [1440] builder preview phone frame: **text-truncated** `button.flex.min-h-11 > span.min-w-0 > span.block.truncate` "This is my little corner of the internet" shows under half: scrollWidth 825, clientWidth 130
+- [1440] builder theme gallery: **text-clipped** `div.hs-card.flex > p.flex.gap-1 > span.hs-digit` "0123456789" scrollHeight 480 > clientHeight 44
+- [1440] builder theme gallery: **text-clipped** `span.hs-digit > span.hs-digit-strip > span` "9" cut by div.mx-auto.grid > div.hidden.min-w-0 > div.overflow-hidden.rounded-chunk
+- [1440] builder theme gallery: **text-truncated** `button.flex.min-h-11 > span.min-w-0 > span.block.truncate` "This is my little corner of the internet" shows under half: scrollWidth 825, clientWidth 130
+- [1440] builder tour: **text-clipped** `div.hs-card.flex > p.flex.gap-1 > span.hs-digit` "0123456789" scrollHeight 480 > clientHeight 44
+- [1440] builder tour: **text-clipped** `span.hs-digit > span.hs-digit-strip > span` "9" cut by div.mx-auto.grid > div.hidden.min-w-0 > div.overflow-hidden.rounded-chunk
+- [1440] builder tour: **text-truncated** `button.flex.min-h-11 > span.min-w-0 > span.block.truncate` "This is my little corner of the internet" shows under half: scrollWidth 825, clientWidth 130
+- [1440] builder: **text-clipped** `div.hs-card.flex > p.flex.gap-1 > span.hs-digit` "0123456789" scrollHeight 480 > clientHeight 44
+- [1440] builder: **text-clipped** `span.hs-digit > span.hs-digit-strip > span` "9" cut by div.mx-auto.grid > div.hidden.min-w-0 > div.overflow-hidden.rounded-chunk
+- [1440] builder: **text-truncated** `button.flex.min-h-11 > span.min-w-0 > span.block.truncate` "This is my little corner of the internet" shows under half: scrollWidth 825, clientWidth 130
+- [1440] built-with-kiro open: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [1440] built-with-kiro: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [1440] claim name free: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [1440] claim name invalid: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [1440] claim name taken: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [1440] claim success: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [1440] claim: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [1440] errors: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [1440] explore empty: **text-clipped** `ul.-mx-4.flex > li.w-52.shrink-0 > button.card.hood-enchantedforest` "EnchantedForest1 page" scrollWidth 171 > clientWidth 167
+- [1440] explore empty: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [1440] explore filtered: **text-clipped** `ul.-mx-4.flex > li.w-52.shrink-0 > button.card.hood-enchantedforest` "EnchantedForest1 page" scrollWidth 171 > clientWidth 167
+- [1440] explore filtered: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [1440] explore: **text-clipped** `ul.-mx-4.flex > li.w-52.shrink-0 > button.card.hood-enchantedforest` "EnchantedForest1 page" scrollWidth 171 > clientWidth 167
+- [1440] explore: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [1440] landing: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [1440] public box view: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [1440] public enchantedforest/fern-and-flame: **text-clipped** `div.hs-card.flex > p.flex.gap-1 > span.hs-digit` "0123456789" scrollHeight 480 > clientHeight 44
+- [1440] public enchantedforest/fern-and-flame: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [1440] public heartland/nana-june: **svg-cut** `div.mx-auto.grid > svg > path` "" path cut top in div.hs-page.@container > div.mx-auto.grid > svg
+- [1440] public heartland/nana-june: **text-clipped** `div.hs-card.flex > p.flex.gap-1 > span.hs-digit` "0123456789" scrollHeight 480 > clientHeight 44
+- [1440] public heartland/nana-june: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [1440] public own page: **text-clipped** `div.hs-card.flex > p.flex.gap-1 > span.hs-digit` "0123456789" scrollHeight 480 > clientHeight 44
+- [1440] public own page: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [1440] public siliconvalley/nullpointer: **text-clipped** `div.hs-card.flex > p.flex.gap-1 > span.hs-digit` "0123456789" scrollHeight 480 > clientHeight 44
+- [1440] public siliconvalley/nullpointer: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [1440] public soho/lenses-by-mara: **text-clipped** `div.hs-card.flex > p.flex.gap-1 > span.hs-digit` "0123456789" scrollHeight 480 > clientHeight 44
+- [1440] public soho/lenses-by-mara: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [1440] public sunsetstrip/the-static-hearts: **text-clipped** `div.hs-card.flex > p.flex.gap-1 > span.hs-digit` "0123456789" scrollHeight 480 > clientHeight 44
+- [1440] public sunsetstrip/the-static-hearts: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [1440] public text view: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [1920] 404 page: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [1920] 404 unknown route: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [1920] builder blocks: **text-clipped** `div.hs-card.flex > p.flex.gap-1 > span.hs-digit` "0123456789" scrollHeight 480 > clientHeight 44
+- [1920] builder blocks: **text-clipped** `span.hs-digit > span.hs-digit-strip > span` "9" cut by div.mx-auto.grid > div.hidden.min-w-0 > div.overflow-hidden.rounded-chunk
+- [1920] builder blocks: **text-truncated** `button.flex.min-h-11 > span.min-w-0 > span.block.truncate` "This is my little corner of the internet" shows under half: scrollWidth 825, clientWidth 130
+- [1920] builder export menu: **text-clipped** `div.hs-card.flex > p.flex.gap-1 > span.hs-digit` "0123456789" scrollHeight 480 > clientHeight 44
+- [1920] builder export menu: **text-clipped** `span.hs-digit > span.hs-digit-strip > span` "9" cut by div.mx-auto.grid > div.hidden.min-w-0 > div.overflow-hidden.rounded-chunk
+- [1920] builder export menu: **text-truncated** `button.flex.min-h-11 > span.min-w-0 > span.block.truncate` "This is my little corner of the internet" shows under half: scrollWidth 825, clientWidth 130
+- [1920] builder insert palette: **text-clipped** `div.hs-card.flex > p.flex.gap-1 > span.hs-digit` "0123456789" scrollHeight 480 > clientHeight 44
+- [1920] builder insert palette: **text-clipped** `span.hs-digit > span.hs-digit-strip > span` "9" cut by div.mx-auto.grid > div.hidden.min-w-0 > div.overflow-hidden.rounded-chunk
+- [1920] builder insert palette: **text-truncated** `button.flex.min-h-11 > span.min-w-0 > span.block.truncate` "This is my little corner of the internet" shows under half: scrollWidth 825, clientWidth 130
+- [1920] builder inspector: **text-clipped** `div.hs-card.flex > p.flex.gap-1 > span.hs-digit` "0123456789" scrollHeight 480 > clientHeight 44
+- [1920] builder inspector: **text-clipped** `span.hs-digit > span.hs-digit-strip > span` "9" cut by div.mx-auto.grid > div.hidden.min-w-0 > div.overflow-hidden.rounded-chunk
+- [1920] builder inspector: **text-truncated** `button.flex.min-h-11 > span.min-w-0 > span.block.truncate` "This is my little corner of the internet" shows under half: scrollWidth 825, clientWidth 130
+- [1920] builder preview phone frame: **text-clipped** `div.hs-card.flex > p.flex.gap-1 > span.hs-digit` "0123456789" scrollHeight 480 > clientHeight 44
+- [1920] builder preview phone frame: **text-truncated** `button.flex.min-h-11 > span.min-w-0 > span.block.truncate` "This is my little corner of the internet" shows under half: scrollWidth 825, clientWidth 130
+- [1920] builder theme gallery: **text-clipped** `div.hs-card.flex > p.flex.gap-1 > span.hs-digit` "0123456789" scrollHeight 480 > clientHeight 44
+- [1920] builder theme gallery: **text-clipped** `span.hs-digit > span.hs-digit-strip > span` "9" cut by div.mx-auto.grid > div.hidden.min-w-0 > div.overflow-hidden.rounded-chunk
+- [1920] builder theme gallery: **text-truncated** `button.flex.min-h-11 > span.min-w-0 > span.block.truncate` "This is my little corner of the internet" shows under half: scrollWidth 825, clientWidth 130
+- [1920] builder tour: **text-clipped** `div.hs-card.flex > p.flex.gap-1 > span.hs-digit` "0123456789" scrollHeight 480 > clientHeight 44
+- [1920] builder tour: **text-clipped** `span.hs-digit > span.hs-digit-strip > span` "9" cut by div.mx-auto.grid > div.hidden.min-w-0 > div.overflow-hidden.rounded-chunk
+- [1920] builder tour: **text-truncated** `button.flex.min-h-11 > span.min-w-0 > span.block.truncate` "This is my little corner of the internet" shows under half: scrollWidth 825, clientWidth 130
+- [1920] builder: **text-clipped** `div.hs-card.flex > p.flex.gap-1 > span.hs-digit` "0123456789" scrollHeight 480 > clientHeight 44
+- [1920] builder: **text-clipped** `span.hs-digit > span.hs-digit-strip > span` "9" cut by div.mx-auto.grid > div.hidden.min-w-0 > div.overflow-hidden.rounded-chunk
+- [1920] builder: **text-truncated** `button.flex.min-h-11 > span.min-w-0 > span.block.truncate` "This is my little corner of the internet" shows under half: scrollWidth 825, clientWidth 130
+- [1920] built-with-kiro open: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [1920] built-with-kiro: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [1920] claim name free: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [1920] claim name invalid: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [1920] claim name taken: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [1920] claim success: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [1920] claim: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [1920] errors: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [1920] explore empty: **text-clipped** `ul.-mx-4.flex > li.w-52.shrink-0 > button.card.hood-enchantedforest` "EnchantedForest1 page" scrollWidth 171 > clientWidth 167
+- [1920] explore empty: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [1920] explore filtered: **text-clipped** `ul.-mx-4.flex > li.w-52.shrink-0 > button.card.hood-enchantedforest` "EnchantedForest1 page" scrollWidth 171 > clientWidth 167
+- [1920] explore filtered: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [1920] explore: **text-clipped** `ul.-mx-4.flex > li.w-52.shrink-0 > button.card.hood-enchantedforest` "EnchantedForest1 page" scrollWidth 171 > clientWidth 167
+- [1920] explore: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [1920] landing: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [1920] public box view: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [1920] public enchantedforest/fern-and-flame: **text-clipped** `div.hs-card.flex > p.flex.gap-1 > span.hs-digit` "0123456789" scrollHeight 480 > clientHeight 44
+- [1920] public enchantedforest/fern-and-flame: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [1920] public heartland/nana-june: **svg-cut** `div.mx-auto.grid > svg > path` "" path cut top in div.hs-page.@container > div.mx-auto.grid > svg
+- [1920] public heartland/nana-june: **text-clipped** `div.hs-card.flex > p.flex.gap-1 > span.hs-digit` "0123456789" scrollHeight 480 > clientHeight 44
+- [1920] public heartland/nana-june: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [1920] public own page: **text-clipped** `div.hs-card.flex > p.flex.gap-1 > span.hs-digit` "0123456789" scrollHeight 480 > clientHeight 44
+- [1920] public own page: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [1920] public siliconvalley/nullpointer: **text-clipped** `div.hs-card.flex > p.flex.gap-1 > span.hs-digit` "0123456789" scrollHeight 480 > clientHeight 44
+- [1920] public siliconvalley/nullpointer: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [1920] public soho/lenses-by-mara: **text-clipped** `div.hs-card.flex > p.flex.gap-1 > span.hs-digit` "0123456789" scrollHeight 480 > clientHeight 44
+- [1920] public soho/lenses-by-mara: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [1920] public sunsetstrip/the-static-hearts: **text-clipped** `div.hs-card.flex > p.flex.gap-1 > span.hs-digit` "0123456789" scrollHeight 480 > clientHeight 44
+- [1920] public sunsetstrip/the-static-hearts: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [1920] public text view: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [320] 404 page: **outside-viewport** `div.flex.items-center > button.icon-btn > svg` "" left 312 right 332 viewport 320
+- [320] 404 page: **outside-viewport** `div.flex.items-center > div.flex.items-center > button.icon-btn` "High contrast" left 300 right 344 viewport 320
+- [320] 404 page: **page-overflow-x** `html` "" scrollWidth 344 > innerWidth 320
+- [320] 404 page: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [320] 404 unknown route: **outside-viewport** `div.flex.items-center > button.icon-btn > svg` "" left 312 right 332 viewport 320
+- [320] 404 unknown route: **outside-viewport** `div.flex.items-center > div.flex.items-center > button.icon-btn` "High contrast" left 300 right 344 viewport 320
+- [320] 404 unknown route: **page-overflow-x** `html` "" scrollWidth 344 > innerWidth 320
+- [320] 404 unknown route: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [320] builder blocks: **outside-viewport** `div.flex.items-center > button.icon-btn > svg` "" left 312 right 332 viewport 320
+- [320] builder blocks: **outside-viewport** `div.flex.items-center > div.flex.items-center > button.icon-btn` "High contrast" left 300 right 344 viewport 320
+- [320] builder blocks: **page-overflow-x** `html` "" scrollWidth 344 > innerWidth 320
+- [320] builder blocks: **text-truncated** `button.flex.min-h-11 > span.min-w-0 > span.block.truncate` "This is my little corner of the internet" shows under half: scrollWidth 825, clientWidth 106
+- [320] builder edit sheet: **outside-viewport** `div.flex.items-center > button.icon-btn > svg` "" left 312 right 332 viewport 320
+- [320] builder edit sheet: **outside-viewport** `div.flex.items-center > div.flex.items-center > button.icon-btn` "High contrast" left 300 right 344 viewport 320
+- [320] builder edit sheet: **page-overflow-x** `html` "" scrollWidth 344 > innerWidth 320
+- [320] builder edit sheet: **text-truncated** `button.flex.min-h-11 > span.min-w-0 > span.block.truncate` "This is my little corner of the internet" shows under half: scrollWidth 825, clientWidth 106
+- [320] builder export menu: **outside-viewport** `div.anim-pop.absolute > a.flex.min-h-11 > svg` "" left -135 right -117 viewport 320
+- [320] builder export menu: **outside-viewport** `div.anim-pop.absolute > button.flex.min-h-11 > svg` "" left -135 right -117 viewport 320
+- [320] builder export menu: **outside-viewport** `div.flex.items-center > button.icon-btn > svg` "" left 312 right 332 viewport 320
+- [320] builder export menu: **outside-viewport** `div.flex.items-center > div.flex.items-center > button.icon-btn` "High contrast" left 300 right 344 viewport 320
+- [320] builder export menu: **outside-viewport** `div.relative > div.anim-pop.absolute > a.flex.min-h-11` "Print the moving-box label" left -143 right 95 viewport 320
+- [320] builder export menu: **outside-viewport** `div.relative > div.anim-pop.absolute > a.flex.min-h-11` "Text-only version" left -143 right 95 viewport 320
+- [320] builder export menu: **outside-viewport** `div.relative > div.anim-pop.absolute > button.flex.min-h-11` "JSON backup only" left -143 right 95 viewport 320
+- [320] builder export menu: **outside-viewport** `div.relative > div.anim-pop.absolute > button.flex.min-h-11` "One HTML page" left -143 right 95 viewport 320
+- [320] builder export menu: **outside-viewport** `div.relative > div.anim-pop.absolute > button.flex.min-h-11` "Zip with README" left -143 right 95 viewport 320
+- [320] builder export menu: **page-overflow-x** `html` "" scrollWidth 344 > innerWidth 320
+- [320] builder export menu: **text-truncated** `button.flex.min-h-11 > span.min-w-0 > span.block.truncate` "This is my little corner of the internet" shows under half: scrollWidth 825, clientWidth 106
+- [320] builder insert palette: **outside-viewport** `div.flex.items-center > button.icon-btn > svg` "" left 312 right 332 viewport 320
+- [320] builder insert palette: **outside-viewport** `div.flex.items-center > div.flex.items-center > button.icon-btn` "High contrast" left 300 right 344 viewport 320
+- [320] builder insert palette: **page-overflow-x** `html` "" scrollWidth 344 > innerWidth 320
+- [320] builder insert palette: **text-truncated** `button.flex.min-h-11 > span.min-w-0 > span.block.truncate` "This is my little corner of the internet" shows under half: scrollWidth 825, clientWidth 106
+- [320] builder preview phone frame: **outside-viewport** `div.flex.items-center > button.icon-btn > svg` "" left 312 right 332 viewport 320
+- [320] builder preview phone frame: **outside-viewport** `div.flex.items-center > div.flex.items-center > button.icon-btn` "High contrast" left 300 right 344 viewport 320
+- [320] builder preview phone frame: **page-overflow-x** `html` "" scrollWidth 344 > innerWidth 320
+- [320] builder preview phone frame: **text-clipped** `div.bg-paper-2.pat-dots > div.mx-auto.w-full > div.overflow-hidden.bg-white` "NeighbourhoodSoHoHomestead/soho/layout-t" scrollWidth 284 > clientWidth 244
+- [320] builder preview phone frame: **text-clipped** `div.hs-card.flex > p.flex.gap-1 > span.hs-digit` "0123456789" scrollHeight 480 > clientHeight 44
+- [320] builder preview: **outside-viewport** `div.flex.items-center > button.icon-btn > svg` "" left 312 right 332 viewport 320
+- [320] builder preview: **outside-viewport** `div.flex.items-center > div.flex.items-center > button.icon-btn` "High contrast" left 300 right 344 viewport 320
+- [320] builder preview: **page-overflow-x** `html` "" scrollWidth 344 > innerWidth 320
+- [320] builder preview: **text-clipped** `div.hs-card.flex > p.flex.gap-1 > span.hs-digit` "0123456789" scrollHeight 480 > clientHeight 44
+- [320] builder theme: **outside-viewport** `div.flex.items-center > button.icon-btn > svg` "" left 312 right 332 viewport 320
+- [320] builder theme: **outside-viewport** `div.flex.items-center > div.flex.items-center > button.icon-btn` "High contrast" left 300 right 344 viewport 320
+- [320] builder theme: **page-overflow-x** `html` "" scrollWidth 344 > innerWidth 320
+- [320] builder theme: **text-truncated** `button.flex.min-h-11 > span.min-w-0 > span.block.truncate` "This is my little corner of the internet" shows under half: scrollWidth 825, clientWidth 106
+- [320] builder theme: **text-truncated** `span.block.px-2 > span.block.rounded-chunk > span.block.truncate` "layout-test's page" shows under half: scrollWidth 175, clientWidth 84
+- [320] builder theme: **text-truncated** `span.block.px-2 > span.block.rounded-chunk > span.mt-1.block` "Hello from the neighbourhood." shows under half: scrollWidth 172, clientWidth 84
+- [320] builder theme: **text-truncated** `span.block.px-2 > span.block.rounded-chunk > span.mt-1.block` "Hello from the neighbourhood." shows under half: scrollWidth 175, clientWidth 84
+- [320] builder theme: **text-truncated** `span.block.px-2 > span.block.rounded-chunk > span.mt-1.block` "Hello from the neighbourhood." shows under half: scrollWidth 176, clientWidth 84
+- [320] builder theme: **text-truncated** `span.block.px-2 > span.block.rounded-chunk > span.mt-1.block` "Hello from the neighbourhood." shows under half: scrollWidth 203, clientWidth 84
+- [320] builder tour: **outside-viewport** `div.flex.items-center > button.icon-btn > svg` "" left 312 right 332 viewport 320
+- [320] builder tour: **outside-viewport** `div.flex.items-center > div.flex.items-center > button.icon-btn` "High contrast" left 300 right 344 viewport 320
+- [320] builder tour: **page-overflow-x** `html` "" scrollWidth 344 > innerWidth 320
+- [320] builder tour: **text-truncated** `button.flex.min-h-11 > span.min-w-0 > span.block.truncate` "This is my little corner of the internet" shows under half: scrollWidth 825, clientWidth 106
+- [320] builder: **outside-viewport** `div.flex.items-center > button.icon-btn > svg` "" left 312 right 332 viewport 320
+- [320] builder: **outside-viewport** `div.flex.items-center > div.flex.items-center > button.icon-btn` "High contrast" left 300 right 344 viewport 320
+- [320] builder: **page-overflow-x** `html` "" scrollWidth 344 > innerWidth 320
+- [320] builder: **text-truncated** `button.flex.min-h-11 > span.min-w-0 > span.block.truncate` "This is my little corner of the internet" shows under half: scrollWidth 825, clientWidth 106
+- [320] built-with-kiro open: **outside-viewport** `div.flex.items-center > button.icon-btn > svg` "" left 312 right 332 viewport 320
+- [320] built-with-kiro open: **outside-viewport** `div.flex.items-center > div.flex.items-center > button.icon-btn` "High contrast" left 300 right 344 viewport 320
+- [320] built-with-kiro open: **page-overflow-x** `html` "" scrollWidth 344 > innerWidth 320
+- [320] built-with-kiro open: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [320] built-with-kiro: **outside-viewport** `div.flex.items-center > button.icon-btn > svg` "" left 312 right 332 viewport 320
+- [320] built-with-kiro: **outside-viewport** `div.flex.items-center > div.flex.items-center > button.icon-btn` "High contrast" left 300 right 344 viewport 320
+- [320] built-with-kiro: **page-overflow-x** `html` "" scrollWidth 344 > innerWidth 320
+- [320] built-with-kiro: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [320] claim name free: **outside-viewport** `div.flex.items-center > button.icon-btn > svg` "" left 312 right 332 viewport 320
+- [320] claim name free: **outside-viewport** `div.flex.items-center > div.flex.items-center > button.icon-btn` "High contrast" left 300 right 344 viewport 320
+- [320] claim name free: **page-overflow-x** `html` "" scrollWidth 344 > innerWidth 320
+- [320] claim name free: **text-clipped** `div.grid.grid-cols-2 > label.card.relative > span.line-clamp-3.text-xs` "Tour dates, links to your music, a guest" scrollHeight 64 > clientHeight 48
+- [320] claim name free: **text-clipped** `div.grid.grid-cols-2 > label.card.relative > span.line-clamp-3.text-xs` "What you are making, progress notes and " scrollHeight 64 > clientHeight 48
+- [320] claim name free: **text-clipped** `fieldset > div.grid.grid-cols-2 > label.card.hood-enchantedforest` "EnchantedForestFantasy, games and whimsy" scrollWidth 169 > clientWidth 132
+- [320] claim name free: **text-clipped** `fieldset > div.grid.grid-cols-2 > label.card.hood-siliconvalley` "SiliconValleyCode, gadgets and side proj" scrollWidth 140 > clientWidth 132
+- [320] claim name free: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [320] claim name invalid: **outside-viewport** `div.flex.items-center > button.icon-btn > svg` "" left 312 right 332 viewport 320
+- [320] claim name invalid: **outside-viewport** `div.flex.items-center > div.flex.items-center > button.icon-btn` "High contrast" left 300 right 344 viewport 320
+- [320] claim name invalid: **page-overflow-x** `html` "" scrollWidth 344 > innerWidth 320
+- [320] claim name invalid: **text-clipped** `div.grid.grid-cols-2 > label.card.relative > span.line-clamp-3.text-xs` "Tour dates, links to your music, a guest" scrollHeight 64 > clientHeight 48
+- [320] claim name invalid: **text-clipped** `div.grid.grid-cols-2 > label.card.relative > span.line-clamp-3.text-xs` "What you are making, progress notes and " scrollHeight 64 > clientHeight 48
+- [320] claim name invalid: **text-clipped** `fieldset > div.grid.grid-cols-2 > label.card.hood-enchantedforest` "EnchantedForestFantasy, games and whimsy" scrollWidth 169 > clientWidth 132
+- [320] claim name invalid: **text-clipped** `fieldset > div.grid.grid-cols-2 > label.card.hood-siliconvalley` "SiliconValleyCode, gadgets and side proj" scrollWidth 140 > clientWidth 132
+- [320] claim name invalid: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [320] claim name taken: **outside-viewport** `div.flex.items-center > button.icon-btn > svg` "" left 312 right 332 viewport 320
+- [320] claim name taken: **outside-viewport** `div.flex.items-center > div.flex.items-center > button.icon-btn` "High contrast" left 300 right 344 viewport 320
+- [320] claim name taken: **page-overflow-x** `html` "" scrollWidth 344 > innerWidth 320
+- [320] claim name taken: **text-clipped** `div.grid.grid-cols-2 > label.card.relative > span.line-clamp-3.text-xs` "Tour dates, links to your music, a guest" scrollHeight 64 > clientHeight 48
+- [320] claim name taken: **text-clipped** `div.grid.grid-cols-2 > label.card.relative > span.line-clamp-3.text-xs` "What you are making, progress notes and " scrollHeight 64 > clientHeight 48
+- [320] claim name taken: **text-clipped** `fieldset > div.grid.grid-cols-2 > label.card.hood-enchantedforest` "EnchantedForestFantasy, games and whimsy" scrollWidth 169 > clientWidth 132
+- [320] claim name taken: **text-clipped** `fieldset > div.grid.grid-cols-2 > label.card.hood-siliconvalley` "SiliconValleyCode, gadgets and side proj" scrollWidth 140 > clientWidth 132
+- [320] claim name taken: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [320] claim success: **outside-viewport** `div.flex.items-center > button.icon-btn > svg` "" left 312 right 332 viewport 320
+- [320] claim success: **outside-viewport** `div.flex.items-center > div.flex.items-center > button.icon-btn` "High contrast" left 300 right 344 viewport 320
+- [320] claim success: **page-overflow-x** `html` "" scrollWidth 344 > innerWidth 320
+- [320] claim success: **text-clipped** `div.grid.grid-cols-2 > label.card.relative > span.line-clamp-3.text-xs` "Tour dates, links to your music, a guest" scrollHeight 64 > clientHeight 48
+- [320] claim success: **text-clipped** `div.grid.grid-cols-2 > label.card.relative > span.line-clamp-3.text-xs` "What you are making, progress notes and " scrollHeight 64 > clientHeight 48
+- [320] claim success: **text-clipped** `fieldset > div.grid.grid-cols-2 > label.card.hood-enchantedforest` "EnchantedForestFantasy, games and whimsy" scrollWidth 169 > clientWidth 132
+- [320] claim success: **text-clipped** `fieldset > div.grid.grid-cols-2 > label.card.hood-siliconvalley` "SiliconValleyCode, gadgets and side proj" scrollWidth 140 > clientWidth 132
+- [320] claim success: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [320] claim: **outside-viewport** `div.flex.items-center > button.icon-btn > svg` "" left 312 right 332 viewport 320
+- [320] claim: **outside-viewport** `div.flex.items-center > div.flex.items-center > button.icon-btn` "High contrast" left 300 right 344 viewport 320
+- [320] claim: **page-overflow-x** `html` "" scrollWidth 344 > innerWidth 320
+- [320] claim: **text-clipped** `div.grid.grid-cols-2 > label.card.relative > span.line-clamp-3.text-xs` "Tour dates, links to your music, a guest" scrollHeight 64 > clientHeight 48
+- [320] claim: **text-clipped** `div.grid.grid-cols-2 > label.card.relative > span.line-clamp-3.text-xs` "What you are making, progress notes and " scrollHeight 64 > clientHeight 48
+- [320] claim: **text-clipped** `fieldset > div.grid.grid-cols-2 > label.card.hood-enchantedforest` "EnchantedForestFantasy, games and whimsy" scrollWidth 169 > clientWidth 132
+- [320] claim: **text-clipped** `fieldset > div.grid.grid-cols-2 > label.card.hood-siliconvalley` "SiliconValleyCode, gadgets and side proj" scrollWidth 140 > clientWidth 132
+- [320] claim: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [320] errors: **outside-viewport** `div.flex.items-center > button.icon-btn > svg` "" left 312 right 332 viewport 320
+- [320] errors: **outside-viewport** `div.flex.items-center > div.flex.items-center > button.icon-btn` "High contrast" left 300 right 344 viewport 320
+- [320] errors: **page-overflow-x** `html` "" scrollWidth 344 > innerWidth 320
+- [320] errors: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [320] explore empty: **outside-viewport** `div.flex.items-center > button.icon-btn > svg` "" left 312 right 332 viewport 320
+- [320] explore empty: **outside-viewport** `div.flex.items-center > div.flex.items-center > button.icon-btn` "High contrast" left 300 right 344 viewport 320
+- [320] explore empty: **page-overflow-x** `html` "" scrollWidth 344 > innerWidth 320
+- [320] explore empty: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [320] explore filtered: **outside-viewport** `div.flex.items-center > button.icon-btn > svg` "" left 312 right 332 viewport 320
+- [320] explore filtered: **outside-viewport** `div.flex.items-center > div.flex.items-center > button.icon-btn` "High contrast" left 300 right 344 viewport 320
+- [320] explore filtered: **page-overflow-x** `html` "" scrollWidth 344 > innerWidth 320
+- [320] explore filtered: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [320] explore: **outside-viewport** `a.flex.min-h-11 > span.min-w-0.flex-1 > span.block.truncate` "1,337 visits" left 89 right 337 viewport 320
+- [320] explore: **outside-viewport** `a.flex.min-h-11 > span.min-w-0.flex-1 > span.block.truncate` "2 signatures" left 89 right 337 viewport 320
+- [320] explore: **outside-viewport** `a.flex.min-h-11 > span.min-w-0.flex-1 > span.block.truncate` "2,104 visits" left 89 right 337 viewport 320
+- [320] explore: **outside-viewport** `a.flex.min-h-11 > span.min-w-0.flex-1 > span.block.truncate` "273 visits" left 89 right 337 viewport 320
+- [320] explore: **outside-viewport** `a.flex.min-h-11 > span.min-w-0.flex-1 > span.block.truncate` "3 signatures" left 89 right 337 viewport 320
+- [320] explore: **outside-viewport** `a.flex.min-h-11 > span.min-w-0.flex-1 > span.block.truncate` "516 visits" left 89 right 337 viewport 320
+- [320] explore: **outside-viewport** `a.flex.min-h-11 > span.min-w-0.flex-1 > span.block.truncate` "842 visits" left 89 right 337 viewport 320
+- [320] explore: **outside-viewport** `a.flex.min-h-11 > span.min-w-0.flex-1 > span.block.truncate` "Fern & Flame: a Dragon Fan Page" left 89 right 337 viewport 320
+- [320] explore: **outside-viewport** `a.flex.min-h-11 > span.min-w-0.flex-1 > span.block.truncate` "Lenses by Mara" left 89 right 337 viewport 320
+- [320] explore: **outside-viewport** `a.flex.min-h-11 > span.min-w-0.flex-1 > span.block.truncate` "Nana June's Kitchen" left 89 right 337 viewport 320
+- [320] explore: **outside-viewport** `a.flex.min-h-11 > span.min-w-0.flex-1 > span.block.truncate` "Priya's Null Pointer Lab" left 89 right 337 viewport 320
+- [320] explore: **outside-viewport** `a.flex.min-h-11 > span.min-w-0.flex-1 > span.block.truncate` "The Static Hearts" left 89 right 337 viewport 320
+- [320] explore: **outside-viewport** `div.flex.items-center > button.icon-btn > svg` "" left 312 right 332 viewport 320
+- [320] explore: **outside-viewport** `div.flex.items-center > div.flex.items-center > button.icon-btn` "High contrast" left 300 right 344 viewport 320
+- [320] explore: **outside-viewport** `div.mt-12.grid > section > h2#cool-h.t-h2.inline-flex` "Cool sites of the week" left 16 right 366 viewport 320
+- [320] explore: **outside-viewport** `div.mt-5.grid > div.card-lg.p-4 > h3.t-h3.mb-3` "Most signed" left 35 right 347 viewport 320
+- [320] explore: **outside-viewport** `div.mt-5.grid > div.card-lg.p-4 > h3.t-h3.mb-3` "Most visited" left 35 right 347 viewport 320
+- [320] explore: **outside-viewport** `ol.grid.gap-2 > li > a.flex.min-h-11` "Rank 1The Static Hearts2,104 visits" left 35 right 347 viewport 320
+- [320] explore: **outside-viewport** `ol.grid.gap-2 > li > a.flex.min-h-11` "Rank 1The Static Hearts3 signatures" left 35 right 347 viewport 320
+- [320] explore: **outside-viewport** `ol.grid.gap-2 > li > a.flex.min-h-11` "Rank 2Priya's Null Pointer Lab1,337 visi" left 35 right 347 viewport 320
+- [320] explore: **outside-viewport** `ol.grid.gap-2 > li > a.flex.min-h-11` "Rank 2Priya's Null Pointer Lab3 signatur" left 35 right 347 viewport 320
+- [320] explore: **outside-viewport** `ol.grid.gap-2 > li > a.flex.min-h-11` "Rank 3Fern & Flame: a Dragon Fan Page2 s" left 35 right 347 viewport 320
+- [320] explore: **outside-viewport** `ol.grid.gap-2 > li > a.flex.min-h-11` "Rank 3Lenses by Mara842 visits" left 35 right 347 viewport 320
+- [320] explore: **outside-viewport** `ol.grid.gap-2 > li > a.flex.min-h-11` "Rank 4Nana June's Kitchen2 signatures" left 35 right 347 viewport 320
+- [320] explore: **outside-viewport** `ol.grid.gap-2 > li > a.flex.min-h-11` "Rank 4Nana June's Kitchen516 visits" left 35 right 347 viewport 320
+- [320] explore: **outside-viewport** `ol.grid.gap-2 > li > a.flex.min-h-11` "Rank 5Fern & Flame: a Dragon Fan Page273" left 35 right 347 viewport 320
+- [320] explore: **outside-viewport** `ol.grid.gap-2 > li > a.flex.min-h-11` "Rank 5Lenses by Mara2 signatures" left 35 right 347 viewport 320
+- [320] explore: **outside-viewport** `ul.mt-4.grid > li > a.card.lift` "EnchantedForest2 days agoFern & Flame: a" left 16 right 361 viewport 320
+- [320] explore: **outside-viewport** `ul.mt-4.grid > li > a.card.lift` "Heartland5 days agoNana June's Kitchen/h" left 16 right 361 viewport 320
+- [320] explore: **outside-viewport** `ul.mt-4.grid > li > a.card.lift` "SiliconValley21 days agoPriya's Null Poi" left 16 right 361 viewport 320
+- [320] explore: **outside-viewport** `ul.mt-4.grid > li > a.card.lift` "SoHo14 days agoLenses by Mara/soho/lense" left 16 right 361 viewport 320
+- [320] explore: **outside-viewport** `ul.mt-4.grid > li > a.card.lift` "SunsetStrip9 days agoThe Static Hearts/s" left 16 right 361 viewport 320
+- [320] explore: **outside-viewport** `ul.mt-5.grid > li > a.card-lg.hood-siliconvalley` "SiliconValleyPriya's Null Pointer Lab/si" left 16 right 366 viewport 320
+- [320] explore: **outside-viewport** `ul.mt-5.grid > li > a.card-lg.hood-soho` "SoHoLenses by Mara/soho/lenses-by-mara" left 16 right 366 viewport 320
+- [320] explore: **outside-viewport** `ul.mt-5.grid > li > a.card-lg.hood-sunsetstrip` "SunsetStripThe Static Hearts/sunsetstrip" left 16 right 366 viewport 320
+- [320] explore: **page-overflow-x** `html` "" scrollWidth 366 > innerWidth 320
+- [320] explore: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [320] landing: **outside-viewport** `div.flex.items-center > button.icon-btn > svg` "" left 312 right 332 viewport 320
+- [320] landing: **outside-viewport** `div.flex.items-center > div.flex.items-center > button.icon-btn` "High contrast" left 300 right 344 viewport 320
+- [320] landing: **overlap-art-text** `div.grid.gap-3 > div.relative.overflow-hidden > p.font-display.text-xl` "The Static Hearts" with div.grid.gap-3 > div.relative.overflow-hidden > svg
+- [320] landing: **overlap-art-text** `div.relative.mx-auto > div.relative.mx-auto > span.chip.absolute` "Under construction" with div.relative.mx-auto > div.relative.mx-auto > svg
+- [320] landing: **page-overflow-x** `html` "" scrollWidth 344 > innerWidth 320
+- [320] landing: **text-clipped** `div.flex.min-h-screen > main#main.anim-page.flex-1 > section.relative.overflow-hidden` "1994 to 2009, and back againYour first h" scrollWidth 397 > clientWidth 320
+- [320] landing: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [320] ownership gate: **outside-viewport** `div.flex.items-center > button.icon-btn > svg` "" left 312 right 332 viewport 320
+- [320] ownership gate: **outside-viewport** `div.flex.items-center > div.flex.items-center > button.icon-btn` "High contrast" left 300 right 344 viewport 320
+- [320] ownership gate: **page-overflow-x** `html` "" scrollWidth 344 > innerWidth 320
+- [320] public box view: **outside-viewport** `div.flex.items-center > button.icon-btn > svg` "" left 312 right 332 viewport 320
+- [320] public box view: **outside-viewport** `div.flex.items-center > div.flex.items-center > button.icon-btn` "High contrast" left 300 right 344 viewport 320
+- [320] public box view: **page-overflow-x** `html` "" scrollWidth 344 > innerWidth 320
+- [320] public box view: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [320] public enchantedforest/fern-and-flame: **outside-viewport** `div.flex.items-center > button.icon-btn > svg` "" left 312 right 332 viewport 320
+- [320] public enchantedforest/fern-and-flame: **outside-viewport** `div.flex.items-center > div.flex.items-center > button.icon-btn` "High contrast" left 300 right 344 viewport 320
+- [320] public enchantedforest/fern-and-flame: **page-overflow-x** `html` "" scrollWidth 344 > innerWidth 320
+- [320] public enchantedforest/fern-and-flame: **text-clipped** `div.hs-card.flex > p.flex.gap-1 > span.hs-digit` "0123456789" scrollHeight 480 > clientHeight 44
+- [320] public enchantedforest/fern-and-flame: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [320] public heartland/nana-june: **outside-viewport** `div.flex.items-center > button.icon-btn > svg` "" left 312 right 332 viewport 320
+- [320] public heartland/nana-june: **outside-viewport** `div.flex.items-center > div.flex.items-center > button.icon-btn` "High contrast" left 300 right 344 viewport 320
+- [320] public heartland/nana-june: **page-overflow-x** `html` "" scrollWidth 344 > innerWidth 320
+- [320] public heartland/nana-june: **svg-cut** `div.mx-auto.grid > svg > path` "" path cut top in div.hs-page.@container > div.mx-auto.grid > svg
+- [320] public heartland/nana-june: **text-clipped** `div.hs-card.flex > p.flex.gap-1 > span.hs-digit` "0123456789" scrollHeight 480 > clientHeight 44
+- [320] public heartland/nana-june: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [320] public own page: **outside-viewport** `div.flex.items-center > button.icon-btn > svg` "" left 312 right 332 viewport 320
+- [320] public own page: **outside-viewport** `div.flex.items-center > div.flex.items-center > button.icon-btn` "High contrast" left 300 right 344 viewport 320
+- [320] public own page: **page-overflow-x** `html` "" scrollWidth 344 > innerWidth 320
+- [320] public own page: **text-clipped** `div.hs-card.flex > p.flex.gap-1 > span.hs-digit` "0123456789" scrollHeight 480 > clientHeight 44
+- [320] public own page: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [320] public siliconvalley/nullpointer: **outside-viewport** `div.flex.items-center > button.icon-btn > svg` "" left 312 right 332 viewport 320
+- [320] public siliconvalley/nullpointer: **outside-viewport** `div.flex.items-center > div.flex.items-center > button.icon-btn` "High contrast" left 300 right 344 viewport 320
+- [320] public siliconvalley/nullpointer: **page-overflow-x** `html` "" scrollWidth 344 > innerWidth 320
+- [320] public siliconvalley/nullpointer: **text-clipped** `div.hs-card.flex > p.flex.gap-1 > span.hs-digit` "0123456789" scrollHeight 480 > clientHeight 44
+- [320] public siliconvalley/nullpointer: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [320] public soho/lenses-by-mara: **outside-viewport** `div.flex.items-center > button.icon-btn > svg` "" left 312 right 332 viewport 320
+- [320] public soho/lenses-by-mara: **outside-viewport** `div.flex.items-center > div.flex.items-center > button.icon-btn` "High contrast" left 300 right 344 viewport 320
+- [320] public soho/lenses-by-mara: **page-overflow-x** `html` "" scrollWidth 344 > innerWidth 320
+- [320] public soho/lenses-by-mara: **text-clipped** `div.hs-card.flex > p.flex.gap-1 > span.hs-digit` "0123456789" scrollHeight 480 > clientHeight 44
+- [320] public soho/lenses-by-mara: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [320] public sunsetstrip/the-static-hearts: **outside-viewport** `div.flex.items-center > button.icon-btn > svg` "" left 312 right 332 viewport 320
+- [320] public sunsetstrip/the-static-hearts: **outside-viewport** `div.flex.items-center > div.flex.items-center > button.icon-btn` "High contrast" left 300 right 344 viewport 320
+- [320] public sunsetstrip/the-static-hearts: **page-overflow-x** `html` "" scrollWidth 344 > innerWidth 320
+- [320] public sunsetstrip/the-static-hearts: **text-clipped** `div.hs-card.flex > p.flex.gap-1 > span.hs-digit` "0123456789" scrollHeight 480 > clientHeight 44
+- [320] public sunsetstrip/the-static-hearts: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [320] public text view: **outside-viewport** `div.flex.items-center > button.icon-btn > svg` "" left 312 right 332 viewport 320
+- [320] public text view: **outside-viewport** `div.flex.items-center > div.flex.items-center > button.icon-btn` "High contrast" left 300 right 344 viewport 320
+- [320] public text view: **page-overflow-x** `html` "" scrollWidth 344 > innerWidth 320
+- [320] public text view: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [360] 404 page: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [360] 404 unknown route: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [360] builder blocks: **text-truncated** `button.flex.min-h-11 > span.min-w-0 > span.block.truncate` "This is my little corner of the internet" shows under half: scrollWidth 825, clientWidth 146
+- [360] builder blocks: **text-truncated** `div.mx-auto.flex > div.contents > h1.min-w-0.flex-1` "Building /soho/layout-test" shows under half: scrollWidth 130, clientWidth 38
+- [360] builder edit sheet: **text-truncated** `button.flex.min-h-11 > span.min-w-0 > span.block.truncate` "This is my little corner of the internet" shows under half: scrollWidth 825, clientWidth 146
+- [360] builder edit sheet: **text-truncated** `div.mx-auto.flex > div.contents > h1.min-w-0.flex-1` "Building /soho/layout-test" shows under half: scrollWidth 130, clientWidth 38
+- [360] builder export menu: **overlap-text** `div.relative > div.anim-pop.absolute > a.flex.min-h-11` "Print the moving-box label" with li > button.group.flex > span.min-w-0.flex-1 Text
+- [360] builder export menu: **overlap-text** `div.relative > div.anim-pop.absolute > a.flex.min-h-11` "Text-only version" with button.t-label.mb-1.5 > span.flex.items-center > span.text-neutral-700 (5)
+- [360] builder export menu: **text-truncated** `button.flex.min-h-11 > span.min-w-0 > span.block.truncate` "This is my little corner of the internet" shows under half: scrollWidth 825, clientWidth 146
+- [360] builder export menu: **text-truncated** `div.mx-auto.flex > div.contents > h1.min-w-0.flex-1` "Building /soho/layout-test" shows under half: scrollWidth 130, clientWidth 38
+- [360] builder insert palette: **text-truncated** `button.flex.min-h-11 > span.min-w-0 > span.block.truncate` "This is my little corner of the internet" shows under half: scrollWidth 825, clientWidth 146
+- [360] builder insert palette: **text-truncated** `div.mx-auto.flex > div.contents > h1.min-w-0.flex-1` "Building /soho/layout-test" shows under half: scrollWidth 130, clientWidth 38
+- [360] builder preview phone frame: **text-clipped** `div.hs-card.flex > p.flex.gap-1 > span.hs-digit` "0123456789" scrollHeight 480 > clientHeight 44
+- [360] builder preview phone frame: **text-clipped** `span.hs-digit > span.hs-digit-strip > span` "9" cut by div.bg-paper-2.pat-dots > div.mx-auto.w-full > div.overflow-hidden.bg-white
+- [360] builder preview phone frame: **text-truncated** `div.mx-auto.flex > div.contents > h1.min-w-0.flex-1` "Building /soho/layout-test" shows under half: scrollWidth 130, clientWidth 38
+- [360] builder preview: **text-clipped** `div.hs-card.flex > p.flex.gap-1 > span.hs-digit` "0123456789" scrollHeight 480 > clientHeight 44
+- [360] builder preview: **text-truncated** `div.mx-auto.flex > div.contents > h1.min-w-0.flex-1` "Building /soho/layout-test" shows under half: scrollWidth 130, clientWidth 38
+- [360] builder theme: **text-truncated** `button.flex.min-h-11 > span.min-w-0 > span.block.truncate` "This is my little corner of the internet" shows under half: scrollWidth 825, clientWidth 146
+- [360] builder theme: **text-truncated** `div.mx-auto.flex > div.contents > h1.min-w-0.flex-1` "Building /soho/layout-test" shows under half: scrollWidth 130, clientWidth 38
+- [360] builder tour: **text-truncated** `button.flex.min-h-11 > span.min-w-0 > span.block.truncate` "This is my little corner of the internet" shows under half: scrollWidth 825, clientWidth 146
+- [360] builder tour: **text-truncated** `div.mx-auto.flex > div.contents > h1.min-w-0.flex-1` "Building /soho/layout-tour" shows under half: scrollWidth 130, clientWidth 38
+- [360] builder: **text-truncated** `button.flex.min-h-11 > span.min-w-0 > span.block.truncate` "This is my little corner of the internet" shows under half: scrollWidth 825, clientWidth 146
+- [360] builder: **text-truncated** `div.mx-auto.flex > div.contents > h1.min-w-0.flex-1` "Building /soho/layout-test" shows under half: scrollWidth 130, clientWidth 38
+- [360] built-with-kiro open: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [360] built-with-kiro: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [360] claim name free: **text-clipped** `fieldset > div.grid.grid-cols-2 > label.card.hood-enchantedforest` "EnchantedForestFantasy, games and whimsy" scrollWidth 169 > clientWidth 152
+- [360] claim name free: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [360] claim name invalid: **text-clipped** `fieldset > div.grid.grid-cols-2 > label.card.hood-enchantedforest` "EnchantedForestFantasy, games and whimsy" scrollWidth 169 > clientWidth 152
+- [360] claim name invalid: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [360] claim name taken: **text-clipped** `fieldset > div.grid.grid-cols-2 > label.card.hood-enchantedforest` "EnchantedForestFantasy, games and whimsy" scrollWidth 169 > clientWidth 152
+- [360] claim name taken: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [360] claim success: **text-clipped** `fieldset > div.grid.grid-cols-2 > label.card.hood-enchantedforest` "EnchantedForestFantasy, games and whimsy" scrollWidth 169 > clientWidth 152
+- [360] claim success: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [360] claim: **text-clipped** `fieldset > div.grid.grid-cols-2 > label.card.hood-enchantedforest` "EnchantedForestFantasy, games and whimsy" scrollWidth 169 > clientWidth 152
+- [360] claim: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [360] errors: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [360] explore empty: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [360] explore filtered: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [360] explore: **outside-viewport** `div.mt-12.grid > section > h2#cool-h.t-h2.inline-flex` "Cool sites of the week" left 16 right 366 viewport 360
+- [360] explore: **outside-viewport** `ul.mt-4.grid > li > a.card.lift` "EnchantedForest2 days agoFern & Flame: a" left 16 right 361 viewport 360
+- [360] explore: **outside-viewport** `ul.mt-4.grid > li > a.card.lift` "Heartland5 days agoNana June's Kitchen/h" left 16 right 361 viewport 360
+- [360] explore: **outside-viewport** `ul.mt-4.grid > li > a.card.lift` "SiliconValley21 days agoPriya's Null Poi" left 16 right 361 viewport 360
+- [360] explore: **outside-viewport** `ul.mt-4.grid > li > a.card.lift` "SoHo14 days agoLenses by Mara/soho/lense" left 16 right 361 viewport 360
+- [360] explore: **outside-viewport** `ul.mt-4.grid > li > a.card.lift` "SunsetStrip9 days agoThe Static Hearts/s" left 16 right 361 viewport 360
+- [360] explore: **outside-viewport** `ul.mt-5.grid > li > a.card-lg.hood-siliconvalley` "SiliconValleyPriya's Null Pointer Lab/si" left 16 right 366 viewport 360
+- [360] explore: **outside-viewport** `ul.mt-5.grid > li > a.card-lg.hood-soho` "SoHoLenses by Mara/soho/lenses-by-mara" left 16 right 366 viewport 360
+- [360] explore: **outside-viewport** `ul.mt-5.grid > li > a.card-lg.hood-sunsetstrip` "SunsetStripThe Static Hearts/sunsetstrip" left 16 right 366 viewport 360
+- [360] explore: **page-overflow-x** `html` "" scrollWidth 366 > innerWidth 360
+- [360] explore: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [360] landing: **overlap-art-text** `div.grid.gap-3 > div.relative.overflow-hidden > p.font-display.text-xl` "The Static Hearts" with div.grid.gap-3 > div.relative.overflow-hidden > svg
+- [360] landing: **overlap-art-text** `div.relative.mx-auto > div.relative.mx-auto > span.chip.absolute` "Under construction" with div.relative.mx-auto > div.relative.mx-auto > svg
+- [360] landing: **text-clipped** `div.flex.min-h-screen > main#main.anim-page.flex-1 > section.relative.overflow-hidden` "1994 to 2009, and back againYour first h" scrollWidth 397 > clientWidth 360
+- [360] landing: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [360] public box view: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [360] public enchantedforest/fern-and-flame: **text-clipped** `div.hs-card.flex > p.flex.gap-1 > span.hs-digit` "0123456789" scrollHeight 480 > clientHeight 44
+- [360] public enchantedforest/fern-and-flame: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [360] public heartland/nana-june: **svg-cut** `div.mx-auto.grid > svg > path` "" path cut top in div.hs-page.@container > div.mx-auto.grid > svg
+- [360] public heartland/nana-june: **text-clipped** `div.hs-card.flex > p.flex.gap-1 > span.hs-digit` "0123456789" scrollHeight 480 > clientHeight 44
+- [360] public heartland/nana-june: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [360] public own page: **text-clipped** `div.hs-card.flex > p.flex.gap-1 > span.hs-digit` "0123456789" scrollHeight 480 > clientHeight 44
+- [360] public own page: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [360] public siliconvalley/nullpointer: **text-clipped** `div.hs-card.flex > p.flex.gap-1 > span.hs-digit` "0123456789" scrollHeight 480 > clientHeight 44
+- [360] public siliconvalley/nullpointer: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [360] public soho/lenses-by-mara: **text-clipped** `div.hs-card.flex > p.flex.gap-1 > span.hs-digit` "0123456789" scrollHeight 480 > clientHeight 44
+- [360] public soho/lenses-by-mara: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [360] public sunsetstrip/the-static-hearts: **text-clipped** `div.hs-card.flex > p.flex.gap-1 > span.hs-digit` "0123456789" scrollHeight 480 > clientHeight 44
+- [360] public sunsetstrip/the-static-hearts: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [360] public text view: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [390 high-contrast] 404 page: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [390 high-contrast] 404 unknown route: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [390 high-contrast] builder blocks: **text-truncated** `button.flex.min-h-11 > span.min-w-0 > span.block.truncate` "This is my little corner of the internet" shows under half: scrollWidth 825, clientWidth 176
+- [390 high-contrast] builder edit sheet: **text-truncated** `button.flex.min-h-11 > span.min-w-0 > span.block.truncate` "This is my little corner of the internet" shows under half: scrollWidth 825, clientWidth 176
+- [390 high-contrast] builder export menu: **overlap-text** `div.relative > div.anim-pop.absolute > a.flex.min-h-11` "Print the moving-box label" with li > button.group.flex > span.min-w-0.flex-1 Text
+- [390 high-contrast] builder export menu: **text-truncated** `button.flex.min-h-11 > span.min-w-0 > span.block.truncate` "This is my little corner of the internet" shows under half: scrollWidth 825, clientWidth 176
+- [390 high-contrast] builder insert palette: **text-truncated** `button.flex.min-h-11 > span.min-w-0 > span.block.truncate` "This is my little corner of the internet" shows under half: scrollWidth 825, clientWidth 176
+- [390 high-contrast] builder preview phone frame: **text-clipped** `div.hs-card.flex > p.flex.gap-1 > span.hs-digit` "0123456789" scrollHeight 480 > clientHeight 44
+- [390 high-contrast] builder preview phone frame: **text-clipped** `span.hs-digit > span.hs-digit-strip > span` "9" cut by div.bg-paper-2.pat-dots > div.mx-auto.w-full > div.overflow-hidden.bg-white
+- [390 high-contrast] builder preview: **text-clipped** `div.hs-card.flex > p.flex.gap-1 > span.hs-digit` "0123456789" scrollHeight 480 > clientHeight 44
+- [390 high-contrast] builder preview: **text-clipped** `span.hs-digit > span.hs-digit-strip > span` "9" cut by div.mx-auto.grid > div.anim-sheet.block > div.overflow-hidden.rounded-chunk
+- [390 high-contrast] builder theme: **text-truncated** `button.flex.min-h-11 > span.min-w-0 > span.block.truncate` "This is my little corner of the internet" shows under half: scrollWidth 825, clientWidth 176
+- [390 high-contrast] builder tour: **text-truncated** `button.flex.min-h-11 > span.min-w-0 > span.block.truncate` "This is my little corner of the internet" shows under half: scrollWidth 825, clientWidth 176
+- [390 high-contrast] builder: **text-truncated** `button.flex.min-h-11 > span.min-w-0 > span.block.truncate` "This is my little corner of the internet" shows under half: scrollWidth 825, clientWidth 176
+- [390 high-contrast] built-with-kiro open: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [390 high-contrast] built-with-kiro: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [390 high-contrast] claim name free: **text-clipped** `fieldset > div.grid.grid-cols-2 > label.card.hood-enchantedforest` "EnchantedForestFantasy, games and whimsy" scrollWidth 169 > clientWidth 167
+- [390 high-contrast] claim name free: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [390 high-contrast] claim name invalid: **text-clipped** `fieldset > div.grid.grid-cols-2 > label.card.hood-enchantedforest` "EnchantedForestFantasy, games and whimsy" scrollWidth 169 > clientWidth 167
+- [390 high-contrast] claim name invalid: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [390 high-contrast] claim name taken: **text-clipped** `fieldset > div.grid.grid-cols-2 > label.card.hood-enchantedforest` "EnchantedForestFantasy, games and whimsy" scrollWidth 169 > clientWidth 167
+- [390 high-contrast] claim name taken: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [390 high-contrast] claim success: **text-clipped** `fieldset > div.grid.grid-cols-2 > label.card.hood-enchantedforest` "EnchantedForestFantasy, games and whimsy" scrollWidth 169 > clientWidth 167
+- [390 high-contrast] claim success: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [390 high-contrast] claim: **text-clipped** `fieldset > div.grid.grid-cols-2 > label.card.hood-enchantedforest` "EnchantedForestFantasy, games and whimsy" scrollWidth 169 > clientWidth 167
+- [390 high-contrast] claim: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [390 high-contrast] errors: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [390 high-contrast] explore empty: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [390 high-contrast] explore filtered: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [390 high-contrast] explore: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [390 high-contrast] landing: **overlap-art-text** `div.grid.gap-3 > div.relative.overflow-hidden > p.font-display.text-xl` "The Static Hearts" with div.grid.gap-3 > div.relative.overflow-hidden > svg
+- [390 high-contrast] landing: **overlap-art-text** `div.relative.mx-auto > div.relative.mx-auto > span.chip.absolute` "Under construction" with div.relative.mx-auto > div.relative.mx-auto > svg
+- [390 high-contrast] landing: **text-clipped** `div.flex.min-h-screen > main#main.anim-page.flex-1 > section.relative.overflow-hidden` "1994 to 2009, and back againYour first h" scrollWidth 397 > clientWidth 390
+- [390 high-contrast] landing: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [390 high-contrast] public box view: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [390 high-contrast] public enchantedforest/fern-and-flame: **text-clipped** `div.hs-card.flex > p.flex.gap-1 > span.hs-digit` "0123456789" scrollHeight 480 > clientHeight 44
+- [390 high-contrast] public enchantedforest/fern-and-flame: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [390 high-contrast] public heartland/nana-june: **svg-cut** `div.mx-auto.grid > svg > path` "" path cut top in div.hs-page.@container > div.mx-auto.grid > svg
+- [390 high-contrast] public heartland/nana-june: **text-clipped** `div.hs-card.flex > p.flex.gap-1 > span.hs-digit` "0123456789" scrollHeight 480 > clientHeight 44
+- [390 high-contrast] public heartland/nana-june: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [390 high-contrast] public own page: **text-clipped** `div.hs-card.flex > p.flex.gap-1 > span.hs-digit` "0123456789" scrollHeight 480 > clientHeight 44
+- [390 high-contrast] public own page: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [390 high-contrast] public siliconvalley/nullpointer: **text-clipped** `div.hs-card.flex > p.flex.gap-1 > span.hs-digit` "0123456789" scrollHeight 480 > clientHeight 44
+- [390 high-contrast] public siliconvalley/nullpointer: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [390 high-contrast] public soho/lenses-by-mara: **text-clipped** `div.hs-card.flex > p.flex.gap-1 > span.hs-digit` "0123456789" scrollHeight 480 > clientHeight 44
+- [390 high-contrast] public soho/lenses-by-mara: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [390 high-contrast] public sunsetstrip/the-static-hearts: **text-clipped** `div.hs-card.flex > p.flex.gap-1 > span.hs-digit` "0123456789" scrollHeight 480 > clientHeight 44
+- [390 high-contrast] public sunsetstrip/the-static-hearts: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [390 high-contrast] public text view: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [390 reduced-motion] 404 page: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [390 reduced-motion] 404 unknown route: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [390 reduced-motion] builder blocks: **text-truncated** `button.flex.min-h-11 > span.min-w-0 > span.block.truncate` "This is my little corner of the internet" shows under half: scrollWidth 825, clientWidth 176
+- [390 reduced-motion] builder edit sheet: **text-truncated** `button.flex.min-h-11 > span.min-w-0 > span.block.truncate` "This is my little corner of the internet" shows under half: scrollWidth 825, clientWidth 176
+- [390 reduced-motion] builder export menu: **overlap-text** `div.relative > div.anim-pop.absolute > a.flex.min-h-11` "Print the moving-box label" with li > button.group.flex > span.min-w-0.flex-1 Text
+- [390 reduced-motion] builder export menu: **text-truncated** `button.flex.min-h-11 > span.min-w-0 > span.block.truncate` "This is my little corner of the internet" shows under half: scrollWidth 825, clientWidth 176
+- [390 reduced-motion] builder insert palette: **text-truncated** `button.flex.min-h-11 > span.min-w-0 > span.block.truncate` "This is my little corner of the internet" shows under half: scrollWidth 825, clientWidth 176
+- [390 reduced-motion] builder preview phone frame: **text-clipped** `div.hs-card.flex > p.flex.gap-1 > span.hs-digit` "0123456789" scrollHeight 480 > clientHeight 44
+- [390 reduced-motion] builder preview phone frame: **text-clipped** `span.hs-digit > span.hs-digit-strip > span` "9" cut by div.bg-paper-2.pat-dots > div.mx-auto.w-full > div.overflow-hidden.bg-white
+- [390 reduced-motion] builder preview: **text-clipped** `div.hs-card.flex > p.flex.gap-1 > span.hs-digit` "0123456789" scrollHeight 480 > clientHeight 44
+- [390 reduced-motion] builder preview: **text-clipped** `span.hs-digit > span.hs-digit-strip > span` "9" cut by div.mx-auto.grid > div.anim-sheet.block > div.overflow-hidden.rounded-chunk
+- [390 reduced-motion] builder theme: **text-truncated** `button.flex.min-h-11 > span.min-w-0 > span.block.truncate` "This is my little corner of the internet" shows under half: scrollWidth 825, clientWidth 176
+- [390 reduced-motion] builder tour: **text-truncated** `button.flex.min-h-11 > span.min-w-0 > span.block.truncate` "This is my little corner of the internet" shows under half: scrollWidth 825, clientWidth 176
+- [390 reduced-motion] builder: **text-truncated** `button.flex.min-h-11 > span.min-w-0 > span.block.truncate` "This is my little corner of the internet" shows under half: scrollWidth 825, clientWidth 176
+- [390 reduced-motion] built-with-kiro open: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [390 reduced-motion] built-with-kiro: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [390 reduced-motion] claim name free: **text-clipped** `fieldset > div.grid.grid-cols-2 > label.card.hood-enchantedforest` "EnchantedForestFantasy, games and whimsy" scrollWidth 169 > clientWidth 167
+- [390 reduced-motion] claim name free: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [390 reduced-motion] claim name invalid: **text-clipped** `fieldset > div.grid.grid-cols-2 > label.card.hood-enchantedforest` "EnchantedForestFantasy, games and whimsy" scrollWidth 169 > clientWidth 167
+- [390 reduced-motion] claim name invalid: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [390 reduced-motion] claim name taken: **text-clipped** `fieldset > div.grid.grid-cols-2 > label.card.hood-enchantedforest` "EnchantedForestFantasy, games and whimsy" scrollWidth 169 > clientWidth 167
+- [390 reduced-motion] claim name taken: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [390 reduced-motion] claim success: **text-clipped** `fieldset > div.grid.grid-cols-2 > label.card.hood-enchantedforest` "EnchantedForestFantasy, games and whimsy" scrollWidth 169 > clientWidth 167
+- [390 reduced-motion] claim success: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [390 reduced-motion] claim: **text-clipped** `fieldset > div.grid.grid-cols-2 > label.card.hood-enchantedforest` "EnchantedForestFantasy, games and whimsy" scrollWidth 169 > clientWidth 167
+- [390 reduced-motion] claim: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [390 reduced-motion] errors: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [390 reduced-motion] explore empty: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [390 reduced-motion] explore filtered: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [390 reduced-motion] explore: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [390 reduced-motion] landing: **overlap-art-text** `div.grid.gap-3 > div.relative.overflow-hidden > p.font-display.text-xl` "The Static Hearts" with div.grid.gap-3 > div.relative.overflow-hidden > svg
+- [390 reduced-motion] landing: **overlap-art-text** `div.relative.mx-auto > div.relative.mx-auto > span.chip.absolute` "Under construction" with div.relative.mx-auto > div.relative.mx-auto > svg
+- [390 reduced-motion] landing: **text-clipped** `div.flex.min-h-screen > main#main.anim-page.flex-1 > section.relative.overflow-hidden` "1994 to 2009, and back againYour first h" scrollWidth 397 > clientWidth 390
+- [390 reduced-motion] landing: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [390 reduced-motion] public box view: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [390 reduced-motion] public enchantedforest/fern-and-flame: **text-clipped** `div.hs-card.flex > p.flex.gap-1 > span.hs-digit` "0123456789" scrollHeight 480 > clientHeight 44
+- [390 reduced-motion] public enchantedforest/fern-and-flame: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [390 reduced-motion] public heartland/nana-june: **svg-cut** `div.mx-auto.grid > svg > path` "" path cut top in div.hs-page.@container > div.mx-auto.grid > svg
+- [390 reduced-motion] public heartland/nana-june: **text-clipped** `div.hs-card.flex > p.flex.gap-1 > span.hs-digit` "0123456789" scrollHeight 480 > clientHeight 44
+- [390 reduced-motion] public heartland/nana-june: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [390 reduced-motion] public own page: **text-clipped** `div.hs-card.flex > p.flex.gap-1 > span.hs-digit` "0123456789" scrollHeight 480 > clientHeight 44
+- [390 reduced-motion] public own page: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [390 reduced-motion] public siliconvalley/nullpointer: **text-clipped** `div.hs-card.flex > p.flex.gap-1 > span.hs-digit` "0123456789" scrollHeight 480 > clientHeight 44
+- [390 reduced-motion] public siliconvalley/nullpointer: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [390 reduced-motion] public soho/lenses-by-mara: **text-clipped** `div.hs-card.flex > p.flex.gap-1 > span.hs-digit` "0123456789" scrollHeight 480 > clientHeight 44
+- [390 reduced-motion] public soho/lenses-by-mara: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [390 reduced-motion] public sunsetstrip/the-static-hearts: **text-clipped** `div.hs-card.flex > p.flex.gap-1 > span.hs-digit` "0123456789" scrollHeight 480 > clientHeight 44
+- [390 reduced-motion] public sunsetstrip/the-static-hearts: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [390 reduced-motion] public text view: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [390] 404 page: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [390] 404 unknown route: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [390] builder blocks: **text-truncated** `button.flex.min-h-11 > span.min-w-0 > span.block.truncate` "This is my little corner of the internet" shows under half: scrollWidth 825, clientWidth 176
+- [390] builder edit sheet: **text-truncated** `button.flex.min-h-11 > span.min-w-0 > span.block.truncate` "This is my little corner of the internet" shows under half: scrollWidth 825, clientWidth 176
+- [390] builder export menu: **overlap-text** `div.relative > div.anim-pop.absolute > a.flex.min-h-11` "Print the moving-box label" with li > button.group.flex > span.min-w-0.flex-1 Text
+- [390] builder export menu: **text-truncated** `button.flex.min-h-11 > span.min-w-0 > span.block.truncate` "This is my little corner of the internet" shows under half: scrollWidth 825, clientWidth 176
+- [390] builder insert palette: **text-truncated** `button.flex.min-h-11 > span.min-w-0 > span.block.truncate` "This is my little corner of the internet" shows under half: scrollWidth 825, clientWidth 176
+- [390] builder preview phone frame: **text-clipped** `div.hs-card.flex > p.flex.gap-1 > span.hs-digit` "0123456789" scrollHeight 480 > clientHeight 44
+- [390] builder preview phone frame: **text-clipped** `span.hs-digit > span.hs-digit-strip > span` "9" cut by div.bg-paper-2.pat-dots > div.mx-auto.w-full > div.overflow-hidden.bg-white
+- [390] builder preview: **text-clipped** `div.hs-card.flex > p.flex.gap-1 > span.hs-digit` "0123456789" scrollHeight 480 > clientHeight 44
+- [390] builder preview: **text-clipped** `span.hs-digit > span.hs-digit-strip > span` "9" cut by div.mx-auto.grid > div.anim-sheet.block > div.overflow-hidden.rounded-chunk
+- [390] builder theme: **text-truncated** `button.flex.min-h-11 > span.min-w-0 > span.block.truncate` "This is my little corner of the internet" shows under half: scrollWidth 825, clientWidth 176
+- [390] builder tour: **text-truncated** `button.flex.min-h-11 > span.min-w-0 > span.block.truncate` "This is my little corner of the internet" shows under half: scrollWidth 825, clientWidth 176
+- [390] builder: **text-truncated** `button.flex.min-h-11 > span.min-w-0 > span.block.truncate` "This is my little corner of the internet" shows under half: scrollWidth 825, clientWidth 176
+- [390] built-with-kiro open: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [390] built-with-kiro: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [390] claim name free: **text-clipped** `fieldset > div.grid.grid-cols-2 > label.card.hood-enchantedforest` "EnchantedForestFantasy, games and whimsy" scrollWidth 169 > clientWidth 167
+- [390] claim name free: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [390] claim name invalid: **text-clipped** `fieldset > div.grid.grid-cols-2 > label.card.hood-enchantedforest` "EnchantedForestFantasy, games and whimsy" scrollWidth 169 > clientWidth 167
+- [390] claim name invalid: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [390] claim name taken: **text-clipped** `fieldset > div.grid.grid-cols-2 > label.card.hood-enchantedforest` "EnchantedForestFantasy, games and whimsy" scrollWidth 169 > clientWidth 167
+- [390] claim name taken: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [390] claim success: **text-clipped** `fieldset > div.grid.grid-cols-2 > label.card.hood-enchantedforest` "EnchantedForestFantasy, games and whimsy" scrollWidth 169 > clientWidth 167
+- [390] claim success: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [390] claim: **text-clipped** `fieldset > div.grid.grid-cols-2 > label.card.hood-enchantedforest` "EnchantedForestFantasy, games and whimsy" scrollWidth 169 > clientWidth 167
+- [390] claim: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [390] errors: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [390] explore empty: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [390] explore filtered: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [390] explore: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [390] landing: **overlap-art-text** `div.grid.gap-3 > div.relative.overflow-hidden > p.font-display.text-xl` "The Static Hearts" with div.grid.gap-3 > div.relative.overflow-hidden > svg
+- [390] landing: **overlap-art-text** `div.relative.mx-auto > div.relative.mx-auto > span.chip.absolute` "Under construction" with div.relative.mx-auto > div.relative.mx-auto > svg
+- [390] landing: **text-clipped** `div.flex.min-h-screen > main#main.anim-page.flex-1 > section.relative.overflow-hidden` "1994 to 2009, and back againYour first h" scrollWidth 397 > clientWidth 390
+- [390] landing: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [390] public box view: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [390] public enchantedforest/fern-and-flame: **text-clipped** `div.hs-card.flex > p.flex.gap-1 > span.hs-digit` "0123456789" scrollHeight 480 > clientHeight 44
+- [390] public enchantedforest/fern-and-flame: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [390] public heartland/nana-june: **svg-cut** `div.mx-auto.grid > svg > path` "" path cut top in div.hs-page.@container > div.mx-auto.grid > svg
+- [390] public heartland/nana-june: **text-clipped** `div.hs-card.flex > p.flex.gap-1 > span.hs-digit` "0123456789" scrollHeight 480 > clientHeight 44
+- [390] public heartland/nana-june: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [390] public own page: **text-clipped** `div.hs-card.flex > p.flex.gap-1 > span.hs-digit` "0123456789" scrollHeight 480 > clientHeight 44
+- [390] public own page: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [390] public siliconvalley/nullpointer: **text-clipped** `div.hs-card.flex > p.flex.gap-1 > span.hs-digit` "0123456789" scrollHeight 480 > clientHeight 44
+- [390] public siliconvalley/nullpointer: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [390] public soho/lenses-by-mara: **text-clipped** `div.hs-card.flex > p.flex.gap-1 > span.hs-digit` "0123456789" scrollHeight 480 > clientHeight 44
+- [390] public soho/lenses-by-mara: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [390] public sunsetstrip/the-static-hearts: **text-clipped** `div.hs-card.flex > p.flex.gap-1 > span.hs-digit` "0123456789" scrollHeight 480 > clientHeight 44
+- [390] public sunsetstrip/the-static-hearts: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [390] public text view: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [430] 404 page: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [430] 404 unknown route: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [430] builder blocks: **text-truncated** `button.flex.min-h-11 > span.min-w-0 > span.block.truncate` "This is my little corner of the internet" shows under half: scrollWidth 825, clientWidth 216
+- [430] builder edit sheet: **text-truncated** `button.flex.min-h-11 > span.min-w-0 > span.block.truncate` "This is my little corner of the internet" shows under half: scrollWidth 825, clientWidth 216
+- [430] builder export menu: **overlap-text** `div.relative > div.anim-pop.absolute > a.flex.min-h-11` "Print the moving-box label" with li > button.group.flex > span.min-w-0.flex-1 Text
+- [430] builder export menu: **text-truncated** `button.flex.min-h-11 > span.min-w-0 > span.block.truncate` "This is my little corner of the internet" shows under half: scrollWidth 825, clientWidth 216
+- [430] builder insert palette: **text-truncated** `button.flex.min-h-11 > span.min-w-0 > span.block.truncate` "This is my little corner of the internet" shows under half: scrollWidth 825, clientWidth 216
+- [430] builder preview phone frame: **text-clipped** `div.hs-card.flex > p.flex.gap-1 > span.hs-digit` "0123456789" scrollHeight 480 > clientHeight 44
+- [430] builder preview phone frame: **text-clipped** `span.hs-digit > span.hs-digit-strip > span` "9" cut by div.bg-paper-2.pat-dots > div.mx-auto.w-full > div.overflow-hidden.bg-white
+- [430] builder preview: **text-clipped** `div.hs-card.flex > p.flex.gap-1 > span.hs-digit` "0123456789" scrollHeight 480 > clientHeight 44
+- [430] builder preview: **text-clipped** `span.hs-digit > span.hs-digit-strip > span` "9" cut by div.mx-auto.grid > div.anim-sheet.block > div.overflow-hidden.rounded-chunk
+- [430] builder theme: **text-truncated** `button.flex.min-h-11 > span.min-w-0 > span.block.truncate` "This is my little corner of the internet" shows under half: scrollWidth 825, clientWidth 216
+- [430] builder tour: **text-truncated** `button.flex.min-h-11 > span.min-w-0 > span.block.truncate` "This is my little corner of the internet" shows under half: scrollWidth 825, clientWidth 216
+- [430] builder: **text-truncated** `button.flex.min-h-11 > span.min-w-0 > span.block.truncate` "This is my little corner of the internet" shows under half: scrollWidth 825, clientWidth 216
+- [430] built-with-kiro open: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [430] built-with-kiro: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [430] claim name free: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [430] claim name invalid: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [430] claim name taken: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [430] claim success: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [430] claim: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [430] errors: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [430] explore empty: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [430] explore filtered: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [430] explore: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [430] landing: **overlap-art-text** `div.grid.gap-3 > div.relative.overflow-hidden > p.font-display.text-xl` "The Static Hearts" with div.grid.gap-3 > div.relative.overflow-hidden > svg
+- [430] landing: **overlap-art-text** `div.relative.mx-auto > div.relative.mx-auto > span.chip.absolute` "Under construction" with div.relative.mx-auto > div.relative.mx-auto > svg
+- [430] landing: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [430] public box view: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [430] public enchantedforest/fern-and-flame: **text-clipped** `div.hs-card.flex > p.flex.gap-1 > span.hs-digit` "0123456789" scrollHeight 480 > clientHeight 44
+- [430] public enchantedforest/fern-and-flame: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [430] public heartland/nana-june: **svg-cut** `div.mx-auto.grid > svg > path` "" path cut top in div.hs-page.@container > div.mx-auto.grid > svg
+- [430] public heartland/nana-june: **text-clipped** `div.hs-card.flex > p.flex.gap-1 > span.hs-digit` "0123456789" scrollHeight 480 > clientHeight 44
+- [430] public heartland/nana-june: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [430] public own page: **text-clipped** `div.hs-card.flex > p.flex.gap-1 > span.hs-digit` "0123456789" scrollHeight 480 > clientHeight 44
+- [430] public own page: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [430] public siliconvalley/nullpointer: **text-clipped** `div.hs-card.flex > p.flex.gap-1 > span.hs-digit` "0123456789" scrollHeight 480 > clientHeight 44
+- [430] public siliconvalley/nullpointer: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [430] public soho/lenses-by-mara: **text-clipped** `div.hs-card.flex > p.flex.gap-1 > span.hs-digit` "0123456789" scrollHeight 480 > clientHeight 44
+- [430] public soho/lenses-by-mara: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [430] public sunsetstrip/the-static-hearts: **text-clipped** `div.hs-card.flex > p.flex.gap-1 > span.hs-digit` "0123456789" scrollHeight 480 > clientHeight 44
+- [430] public sunsetstrip/the-static-hearts: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [430] public text view: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [540] 404 page: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [540] 404 unknown route: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [540] builder blocks: **text-truncated** `button.flex.min-h-11 > span.min-w-0 > span.block.truncate` "This is my little corner of the internet" shows under half: scrollWidth 825, clientWidth 326
+- [540] builder edit sheet: **text-truncated** `button.flex.min-h-11 > span.min-w-0 > span.block.truncate` "This is my little corner of the internet" shows under half: scrollWidth 825, clientWidth 326
+- [540] builder export menu: **overlap-text** `div.relative > div.anim-pop.absolute > a.flex.min-h-11` "Print the moving-box label" with li > button.group.flex > span.min-w-0.flex-1 Text
+- [540] builder export menu: **text-truncated** `button.flex.min-h-11 > span.min-w-0 > span.block.truncate` "This is my little corner of the internet" shows under half: scrollWidth 825, clientWidth 326
+- [540] builder insert palette: **text-truncated** `button.flex.min-h-11 > span.min-w-0 > span.block.truncate` "This is my little corner of the internet" shows under half: scrollWidth 825, clientWidth 326
+- [540] builder preview phone frame: **text-clipped** `div.hs-card.flex > p.flex.gap-1 > span.hs-digit` "0123456789" scrollHeight 480 > clientHeight 44
+- [540] builder preview phone frame: **text-clipped** `span.hs-digit > span.hs-digit-strip > span` "9" cut by div.bg-paper-2.pat-dots > div.mx-auto.w-full > div.overflow-hidden.bg-white
+- [540] builder preview: **text-clipped** `div.hs-card.flex > p.flex.gap-1 > span.hs-digit` "0123456789" scrollHeight 480 > clientHeight 44
+- [540] builder preview: **text-clipped** `span.hs-digit > span.hs-digit-strip > span` "9" cut by div.mx-auto.grid > div.anim-sheet.block > div.overflow-hidden.rounded-chunk
+- [540] builder theme: **text-truncated** `button.flex.min-h-11 > span.min-w-0 > span.block.truncate` "This is my little corner of the internet" shows under half: scrollWidth 825, clientWidth 326
+- [540] builder tour: **text-truncated** `button.flex.min-h-11 > span.min-w-0 > span.block.truncate` "This is my little corner of the internet" shows under half: scrollWidth 825, clientWidth 326
+- [540] builder: **text-truncated** `button.flex.min-h-11 > span.min-w-0 > span.block.truncate` "This is my little corner of the internet" shows under half: scrollWidth 825, clientWidth 326
+- [540] built-with-kiro open: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [540] built-with-kiro: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [540] claim name free: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [540] claim name invalid: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [540] claim name taken: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [540] claim success: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [540] claim: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [540] errors: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [540] explore empty: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [540] explore filtered: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [540] explore: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [540] landing: **overlap-art-text** `div.relative.mx-auto > div.relative.mx-auto > span.chip.absolute` "Under construction" with div.relative.mx-auto > div.relative.mx-auto > svg
+- [540] landing: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [540] public box view: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [540] public enchantedforest/fern-and-flame: **text-clipped** `div.hs-card.flex > p.flex.gap-1 > span.hs-digit` "0123456789" scrollHeight 480 > clientHeight 44
+- [540] public enchantedforest/fern-and-flame: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [540] public heartland/nana-june: **svg-cut** `div.mx-auto.grid > svg > path` "" path cut top in div.hs-page.@container > div.mx-auto.grid > svg
+- [540] public heartland/nana-june: **text-clipped** `div.hs-card.flex > p.flex.gap-1 > span.hs-digit` "0123456789" scrollHeight 480 > clientHeight 44
+- [540] public heartland/nana-june: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [540] public own page: **text-clipped** `div.hs-card.flex > p.flex.gap-1 > span.hs-digit` "0123456789" scrollHeight 480 > clientHeight 44
+- [540] public own page: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [540] public siliconvalley/nullpointer: **text-clipped** `div.hs-card.flex > p.flex.gap-1 > span.hs-digit` "0123456789" scrollHeight 480 > clientHeight 44
+- [540] public siliconvalley/nullpointer: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [540] public soho/lenses-by-mara: **text-clipped** `div.hs-card.flex > p.flex.gap-1 > span.hs-digit` "0123456789" scrollHeight 480 > clientHeight 44
+- [540] public soho/lenses-by-mara: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [540] public sunsetstrip/the-static-hearts: **text-clipped** `div.hs-card.flex > p.flex.gap-1 > span.hs-digit` "0123456789" scrollHeight 480 > clientHeight 44
+- [540] public sunsetstrip/the-static-hearts: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [540] public text view: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [640 zoom200 (320px)] 404 page: **outside-viewport** `div.flex.items-center > button.icon-btn > svg` "" left 312 right 332 viewport 320
+- [640 zoom200 (320px)] 404 page: **outside-viewport** `div.flex.items-center > div.flex.items-center > button.icon-btn` "High contrast" left 300 right 344 viewport 320
+- [640 zoom200 (320px)] 404 page: **page-overflow-x** `html` "" scrollWidth 344 > innerWidth 320
+- [640 zoom200 (320px)] 404 page: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [640 zoom200 (320px)] 404 unknown route: **outside-viewport** `div.flex.items-center > button.icon-btn > svg` "" left 312 right 332 viewport 320
+- [640 zoom200 (320px)] 404 unknown route: **outside-viewport** `div.flex.items-center > div.flex.items-center > button.icon-btn` "High contrast" left 300 right 344 viewport 320
+- [640 zoom200 (320px)] 404 unknown route: **page-overflow-x** `html` "" scrollWidth 344 > innerWidth 320
+- [640 zoom200 (320px)] 404 unknown route: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [640 zoom200 (320px)] builder blocks: **outside-viewport** `div.flex.items-center > button.icon-btn > svg` "" left 312 right 332 viewport 320
+- [640 zoom200 (320px)] builder blocks: **outside-viewport** `div.flex.items-center > div.flex.items-center > button.icon-btn` "High contrast" left 300 right 344 viewport 320
+- [640 zoom200 (320px)] builder blocks: **page-overflow-x** `html` "" scrollWidth 344 > innerWidth 320
+- [640 zoom200 (320px)] builder blocks: **text-truncated** `button.flex.min-h-11 > span.min-w-0 > span.block.truncate` "This is my little corner of the internet" shows under half: scrollWidth 825, clientWidth 106
+- [640 zoom200 (320px)] builder edit sheet: **outside-viewport** `div.flex.items-center > button.icon-btn > svg` "" left 312 right 332 viewport 320
+- [640 zoom200 (320px)] builder edit sheet: **outside-viewport** `div.flex.items-center > div.flex.items-center > button.icon-btn` "High contrast" left 300 right 344 viewport 320
+- [640 zoom200 (320px)] builder edit sheet: **page-overflow-x** `html` "" scrollWidth 344 > innerWidth 320
+- [640 zoom200 (320px)] builder edit sheet: **text-truncated** `button.flex.min-h-11 > span.min-w-0 > span.block.truncate` "This is my little corner of the internet" shows under half: scrollWidth 825, clientWidth 106
+- [640 zoom200 (320px)] builder export menu: **outside-viewport** `div.anim-pop.absolute > a.flex.min-h-11 > svg` "" left -135 right -117 viewport 320
+- [640 zoom200 (320px)] builder export menu: **outside-viewport** `div.anim-pop.absolute > button.flex.min-h-11 > svg` "" left -135 right -117 viewport 320
+- [640 zoom200 (320px)] builder export menu: **outside-viewport** `div.flex.items-center > button.icon-btn > svg` "" left 312 right 332 viewport 320
+- [640 zoom200 (320px)] builder export menu: **outside-viewport** `div.flex.items-center > div.flex.items-center > button.icon-btn` "High contrast" left 300 right 344 viewport 320
+- [640 zoom200 (320px)] builder export menu: **outside-viewport** `div.relative > div.anim-pop.absolute > a.flex.min-h-11` "Print the moving-box label" left -143 right 95 viewport 320
+- [640 zoom200 (320px)] builder export menu: **outside-viewport** `div.relative > div.anim-pop.absolute > a.flex.min-h-11` "Text-only version" left -143 right 95 viewport 320
+- [640 zoom200 (320px)] builder export menu: **outside-viewport** `div.relative > div.anim-pop.absolute > button.flex.min-h-11` "JSON backup only" left -143 right 95 viewport 320
+- [640 zoom200 (320px)] builder export menu: **outside-viewport** `div.relative > div.anim-pop.absolute > button.flex.min-h-11` "One HTML page" left -143 right 95 viewport 320
+- [640 zoom200 (320px)] builder export menu: **outside-viewport** `div.relative > div.anim-pop.absolute > button.flex.min-h-11` "Zip with README" left -143 right 95 viewport 320
+- [640 zoom200 (320px)] builder export menu: **page-overflow-x** `html` "" scrollWidth 344 > innerWidth 320
+- [640 zoom200 (320px)] builder export menu: **text-truncated** `button.flex.min-h-11 > span.min-w-0 > span.block.truncate` "This is my little corner of the internet" shows under half: scrollWidth 825, clientWidth 106
+- [640 zoom200 (320px)] builder insert palette: **outside-viewport** `div.flex.items-center > button.icon-btn > svg` "" left 312 right 332 viewport 320
+- [640 zoom200 (320px)] builder insert palette: **outside-viewport** `div.flex.items-center > div.flex.items-center > button.icon-btn` "High contrast" left 300 right 344 viewport 320
+- [640 zoom200 (320px)] builder insert palette: **page-overflow-x** `html` "" scrollWidth 344 > innerWidth 320
+- [640 zoom200 (320px)] builder insert palette: **text-truncated** `button.flex.min-h-11 > span.min-w-0 > span.block.truncate` "This is my little corner of the internet" shows under half: scrollWidth 825, clientWidth 106
+- [640 zoom200 (320px)] builder preview phone frame: **outside-viewport** `div.flex.items-center > button.icon-btn > svg` "" left 312 right 332 viewport 320
+- [640 zoom200 (320px)] builder preview phone frame: **outside-viewport** `div.flex.items-center > div.flex.items-center > button.icon-btn` "High contrast" left 300 right 344 viewport 320
+- [640 zoom200 (320px)] builder preview phone frame: **page-overflow-x** `html` "" scrollWidth 344 > innerWidth 320
+- [640 zoom200 (320px)] builder preview phone frame: **text-clipped** `div.bg-paper-2.pat-dots > div.mx-auto.w-full > div.overflow-hidden.bg-white` "NeighbourhoodSoHoHomestead/soho/layout-t" scrollWidth 284 > clientWidth 244
+- [640 zoom200 (320px)] builder preview phone frame: **text-clipped** `div.hs-card.flex > p.flex.gap-1 > span.hs-digit` "0123456789" scrollHeight 480 > clientHeight 44
+- [640 zoom200 (320px)] builder preview: **outside-viewport** `div.flex.items-center > button.icon-btn > svg` "" left 312 right 332 viewport 320
+- [640 zoom200 (320px)] builder preview: **outside-viewport** `div.flex.items-center > div.flex.items-center > button.icon-btn` "High contrast" left 300 right 344 viewport 320
+- [640 zoom200 (320px)] builder preview: **page-overflow-x** `html` "" scrollWidth 344 > innerWidth 320
+- [640 zoom200 (320px)] builder preview: **text-clipped** `div.hs-card.flex > p.flex.gap-1 > span.hs-digit` "0123456789" scrollHeight 480 > clientHeight 44
+- [640 zoom200 (320px)] builder theme: **outside-viewport** `div.flex.items-center > button.icon-btn > svg` "" left 312 right 332 viewport 320
+- [640 zoom200 (320px)] builder theme: **outside-viewport** `div.flex.items-center > div.flex.items-center > button.icon-btn` "High contrast" left 300 right 344 viewport 320
+- [640 zoom200 (320px)] builder theme: **page-overflow-x** `html` "" scrollWidth 344 > innerWidth 320
+- [640 zoom200 (320px)] builder theme: **text-truncated** `button.flex.min-h-11 > span.min-w-0 > span.block.truncate` "This is my little corner of the internet" shows under half: scrollWidth 825, clientWidth 106
+- [640 zoom200 (320px)] builder theme: **text-truncated** `span.block.px-2 > span.block.rounded-chunk > span.block.truncate` "layout-test's page" shows under half: scrollWidth 175, clientWidth 84
+- [640 zoom200 (320px)] builder theme: **text-truncated** `span.block.px-2 > span.block.rounded-chunk > span.mt-1.block` "Hello from the neighbourhood." shows under half: scrollWidth 172, clientWidth 84
+- [640 zoom200 (320px)] builder theme: **text-truncated** `span.block.px-2 > span.block.rounded-chunk > span.mt-1.block` "Hello from the neighbourhood." shows under half: scrollWidth 175, clientWidth 84
+- [640 zoom200 (320px)] builder theme: **text-truncated** `span.block.px-2 > span.block.rounded-chunk > span.mt-1.block` "Hello from the neighbourhood." shows under half: scrollWidth 176, clientWidth 84
+- [640 zoom200 (320px)] builder theme: **text-truncated** `span.block.px-2 > span.block.rounded-chunk > span.mt-1.block` "Hello from the neighbourhood." shows under half: scrollWidth 203, clientWidth 84
+- [640 zoom200 (320px)] builder tour: **outside-viewport** `div.flex.items-center > button.icon-btn > svg` "" left 312 right 332 viewport 320
+- [640 zoom200 (320px)] builder tour: **outside-viewport** `div.flex.items-center > div.flex.items-center > button.icon-btn` "High contrast" left 300 right 344 viewport 320
+- [640 zoom200 (320px)] builder tour: **page-overflow-x** `html` "" scrollWidth 344 > innerWidth 320
+- [640 zoom200 (320px)] builder tour: **text-truncated** `button.flex.min-h-11 > span.min-w-0 > span.block.truncate` "This is my little corner of the internet" shows under half: scrollWidth 825, clientWidth 106
+- [640 zoom200 (320px)] builder: **outside-viewport** `div.flex.items-center > button.icon-btn > svg` "" left 312 right 332 viewport 320
+- [640 zoom200 (320px)] builder: **outside-viewport** `div.flex.items-center > div.flex.items-center > button.icon-btn` "High contrast" left 300 right 344 viewport 320
+- [640 zoom200 (320px)] builder: **page-overflow-x** `html` "" scrollWidth 344 > innerWidth 320
+- [640 zoom200 (320px)] builder: **text-truncated** `button.flex.min-h-11 > span.min-w-0 > span.block.truncate` "This is my little corner of the internet" shows under half: scrollWidth 825, clientWidth 106
+- [640 zoom200 (320px)] built-with-kiro open: **outside-viewport** `div.flex.items-center > button.icon-btn > svg` "" left 312 right 332 viewport 320
+- [640 zoom200 (320px)] built-with-kiro open: **outside-viewport** `div.flex.items-center > div.flex.items-center > button.icon-btn` "High contrast" left 300 right 344 viewport 320
+- [640 zoom200 (320px)] built-with-kiro open: **page-overflow-x** `html` "" scrollWidth 344 > innerWidth 320
+- [640 zoom200 (320px)] built-with-kiro open: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [640 zoom200 (320px)] built-with-kiro: **outside-viewport** `div.flex.items-center > button.icon-btn > svg` "" left 312 right 332 viewport 320
+- [640 zoom200 (320px)] built-with-kiro: **outside-viewport** `div.flex.items-center > div.flex.items-center > button.icon-btn` "High contrast" left 300 right 344 viewport 320
+- [640 zoom200 (320px)] built-with-kiro: **page-overflow-x** `html` "" scrollWidth 344 > innerWidth 320
+- [640 zoom200 (320px)] built-with-kiro: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [640 zoom200 (320px)] claim name free: **outside-viewport** `div.flex.items-center > button.icon-btn > svg` "" left 312 right 332 viewport 320
+- [640 zoom200 (320px)] claim name free: **outside-viewport** `div.flex.items-center > div.flex.items-center > button.icon-btn` "High contrast" left 300 right 344 viewport 320
+- [640 zoom200 (320px)] claim name free: **page-overflow-x** `html` "" scrollWidth 344 > innerWidth 320
+- [640 zoom200 (320px)] claim name free: **text-clipped** `div.grid.grid-cols-2 > label.card.relative > span.line-clamp-3.text-xs` "Tour dates, links to your music, a guest" scrollHeight 64 > clientHeight 48
+- [640 zoom200 (320px)] claim name free: **text-clipped** `div.grid.grid-cols-2 > label.card.relative > span.line-clamp-3.text-xs` "What you are making, progress notes and " scrollHeight 64 > clientHeight 48
+- [640 zoom200 (320px)] claim name free: **text-clipped** `fieldset > div.grid.grid-cols-2 > label.card.hood-enchantedforest` "EnchantedForestFantasy, games and whimsy" scrollWidth 169 > clientWidth 132
+- [640 zoom200 (320px)] claim name free: **text-clipped** `fieldset > div.grid.grid-cols-2 > label.card.hood-siliconvalley` "SiliconValleyCode, gadgets and side proj" scrollWidth 140 > clientWidth 132
+- [640 zoom200 (320px)] claim name free: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [640 zoom200 (320px)] claim name invalid: **outside-viewport** `div.flex.items-center > button.icon-btn > svg` "" left 312 right 332 viewport 320
+- [640 zoom200 (320px)] claim name invalid: **outside-viewport** `div.flex.items-center > div.flex.items-center > button.icon-btn` "High contrast" left 300 right 344 viewport 320
+- [640 zoom200 (320px)] claim name invalid: **page-overflow-x** `html` "" scrollWidth 344 > innerWidth 320
+- [640 zoom200 (320px)] claim name invalid: **text-clipped** `div.grid.grid-cols-2 > label.card.relative > span.line-clamp-3.text-xs` "Tour dates, links to your music, a guest" scrollHeight 64 > clientHeight 48
+- [640 zoom200 (320px)] claim name invalid: **text-clipped** `div.grid.grid-cols-2 > label.card.relative > span.line-clamp-3.text-xs` "What you are making, progress notes and " scrollHeight 64 > clientHeight 48
+- [640 zoom200 (320px)] claim name invalid: **text-clipped** `fieldset > div.grid.grid-cols-2 > label.card.hood-enchantedforest` "EnchantedForestFantasy, games and whimsy" scrollWidth 169 > clientWidth 132
+- [640 zoom200 (320px)] claim name invalid: **text-clipped** `fieldset > div.grid.grid-cols-2 > label.card.hood-siliconvalley` "SiliconValleyCode, gadgets and side proj" scrollWidth 140 > clientWidth 132
+- [640 zoom200 (320px)] claim name invalid: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [640 zoom200 (320px)] claim name taken: **outside-viewport** `div.flex.items-center > button.icon-btn > svg` "" left 312 right 332 viewport 320
+- [640 zoom200 (320px)] claim name taken: **outside-viewport** `div.flex.items-center > div.flex.items-center > button.icon-btn` "High contrast" left 300 right 344 viewport 320
+- [640 zoom200 (320px)] claim name taken: **page-overflow-x** `html` "" scrollWidth 344 > innerWidth 320
+- [640 zoom200 (320px)] claim name taken: **text-clipped** `div.grid.grid-cols-2 > label.card.relative > span.line-clamp-3.text-xs` "Tour dates, links to your music, a guest" scrollHeight 64 > clientHeight 48
+- [640 zoom200 (320px)] claim name taken: **text-clipped** `div.grid.grid-cols-2 > label.card.relative > span.line-clamp-3.text-xs` "What you are making, progress notes and " scrollHeight 64 > clientHeight 48
+- [640 zoom200 (320px)] claim name taken: **text-clipped** `fieldset > div.grid.grid-cols-2 > label.card.hood-enchantedforest` "EnchantedForestFantasy, games and whimsy" scrollWidth 169 > clientWidth 132
+- [640 zoom200 (320px)] claim name taken: **text-clipped** `fieldset > div.grid.grid-cols-2 > label.card.hood-siliconvalley` "SiliconValleyCode, gadgets and side proj" scrollWidth 140 > clientWidth 132
+- [640 zoom200 (320px)] claim name taken: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [640 zoom200 (320px)] claim success: **outside-viewport** `div.flex.items-center > button.icon-btn > svg` "" left 312 right 332 viewport 320
+- [640 zoom200 (320px)] claim success: **outside-viewport** `div.flex.items-center > div.flex.items-center > button.icon-btn` "High contrast" left 300 right 344 viewport 320
+- [640 zoom200 (320px)] claim success: **page-overflow-x** `html` "" scrollWidth 344 > innerWidth 320
+- [640 zoom200 (320px)] claim success: **text-clipped** `div.grid.grid-cols-2 > label.card.relative > span.line-clamp-3.text-xs` "Tour dates, links to your music, a guest" scrollHeight 64 > clientHeight 48
+- [640 zoom200 (320px)] claim success: **text-clipped** `div.grid.grid-cols-2 > label.card.relative > span.line-clamp-3.text-xs` "What you are making, progress notes and " scrollHeight 64 > clientHeight 48
+- [640 zoom200 (320px)] claim success: **text-clipped** `fieldset > div.grid.grid-cols-2 > label.card.hood-enchantedforest` "EnchantedForestFantasy, games and whimsy" scrollWidth 169 > clientWidth 132
+- [640 zoom200 (320px)] claim success: **text-clipped** `fieldset > div.grid.grid-cols-2 > label.card.hood-siliconvalley` "SiliconValleyCode, gadgets and side proj" scrollWidth 140 > clientWidth 132
+- [640 zoom200 (320px)] claim success: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [640 zoom200 (320px)] claim: **outside-viewport** `div.flex.items-center > button.icon-btn > svg` "" left 312 right 332 viewport 320
+- [640 zoom200 (320px)] claim: **outside-viewport** `div.flex.items-center > div.flex.items-center > button.icon-btn` "High contrast" left 300 right 344 viewport 320
+- [640 zoom200 (320px)] claim: **page-overflow-x** `html` "" scrollWidth 344 > innerWidth 320
+- [640 zoom200 (320px)] claim: **text-clipped** `div.grid.grid-cols-2 > label.card.relative > span.line-clamp-3.text-xs` "Tour dates, links to your music, a guest" scrollHeight 64 > clientHeight 48
+- [640 zoom200 (320px)] claim: **text-clipped** `div.grid.grid-cols-2 > label.card.relative > span.line-clamp-3.text-xs` "What you are making, progress notes and " scrollHeight 64 > clientHeight 48
+- [640 zoom200 (320px)] claim: **text-clipped** `fieldset > div.grid.grid-cols-2 > label.card.hood-enchantedforest` "EnchantedForestFantasy, games and whimsy" scrollWidth 169 > clientWidth 132
+- [640 zoom200 (320px)] claim: **text-clipped** `fieldset > div.grid.grid-cols-2 > label.card.hood-siliconvalley` "SiliconValleyCode, gadgets and side proj" scrollWidth 140 > clientWidth 132
+- [640 zoom200 (320px)] claim: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [640 zoom200 (320px)] errors: **outside-viewport** `div.flex.items-center > button.icon-btn > svg` "" left 312 right 332 viewport 320
+- [640 zoom200 (320px)] errors: **outside-viewport** `div.flex.items-center > div.flex.items-center > button.icon-btn` "High contrast" left 300 right 344 viewport 320
+- [640 zoom200 (320px)] errors: **page-overflow-x** `html` "" scrollWidth 344 > innerWidth 320
+- [640 zoom200 (320px)] errors: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [640 zoom200 (320px)] explore empty: **outside-viewport** `div.flex.items-center > button.icon-btn > svg` "" left 312 right 332 viewport 320
+- [640 zoom200 (320px)] explore empty: **outside-viewport** `div.flex.items-center > div.flex.items-center > button.icon-btn` "High contrast" left 300 right 344 viewport 320
+- [640 zoom200 (320px)] explore empty: **page-overflow-x** `html` "" scrollWidth 344 > innerWidth 320
+- [640 zoom200 (320px)] explore empty: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [640 zoom200 (320px)] explore filtered: **outside-viewport** `div.flex.items-center > button.icon-btn > svg` "" left 312 right 332 viewport 320
+- [640 zoom200 (320px)] explore filtered: **outside-viewport** `div.flex.items-center > div.flex.items-center > button.icon-btn` "High contrast" left 300 right 344 viewport 320
+- [640 zoom200 (320px)] explore filtered: **page-overflow-x** `html` "" scrollWidth 344 > innerWidth 320
+- [640 zoom200 (320px)] explore filtered: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [640 zoom200 (320px)] explore: **outside-viewport** `a.flex.min-h-11 > span.min-w-0.flex-1 > span.block.truncate` "1,337 visits" left 89 right 337 viewport 320
+- [640 zoom200 (320px)] explore: **outside-viewport** `a.flex.min-h-11 > span.min-w-0.flex-1 > span.block.truncate` "2 signatures" left 89 right 337 viewport 320
+- [640 zoom200 (320px)] explore: **outside-viewport** `a.flex.min-h-11 > span.min-w-0.flex-1 > span.block.truncate` "2,104 visits" left 89 right 337 viewport 320
+- [640 zoom200 (320px)] explore: **outside-viewport** `a.flex.min-h-11 > span.min-w-0.flex-1 > span.block.truncate` "273 visits" left 89 right 337 viewport 320
+- [640 zoom200 (320px)] explore: **outside-viewport** `a.flex.min-h-11 > span.min-w-0.flex-1 > span.block.truncate` "3 signatures" left 89 right 337 viewport 320
+- [640 zoom200 (320px)] explore: **outside-viewport** `a.flex.min-h-11 > span.min-w-0.flex-1 > span.block.truncate` "516 visits" left 89 right 337 viewport 320
+- [640 zoom200 (320px)] explore: **outside-viewport** `a.flex.min-h-11 > span.min-w-0.flex-1 > span.block.truncate` "842 visits" left 89 right 337 viewport 320
+- [640 zoom200 (320px)] explore: **outside-viewport** `a.flex.min-h-11 > span.min-w-0.flex-1 > span.block.truncate` "Fern & Flame: a Dragon Fan Page" left 89 right 337 viewport 320
+- [640 zoom200 (320px)] explore: **outside-viewport** `a.flex.min-h-11 > span.min-w-0.flex-1 > span.block.truncate` "Lenses by Mara" left 89 right 337 viewport 320
+- [640 zoom200 (320px)] explore: **outside-viewport** `a.flex.min-h-11 > span.min-w-0.flex-1 > span.block.truncate` "Nana June's Kitchen" left 89 right 337 viewport 320
+- [640 zoom200 (320px)] explore: **outside-viewport** `a.flex.min-h-11 > span.min-w-0.flex-1 > span.block.truncate` "Priya's Null Pointer Lab" left 89 right 337 viewport 320
+- [640 zoom200 (320px)] explore: **outside-viewport** `a.flex.min-h-11 > span.min-w-0.flex-1 > span.block.truncate` "The Static Hearts" left 89 right 337 viewport 320
+- [640 zoom200 (320px)] explore: **outside-viewport** `div.flex.items-center > button.icon-btn > svg` "" left 312 right 332 viewport 320
+- [640 zoom200 (320px)] explore: **outside-viewport** `div.flex.items-center > div.flex.items-center > button.icon-btn` "High contrast" left 300 right 344 viewport 320
+- [640 zoom200 (320px)] explore: **outside-viewport** `div.mt-12.grid > section > h2#cool-h.t-h2.inline-flex` "Cool sites of the week" left 16 right 366 viewport 320
+- [640 zoom200 (320px)] explore: **outside-viewport** `div.mt-5.grid > div.card-lg.p-4 > h3.t-h3.mb-3` "Most signed" left 35 right 347 viewport 320
+- [640 zoom200 (320px)] explore: **outside-viewport** `div.mt-5.grid > div.card-lg.p-4 > h3.t-h3.mb-3` "Most visited" left 35 right 347 viewport 320
+- [640 zoom200 (320px)] explore: **outside-viewport** `ol.grid.gap-2 > li > a.flex.min-h-11` "Rank 1The Static Hearts2,104 visits" left 35 right 347 viewport 320
+- [640 zoom200 (320px)] explore: **outside-viewport** `ol.grid.gap-2 > li > a.flex.min-h-11` "Rank 1The Static Hearts3 signatures" left 35 right 347 viewport 320
+- [640 zoom200 (320px)] explore: **outside-viewport** `ol.grid.gap-2 > li > a.flex.min-h-11` "Rank 2Priya's Null Pointer Lab1,337 visi" left 35 right 347 viewport 320
+- [640 zoom200 (320px)] explore: **outside-viewport** `ol.grid.gap-2 > li > a.flex.min-h-11` "Rank 2Priya's Null Pointer Lab3 signatur" left 35 right 347 viewport 320
+- [640 zoom200 (320px)] explore: **outside-viewport** `ol.grid.gap-2 > li > a.flex.min-h-11` "Rank 3Fern & Flame: a Dragon Fan Page2 s" left 35 right 347 viewport 320
+- [640 zoom200 (320px)] explore: **outside-viewport** `ol.grid.gap-2 > li > a.flex.min-h-11` "Rank 3Lenses by Mara842 visits" left 35 right 347 viewport 320
+- [640 zoom200 (320px)] explore: **outside-viewport** `ol.grid.gap-2 > li > a.flex.min-h-11` "Rank 4Nana June's Kitchen2 signatures" left 35 right 347 viewport 320
+- [640 zoom200 (320px)] explore: **outside-viewport** `ol.grid.gap-2 > li > a.flex.min-h-11` "Rank 4Nana June's Kitchen516 visits" left 35 right 347 viewport 320
+- [640 zoom200 (320px)] explore: **outside-viewport** `ol.grid.gap-2 > li > a.flex.min-h-11` "Rank 5Fern & Flame: a Dragon Fan Page273" left 35 right 347 viewport 320
+- [640 zoom200 (320px)] explore: **outside-viewport** `ol.grid.gap-2 > li > a.flex.min-h-11` "Rank 5Lenses by Mara2 signatures" left 35 right 347 viewport 320
+- [640 zoom200 (320px)] explore: **outside-viewport** `ul.mt-4.grid > li > a.card.lift` "EnchantedForest2 days agoFern & Flame: a" left 16 right 361 viewport 320
+- [640 zoom200 (320px)] explore: **outside-viewport** `ul.mt-4.grid > li > a.card.lift` "Heartland5 days agoNana June's Kitchen/h" left 16 right 361 viewport 320
+- [640 zoom200 (320px)] explore: **outside-viewport** `ul.mt-4.grid > li > a.card.lift` "SiliconValley21 days agoPriya's Null Poi" left 16 right 361 viewport 320
+- [640 zoom200 (320px)] explore: **outside-viewport** `ul.mt-4.grid > li > a.card.lift` "SoHo14 days agoLenses by Mara/soho/lense" left 16 right 361 viewport 320
+- [640 zoom200 (320px)] explore: **outside-viewport** `ul.mt-4.grid > li > a.card.lift` "SunsetStrip9 days agoThe Static Hearts/s" left 16 right 361 viewport 320
+- [640 zoom200 (320px)] explore: **outside-viewport** `ul.mt-5.grid > li > a.card-lg.hood-siliconvalley` "SiliconValleyPriya's Null Pointer Lab/si" left 16 right 366 viewport 320
+- [640 zoom200 (320px)] explore: **outside-viewport** `ul.mt-5.grid > li > a.card-lg.hood-soho` "SoHoLenses by Mara/soho/lenses-by-mara" left 16 right 366 viewport 320
+- [640 zoom200 (320px)] explore: **outside-viewport** `ul.mt-5.grid > li > a.card-lg.hood-sunsetstrip` "SunsetStripThe Static Hearts/sunsetstrip" left 16 right 366 viewport 320
+- [640 zoom200 (320px)] explore: **page-overflow-x** `html` "" scrollWidth 366 > innerWidth 320
+- [640 zoom200 (320px)] explore: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [640 zoom200 (320px)] landing: **outside-viewport** `div.flex.items-center > button.icon-btn > svg` "" left 312 right 332 viewport 320
+- [640 zoom200 (320px)] landing: **outside-viewport** `div.flex.items-center > div.flex.items-center > button.icon-btn` "High contrast" left 300 right 344 viewport 320
+- [640 zoom200 (320px)] landing: **overlap-art-text** `div.grid.gap-3 > div.relative.overflow-hidden > p.font-display.text-xl` "The Static Hearts" with div.grid.gap-3 > div.relative.overflow-hidden > svg
+- [640 zoom200 (320px)] landing: **overlap-art-text** `div.relative.mx-auto > div.relative.mx-auto > span.chip.absolute` "Under construction" with div.relative.mx-auto > div.relative.mx-auto > svg
+- [640 zoom200 (320px)] landing: **page-overflow-x** `html` "" scrollWidth 344 > innerWidth 320
+- [640 zoom200 (320px)] landing: **text-clipped** `div.flex.min-h-screen > main#main.anim-page.flex-1 > section.relative.overflow-hidden` "1994 to 2009, and back againYour first h" scrollWidth 397 > clientWidth 320
+- [640 zoom200 (320px)] landing: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [640 zoom200 (320px)] ownership gate: **outside-viewport** `div.flex.items-center > button.icon-btn > svg` "" left 312 right 332 viewport 320
+- [640 zoom200 (320px)] ownership gate: **outside-viewport** `div.flex.items-center > div.flex.items-center > button.icon-btn` "High contrast" left 300 right 344 viewport 320
+- [640 zoom200 (320px)] ownership gate: **page-overflow-x** `html` "" scrollWidth 344 > innerWidth 320
+- [640 zoom200 (320px)] public box view: **outside-viewport** `div.flex.items-center > button.icon-btn > svg` "" left 312 right 332 viewport 320
+- [640 zoom200 (320px)] public box view: **outside-viewport** `div.flex.items-center > div.flex.items-center > button.icon-btn` "High contrast" left 300 right 344 viewport 320
+- [640 zoom200 (320px)] public box view: **page-overflow-x** `html` "" scrollWidth 344 > innerWidth 320
+- [640 zoom200 (320px)] public box view: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [640 zoom200 (320px)] public enchantedforest/fern-and-flame: **outside-viewport** `div.flex.items-center > button.icon-btn > svg` "" left 312 right 332 viewport 320
+- [640 zoom200 (320px)] public enchantedforest/fern-and-flame: **outside-viewport** `div.flex.items-center > div.flex.items-center > button.icon-btn` "High contrast" left 300 right 344 viewport 320
+- [640 zoom200 (320px)] public enchantedforest/fern-and-flame: **page-overflow-x** `html` "" scrollWidth 344 > innerWidth 320
+- [640 zoom200 (320px)] public enchantedforest/fern-and-flame: **text-clipped** `div.hs-card.flex > p.flex.gap-1 > span.hs-digit` "0123456789" scrollHeight 480 > clientHeight 44
+- [640 zoom200 (320px)] public enchantedforest/fern-and-flame: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [640 zoom200 (320px)] public heartland/nana-june: **outside-viewport** `div.flex.items-center > button.icon-btn > svg` "" left 312 right 332 viewport 320
+- [640 zoom200 (320px)] public heartland/nana-june: **outside-viewport** `div.flex.items-center > div.flex.items-center > button.icon-btn` "High contrast" left 300 right 344 viewport 320
+- [640 zoom200 (320px)] public heartland/nana-june: **page-overflow-x** `html` "" scrollWidth 344 > innerWidth 320
+- [640 zoom200 (320px)] public heartland/nana-june: **svg-cut** `div.mx-auto.grid > svg > path` "" path cut top in div.hs-page.@container > div.mx-auto.grid > svg
+- [640 zoom200 (320px)] public heartland/nana-june: **text-clipped** `div.hs-card.flex > p.flex.gap-1 > span.hs-digit` "0123456789" scrollHeight 480 > clientHeight 44
+- [640 zoom200 (320px)] public heartland/nana-june: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [640 zoom200 (320px)] public own page: **outside-viewport** `div.flex.items-center > button.icon-btn > svg` "" left 312 right 332 viewport 320
+- [640 zoom200 (320px)] public own page: **outside-viewport** `div.flex.items-center > div.flex.items-center > button.icon-btn` "High contrast" left 300 right 344 viewport 320
+- [640 zoom200 (320px)] public own page: **page-overflow-x** `html` "" scrollWidth 344 > innerWidth 320
+- [640 zoom200 (320px)] public own page: **text-clipped** `div.hs-card.flex > p.flex.gap-1 > span.hs-digit` "0123456789" scrollHeight 480 > clientHeight 44
+- [640 zoom200 (320px)] public own page: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [640 zoom200 (320px)] public siliconvalley/nullpointer: **outside-viewport** `div.flex.items-center > button.icon-btn > svg` "" left 312 right 332 viewport 320
+- [640 zoom200 (320px)] public siliconvalley/nullpointer: **outside-viewport** `div.flex.items-center > div.flex.items-center > button.icon-btn` "High contrast" left 300 right 344 viewport 320
+- [640 zoom200 (320px)] public siliconvalley/nullpointer: **page-overflow-x** `html` "" scrollWidth 344 > innerWidth 320
+- [640 zoom200 (320px)] public siliconvalley/nullpointer: **text-clipped** `div.hs-card.flex > p.flex.gap-1 > span.hs-digit` "0123456789" scrollHeight 480 > clientHeight 44
+- [640 zoom200 (320px)] public siliconvalley/nullpointer: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [640 zoom200 (320px)] public soho/lenses-by-mara: **outside-viewport** `div.flex.items-center > button.icon-btn > svg` "" left 312 right 332 viewport 320
+- [640 zoom200 (320px)] public soho/lenses-by-mara: **outside-viewport** `div.flex.items-center > div.flex.items-center > button.icon-btn` "High contrast" left 300 right 344 viewport 320
+- [640 zoom200 (320px)] public soho/lenses-by-mara: **page-overflow-x** `html` "" scrollWidth 344 > innerWidth 320
+- [640 zoom200 (320px)] public soho/lenses-by-mara: **text-clipped** `div.hs-card.flex > p.flex.gap-1 > span.hs-digit` "0123456789" scrollHeight 480 > clientHeight 44
+- [640 zoom200 (320px)] public soho/lenses-by-mara: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [640 zoom200 (320px)] public sunsetstrip/the-static-hearts: **outside-viewport** `div.flex.items-center > button.icon-btn > svg` "" left 312 right 332 viewport 320
+- [640 zoom200 (320px)] public sunsetstrip/the-static-hearts: **outside-viewport** `div.flex.items-center > div.flex.items-center > button.icon-btn` "High contrast" left 300 right 344 viewport 320
+- [640 zoom200 (320px)] public sunsetstrip/the-static-hearts: **page-overflow-x** `html` "" scrollWidth 344 > innerWidth 320
+- [640 zoom200 (320px)] public sunsetstrip/the-static-hearts: **text-clipped** `div.hs-card.flex > p.flex.gap-1 > span.hs-digit` "0123456789" scrollHeight 480 > clientHeight 44
+- [640 zoom200 (320px)] public sunsetstrip/the-static-hearts: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [640 zoom200 (320px)] public text view: **outside-viewport** `div.flex.items-center > button.icon-btn > svg` "" left 312 right 332 viewport 320
+- [640 zoom200 (320px)] public text view: **outside-viewport** `div.flex.items-center > div.flex.items-center > button.icon-btn` "High contrast" left 300 right 344 viewport 320
+- [640 zoom200 (320px)] public text view: **page-overflow-x** `html` "" scrollWidth 344 > innerWidth 320
+- [640 zoom200 (320px)] public text view: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [640] 404 page: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [640] 404 unknown route: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [640] builder preview phone frame: **text-clipped** `div.hs-card.flex > p.flex.gap-1 > span.hs-digit` "0123456789" scrollHeight 480 > clientHeight 44
+- [640] builder preview: **text-clipped** `div.hs-card.flex > p.flex.gap-1 > span.hs-digit` "0123456789" scrollHeight 480 > clientHeight 44
+- [640] builder preview: **text-clipped** `span.hs-digit > span.hs-digit-strip > span` "9" cut by div.mx-auto.grid > div.anim-sheet.block > div.overflow-hidden.rounded-chunk
+- [640] built-with-kiro open: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [640] built-with-kiro: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [640] claim name free: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [640] claim name invalid: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [640] claim name taken: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [640] claim success: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [640] claim: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [640] errors: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [640] explore empty: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [640] explore filtered: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [640] explore: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [640] landing: **overlap-art-text** `div.grid.gap-3 > div.relative.overflow-hidden > p.font-display.text-xl` "The Static Hearts" with div.grid.gap-3 > div.relative.overflow-hidden > svg
+- [640] landing: **overlap-text** `div.card.absolute > div.h-24.p-3 > div.rounded-chunk.border-2` "Tomato season" with div.grid.gap-3 > p.mx-auto.flex > span.w-7.rounded 0
+- [640] landing: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [640] public box view: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [640] public enchantedforest/fern-and-flame: **text-clipped** `div.hs-card.flex > p.flex.gap-1 > span.hs-digit` "0123456789" scrollHeight 480 > clientHeight 44
+- [640] public enchantedforest/fern-and-flame: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [640] public heartland/nana-june: **svg-cut** `div.mx-auto.grid > svg > path` "" path cut top in div.hs-page.@container > div.mx-auto.grid > svg
+- [640] public heartland/nana-june: **text-clipped** `div.hs-card.flex > p.flex.gap-1 > span.hs-digit` "0123456789" scrollHeight 480 > clientHeight 44
+- [640] public heartland/nana-june: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [640] public own page: **text-clipped** `div.hs-card.flex > p.flex.gap-1 > span.hs-digit` "0123456789" scrollHeight 480 > clientHeight 44
+- [640] public own page: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [640] public siliconvalley/nullpointer: **text-clipped** `div.hs-card.flex > p.flex.gap-1 > span.hs-digit` "0123456789" scrollHeight 480 > clientHeight 44
+- [640] public siliconvalley/nullpointer: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [640] public soho/lenses-by-mara: **text-clipped** `div.hs-card.flex > p.flex.gap-1 > span.hs-digit` "0123456789" scrollHeight 480 > clientHeight 44
+- [640] public soho/lenses-by-mara: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [640] public sunsetstrip/the-static-hearts: **text-clipped** `div.hs-card.flex > p.flex.gap-1 > span.hs-digit` "0123456789" scrollHeight 480 > clientHeight 44
+- [640] public sunsetstrip/the-static-hearts: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [640] public text view: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [768] 404 page: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [768] 404 unknown route: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [768] builder preview phone frame: **text-clipped** `div.hs-card.flex > p.flex.gap-1 > span.hs-digit` "0123456789" scrollHeight 480 > clientHeight 44
+- [768] builder preview: **text-clipped** `div.hs-card.flex > p.flex.gap-1 > span.hs-digit` "0123456789" scrollHeight 480 > clientHeight 44
+- [768] builder preview: **text-clipped** `span.hs-digit > span.hs-digit-strip > span` "9" cut by div.mx-auto.grid > div.anim-sheet.block > div.overflow-hidden.rounded-chunk
+- [768] built-with-kiro open: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [768] built-with-kiro: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [768] claim name free: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [768] claim name invalid: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [768] claim name taken: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [768] claim success: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [768] claim: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [768] errors: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [768] explore empty: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [768] explore filtered: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [768] explore: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [768] landing: **overlap-art-text** `div.grid.gap-3 > div.relative.overflow-hidden > p.font-display.text-xl` "The Static Hearts" with div.grid.gap-3 > div.relative.overflow-hidden > svg
+- [768] landing: **overlap-text** `div.card.absolute > div.h-24.p-3 > div.rounded-chunk.border-2` "Tomato season" with div.grid.gap-3 > p.mx-auto.flex > span.w-7.rounded 0
+- [768] landing: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [768] public box view: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [768] public enchantedforest/fern-and-flame: **text-clipped** `div.hs-card.flex > p.flex.gap-1 > span.hs-digit` "0123456789" scrollHeight 480 > clientHeight 44
+- [768] public enchantedforest/fern-and-flame: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [768] public heartland/nana-june: **svg-cut** `div.mx-auto.grid > svg > path` "" path cut top in div.hs-page.@container > div.mx-auto.grid > svg
+- [768] public heartland/nana-june: **text-clipped** `div.hs-card.flex > p.flex.gap-1 > span.hs-digit` "0123456789" scrollHeight 480 > clientHeight 44
+- [768] public heartland/nana-june: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [768] public own page: **text-clipped** `div.hs-card.flex > p.flex.gap-1 > span.hs-digit` "0123456789" scrollHeight 480 > clientHeight 44
+- [768] public own page: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [768] public siliconvalley/nullpointer: **text-clipped** `div.hs-card.flex > p.flex.gap-1 > span.hs-digit` "0123456789" scrollHeight 480 > clientHeight 44
+- [768] public siliconvalley/nullpointer: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [768] public soho/lenses-by-mara: **text-clipped** `div.hs-card.flex > p.flex.gap-1 > span.hs-digit` "0123456789" scrollHeight 480 > clientHeight 44
+- [768] public soho/lenses-by-mara: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [768] public sunsetstrip/the-static-hearts: **text-clipped** `div.hs-card.flex > p.flex.gap-1 > span.hs-digit` "0123456789" scrollHeight 480 > clientHeight 44
+- [768] public sunsetstrip/the-static-hearts: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [768] public text view: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [820] 404 page: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [820] 404 unknown route: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [820] builder preview phone frame: **text-clipped** `div.hs-card.flex > p.flex.gap-1 > span.hs-digit` "0123456789" scrollHeight 480 > clientHeight 44
+- [820] builder preview: **text-clipped** `div.hs-card.flex > p.flex.gap-1 > span.hs-digit` "0123456789" scrollHeight 480 > clientHeight 44
+- [820] builder preview: **text-clipped** `span.hs-digit > span.hs-digit-strip > span` "9" cut by div.mx-auto.grid > div.anim-sheet.block > div.overflow-hidden.rounded-chunk
+- [820] built-with-kiro open: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [820] built-with-kiro: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [820] claim name free: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [820] claim name invalid: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [820] claim name taken: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [820] claim success: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [820] claim: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [820] errors: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [820] explore empty: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [820] explore filtered: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [820] explore: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [820] landing: **overlap-art-text** `div.grid.gap-3 > div.relative.overflow-hidden > p.font-display.text-xl` "The Static Hearts" with div.grid.gap-3 > div.relative.overflow-hidden > svg
+- [820] landing: **overlap-text** `div.card.absolute > div.h-24.p-3 > div.rounded-chunk.border-2` "Tomato season" with div.grid.gap-3 > p.mx-auto.flex > span.w-7.rounded 0
+- [820] landing: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [820] public box view: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [820] public enchantedforest/fern-and-flame: **text-clipped** `div.hs-card.flex > p.flex.gap-1 > span.hs-digit` "0123456789" scrollHeight 480 > clientHeight 44
+- [820] public enchantedforest/fern-and-flame: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [820] public heartland/nana-june: **svg-cut** `div.mx-auto.grid > svg > path` "" path cut top in div.hs-page.@container > div.mx-auto.grid > svg
+- [820] public heartland/nana-june: **text-clipped** `div.hs-card.flex > p.flex.gap-1 > span.hs-digit` "0123456789" scrollHeight 480 > clientHeight 44
+- [820] public heartland/nana-june: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [820] public own page: **text-clipped** `div.hs-card.flex > p.flex.gap-1 > span.hs-digit` "0123456789" scrollHeight 480 > clientHeight 44
+- [820] public own page: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [820] public siliconvalley/nullpointer: **text-clipped** `div.hs-card.flex > p.flex.gap-1 > span.hs-digit` "0123456789" scrollHeight 480 > clientHeight 44
+- [820] public siliconvalley/nullpointer: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [820] public soho/lenses-by-mara: **text-clipped** `div.hs-card.flex > p.flex.gap-1 > span.hs-digit` "0123456789" scrollHeight 480 > clientHeight 44
+- [820] public soho/lenses-by-mara: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [820] public sunsetstrip/the-static-hearts: **text-clipped** `div.hs-card.flex > p.flex.gap-1 > span.hs-digit` "0123456789" scrollHeight 480 > clientHeight 44
+- [820] public sunsetstrip/the-static-hearts: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [820] public text view: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [844x390 landscape] 404 page: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [844x390 landscape] 404 unknown route: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [844x390 landscape] builder preview phone frame: **text-clipped** `div.hs-card.flex > p.flex.gap-1 > span.hs-digit` "0123456789" scrollHeight 480 > clientHeight 44
+- [844x390 landscape] builder preview: **text-clipped** `div.hs-card.flex > p.flex.gap-1 > span.hs-digit` "0123456789" scrollHeight 480 > clientHeight 44
+- [844x390 landscape] builder preview: **text-clipped** `span.hs-digit > span.hs-digit-strip > span` "9" cut by div.mx-auto.grid > div.anim-sheet.block > div.overflow-hidden.rounded-chunk
+- [844x390 landscape] built-with-kiro open: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [844x390 landscape] built-with-kiro: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [844x390 landscape] claim name free: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [844x390 landscape] claim name invalid: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [844x390 landscape] claim name taken: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [844x390 landscape] claim success: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [844x390 landscape] claim: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [844x390 landscape] errors: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [844x390 landscape] explore empty: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [844x390 landscape] explore filtered: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [844x390 landscape] explore: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [844x390 landscape] landing: **overlap-art-text** `div.grid.gap-3 > div.relative.overflow-hidden > p.font-display.text-xl` "The Static Hearts" with div.grid.gap-3 > div.relative.overflow-hidden > svg
+- [844x390 landscape] landing: **overlap-text** `div.card.absolute > div.h-24.p-3 > div.rounded-chunk.border-2` "Tomato season" with div.grid.gap-3 > p.mx-auto.flex > span.w-7.rounded 0
+- [844x390 landscape] landing: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [844x390 landscape] public box view: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [844x390 landscape] public enchantedforest/fern-and-flame: **text-clipped** `div.hs-card.flex > p.flex.gap-1 > span.hs-digit` "0123456789" scrollHeight 480 > clientHeight 44
+- [844x390 landscape] public enchantedforest/fern-and-flame: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [844x390 landscape] public heartland/nana-june: **svg-cut** `div.mx-auto.grid > svg > path` "" path cut top in div.hs-page.@container > div.mx-auto.grid > svg
+- [844x390 landscape] public heartland/nana-june: **text-clipped** `div.hs-card.flex > p.flex.gap-1 > span.hs-digit` "0123456789" scrollHeight 480 > clientHeight 44
+- [844x390 landscape] public heartland/nana-june: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [844x390 landscape] public own page: **text-clipped** `div.hs-card.flex > p.flex.gap-1 > span.hs-digit` "0123456789" scrollHeight 480 > clientHeight 44
+- [844x390 landscape] public own page: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [844x390 landscape] public siliconvalley/nullpointer: **text-clipped** `div.hs-card.flex > p.flex.gap-1 > span.hs-digit` "0123456789" scrollHeight 480 > clientHeight 44
+- [844x390 landscape] public siliconvalley/nullpointer: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [844x390 landscape] public soho/lenses-by-mara: **text-clipped** `div.hs-card.flex > p.flex.gap-1 > span.hs-digit` "0123456789" scrollHeight 480 > clientHeight 44
+- [844x390 landscape] public soho/lenses-by-mara: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [844x390 landscape] public sunsetstrip/the-static-hearts: **text-clipped** `div.hs-card.flex > p.flex.gap-1 > span.hs-digit` "0123456789" scrollHeight 480 > clientHeight 44
+- [844x390 landscape] public sunsetstrip/the-static-hearts: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44
+- [844x390 landscape] public text view: **touch-target** `ul.mt-1.grid > li > a.foot-link` "SoHo" 36x44

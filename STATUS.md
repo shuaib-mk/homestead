@@ -2,6 +2,9 @@
 
 Live at https://homesteadd.vercel.app (demo mode, runs on `main`). The repo is public (MIT). The seven-branch backlog is stacked locally, not yet merged: `chore/foundations-ci` > `feat/builder-improvements` > `feat/new-blocks` > `feat/community` > `feat/export-ownership` > `feat/a11y-craft` > `docs/demo-polish`. The final branch has the full rerun in `QA.md`: 177 Vitest tests, 107 migration checks, 0 axe violations (32 page states), 18 visual baselines, entry bundle 153.5 of 160 kB gzip, four browser scripts with zero console errors at 390 and 1440.
 
+## UI sweep (branch fix/ui-sweep)
+Layout defects fixed at the root (see `QA.md`): the layout checker went from 1203 findings to 0 across 19 viewports. `scripts/layout.mjs --ci` is now a blocking CI step. 248 Vitest tests, 0 axe violations (45 pages), entry 121.0 of 160 kB, total JS 300.5 of 310 kB. Not verified: the CI step on a real GitHub runner.
+
 ## Redesign (stacked: feat/redesign-foundations > front-doors > builder > public-polish-docs)
 Type scale and tokens, inline SVG art, new shell, redesigned Landing/Explore/Claim, compact builder bar with grouped palette and mobile bottom tab bar, public page chrome (breadcrumb, sign posts, tidy footer with claim CTA), illustrated 404, restyled error log and Built with Kiro. Final numbers: 181 Vitest tests, 138 migration checks, 0 axe violations (32 page states), entry 119.5 of 160 kB, total JS 286.1 of 290 kB, CSS 12.3 of 20 kB. Cut: inline insertion points between canvas blocks, hover toolbar on canvas blocks, palette drag affordance.
 

@@ -23,10 +23,10 @@ const RANK_BG = ['bg-sun', 'bg-white', 'bg-brick-tint']
 function Highlights({ all, stats }: { all: Homestead[]; stats: Record<string, PageStats> }) {
   const cool = coolSites(all, stats, new Date())
   return (
-    <div className="mt-12 grid gap-12">
+    <div className="mt-12 grid grid-cols-1 gap-12">
       <section aria-labelledby="cool-h">
         <h2 id="cool-h" className="t-h2 inline-flex items-center gap-2 uppercase"><Sparkles aria-hidden size={26} /> Cool sites of the week</h2>
-        <ul className="mt-5 grid gap-6 md:grid-cols-3">
+        <ul className="mt-5 grid grid-cols-1 gap-6 md:grid-cols-3">
           {cool.map((h) => {
             const n = getNeighbourhood(h.neighbourhood)!
             return (
@@ -36,7 +36,7 @@ function Highlights({ all, stats }: { all: Homestead[]; stats: Record<string, Pa
                   <span className="flex flex-1 flex-col gap-2 p-5">
                     <span className="chip self-start" style={{ background: n.palette[2], color: readableOn(n.palette[2]) }}>{n.name}</span>
                     <span className="t-h3 normal-case">{h.title}</span>
-                    <span className="mt-auto flex items-center justify-between gap-2 pt-2 font-display text-xs uppercase"><span className="min-w-0 truncate">/{h.neighbourhood}/{h.name}</span><ArrowRight aria-hidden size={18} className="shrink-0 transition-transform group-hover:translate-x-1" /></span>
+                    <span className="mt-auto flex items-center justify-between gap-2 pt-2 font-display text-xs uppercase"><span className="min-w-0 [overflow-wrap:anywhere]">/{h.neighbourhood}/{h.name}</span><ArrowRight aria-hidden size={18} className="shrink-0 transition-transform group-hover:translate-x-1" /></span>
                   </span>
                 </Link>
               </li>
@@ -46,18 +46,18 @@ function Highlights({ all, stats }: { all: Homestead[]; stats: Record<string, Pa
       </section>
       <section aria-labelledby="boards-h">
         <h2 id="boards-h" className="t-h2 inline-flex items-center gap-2 uppercase"><Trophy aria-hidden size={26} /> Leaderboards</h2>
-        <div className="mt-5 grid gap-6 md:grid-cols-2">
+        <div className="mt-5 grid grid-cols-1 gap-6 md:grid-cols-2">
           {BOARDS.map((b) => (
             <div key={b.kind} className="card-lg p-4">
               <h3 className="t-h3 mb-3 uppercase">{b.title}</h3>
-              <ol className="grid gap-2">
+              <ol className="grid grid-cols-1 gap-2">
                 {leaderboard(all, stats, b.kind, 5).map((r, i) => (
                   <li key={r.homestead.id}>
                     <Link to={`/${r.homestead.neighbourhood}/${r.homestead.name}`} title={r.homestead.title}
                       className={`flex min-h-11 items-center gap-3 rounded-chunk border-2 border-ink px-2 py-1 no-underline transition-transform duration-150 hover:-translate-y-0.5 active:translate-y-0.5 ${i === 0 ? 'bg-sun-tint' : 'bg-white'}`}>
                       <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-full border-2 border-ink font-display text-sm ${RANK_BG[i] ?? 'bg-white'}`}><span className="sr-only">Rank </span>{i + 1}</span>
                       <span className="min-w-0 flex-1">
-                        <span className="block truncate font-bold underline">{r.homestead.title}</span>
+                        <span className="line-clamp-2 block font-bold underline [overflow-wrap:anywhere]">{r.homestead.title}</span>
                         <span className="block truncate text-sm text-neutral-700">{b.unit(r.value)}</span>
                       </span>
                     </Link>
@@ -122,7 +122,7 @@ export default function Explore() {
     </header>
     <section className="mx-auto max-w-6xl px-4 py-10">
       <h2 className="sr-only">Neighbourhoods</h2>
-      <ul className="-mx-4 flex snap-x gap-4 overflow-x-auto px-4 pb-4 lg:mx-0 lg:grid lg:grid-cols-6 lg:overflow-visible lg:px-0">
+      <ul className="-mx-4 flex snap-x scroll-px-4 gap-4 overflow-x-auto px-4 pb-4 lg:mx-0 lg:grid lg:grid-cols-6 lg:overflow-visible lg:px-0">
         {NEIGHBOURHOODS.map((n) => {
           const on = active?.slug === n.slug
           return (
@@ -131,7 +131,7 @@ export default function Explore() {
                 className={`card hood-${n.slug} block min-h-11 w-full overflow-hidden p-0 text-left transition-transform duration-150 hover:-translate-y-0.5 active:translate-y-0.5 focus-visible:-translate-y-0.5 ${on ? 'ring-4 ring-ink ring-offset-2 ring-offset-paper' : ''}`}>
                 <Skyline hood={n.slug} className="block aspect-[3/1] w-full border-b-[3px] border-ink" style={{ background: n.palette[4] }} />
                 <span className={`block p-3 ${on ? 'bg-sun' : 'bg-white'}`}>
-                  <span className="block font-display text-sm uppercase">{n.name}</span>
+                  <span className="block font-display text-sm uppercase [overflow-wrap:anywhere] lg:text-[.65rem] xl:text-xs">{n.name}</span>
                   {all
                     ? <span className="chip mt-1 bg-white">{counts(n.slug)} {counts(n.slug) === 1 ? 'page' : 'pages'}</span>
                     : <span className="skeleton mt-1 inline-block h-6 w-16" role="status" aria-label="Loading count" />}
@@ -167,7 +167,7 @@ export default function Explore() {
       <p role="status" className="mt-2 text-sm text-neutral-700" data-testid="explore-count">{all ? describeResult(list.length, query) : ''}</p>
 
       {all === null && (
-        <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3" role="status" aria-label="Loading homesteads">
+        <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3" role="status" aria-label="Loading homesteads">
           {[0, 1, 2, 3, 4, 5].map((i) => <div key={i} className="skeleton h-32" />)}
         </div>
       )}
@@ -183,7 +183,7 @@ export default function Explore() {
         </div>
       )}
       {list.length > 0 && (
-        <ul className="mt-4 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="mt-4 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {list.map((h) => {
             const n = getNeighbourhood(h.neighbourhood)!
             const accent = (h.theme.customAccent && normalizeHex(h.theme.customAccent)) || n.palette[Math.min(2, Math.max(0, h.theme.accent))]
@@ -202,7 +202,7 @@ export default function Explore() {
                     <span className="t-h3 normal-case" style={{ fontFamily: FONT_PAIRS[h.theme.fontPair]?.heading }}>{h.title}</span>
                     {s && query.sort !== 'newest' && <span className="text-sm text-neutral-700">{query.sort === 'visited' ? `${s.views.toLocaleString('en')} ${s.views === 1 ? 'visit' : 'visits'}` : `${s.entries} ${s.entries === 1 ? 'signature' : 'signatures'}`}</span>}
                     <span className="mt-auto flex items-center justify-between gap-2 pt-1 font-display text-xs uppercase">
-                      <span className="min-w-0 truncate">/{h.neighbourhood}/{h.name}</span> <ArrowRight aria-hidden size={18} className="shrink-0" />
+                      <span className="min-w-0 [overflow-wrap:anywhere]">/{h.neighbourhood}/{h.name}</span> <ArrowRight aria-hidden size={18} className="shrink-0" />
                     </span>
                   </span>
                 </Link>

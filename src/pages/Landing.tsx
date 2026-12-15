@@ -14,10 +14,10 @@ function HeroScene() {
   const p = getNeighbourhood('sunsetstrip')!.palette
   const q = getNeighbourhood('heartland')!.palette
   return (
-    <div aria-hidden className="relative mx-auto w-full max-w-md pb-20 pt-4 lg:max-w-none">
-      <div className="card absolute -left-2 bottom-10 z-10 hidden w-[55%] -rotate-3 overflow-hidden sm:block" style={{ background: q[4] }}>
+    <div aria-hidden className="relative mx-auto w-full max-w-md pb-32 pt-9 lg:max-w-none">
+      <div className="card absolute -left-2 bottom-0 z-10 hidden w-[48%] -rotate-2 overflow-hidden sm:block" style={{ background: q[4] }}>
         <div className="border-b-[3px] border-ink bg-moss px-3 py-1.5 font-display text-[.65rem] uppercase">/heartland/nana-june</div>
-        <div className="h-24 p-3"><div className="rounded-chunk border-2 border-ink p-2 font-display text-sm uppercase" style={{ background: q[0] }}>Tomato season</div></div>
+        <div className="p-3"><div className="rounded-chunk border-2 border-ink p-2 font-display text-xs uppercase" style={{ background: q[0] }}>Tomato season</div></div>
       </div>
       <div className="card relative ml-auto w-full overflow-hidden rotate-1 transition-transform duration-300 hover:rotate-0 sm:w-[92%]">
         <div className="flex items-center gap-2 border-b-[3px] border-ink bg-sun px-3 py-2">
@@ -26,7 +26,7 @@ function HeroScene() {
         </div>
         <div className="grid gap-3 p-4" style={{ background: p[3] }}>
           <div className="relative overflow-hidden rounded-chunk border-[3px] border-ink p-4 text-center text-white" style={{ background: p[0] }}>
-            <PixelStars className="absolute right-1 top-0 h-8 w-20 text-sun" />
+            <PixelStars data-layout-overlap-ok className="absolute right-1 top-0 h-8 w-20 text-sun" />
             <p className="font-display text-xl uppercase">The Static Hearts</p>
             <p className="text-sm">Loud guitars. Tiny rooms. Tour dates inside.</p>
           </div>
@@ -39,9 +39,9 @@ function HeroScene() {
           </p>
         </div>
       </div>
-      <span className="chip absolute -right-1 top-0 rotate-6 bg-brick shadow-hard-sm sm:right-2">Free forever</span>
-      <span className="chip absolute bottom-2 left-8 z-20 -rotate-6 bg-white shadow-hard-sm sm:left-1/3">Under construction</span>
-      <Mailbox className="anim-bob absolute -bottom-2 -left-2 z-20 h-28 w-24 sm:left-auto sm:right-2 sm:h-36 sm:w-28" />
+      <span className="chip absolute right-1 top-0 rotate-6 bg-brick shadow-hard-sm sm:right-2">Free forever</span>
+      <span className="chip absolute left-1 top-0 z-20 -rotate-6 bg-white shadow-hard-sm sm:left-2">Under construction</span>
+      <Mailbox className="anim-bob absolute bottom-0 left-2 z-20 h-28 w-24 sm:left-auto sm:right-2" />
     </div>
   )
 }
@@ -172,7 +172,7 @@ export default function Landing() {
                       <Skyline hood={n.slug} className="block aspect-[3/1] w-full border-b-[3px] border-ink" style={{ background: n.palette[4] }} />
                       <span className="flex flex-1 flex-col gap-2 p-4">
                         <span className="text-lg font-bold leading-snug">{h.title}</span>
-                        <span className="mt-auto flex items-center justify-between gap-2 font-display text-xs uppercase"><span className="min-w-0 truncate">/{h.neighbourhood}/{h.name}</span><ArrowRight aria-hidden size={18} className="shrink-0" /></span>
+                        <span className="mt-auto flex items-center justify-between gap-2 font-display text-xs uppercase"><span className="min-w-0 [overflow-wrap:anywhere]">/{h.neighbourhood}/{h.name}</span><ArrowRight aria-hidden size={18} className="shrink-0" /></span>
                       </span>
                     </Link>
                   </li>

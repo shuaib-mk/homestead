@@ -230,12 +230,12 @@ export function ButtonsBlock({ block }: { block: Of<'buttons'> }) {
           const bg = normalizeHex(b.bg) ?? '#1a1a1a'
           const fg = normalizeHex(b.fg) ?? '#ffffff'
           const href = safeUrl(b.url)
-          const cls = 'flex h-[31px] w-[88px] items-center justify-center overflow-hidden border-2 border-ink px-1 text-center font-display text-[10px] uppercase leading-none'
+          const cls = 'flex min-h-[31px] w-[88px] items-center justify-center border-2 border-ink px-1 py-0.5 text-center font-display text-[10px] uppercase leading-tight [overflow-wrap:anywhere]'
           const style = { background: bg, color: fg, boxShadow: 'inset 2px 2px 0 rgba(255,255,255,.45), inset -2px -2px 0 rgba(0,0,0,.35)' }
           return (
             <li key={i}>
               {href
-                ? <a href={href} target="_blank" rel="noopener noreferrer" className={`${cls} hover:brightness-110`} style={style} aria-label={`${b.text || 'Button'} (opens in a new tab)`}>{b.text}</a>
+                ? <a href={href} target="_blank" rel="noopener noreferrer" className="group flex min-h-11 items-center" aria-label={`${b.text || 'Button'} (opens in a new tab)`}><span className={`${cls} group-hover:brightness-110`} style={style}>{b.text}</span></a>
                 : <span className={cls} style={style} role="img" aria-label={b.text || 'Button'}>{b.text}</span>}
             </li>
           )
