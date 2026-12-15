@@ -59,7 +59,7 @@ const SKY: Record<NeighbourhoodSlug, React.ReactNode> = {
     <rect x="8" y="30" width="60" height="46" fill={a2} {...S} /><path d="M8 30 38 12l30 18" fill={a3} {...S} /><rect x="26" y="48" width="24" height="28" fill="var(--color-ink)" {...S} />
     <rect x="78" y="42" width="14" height="34" fill={a1} {...S} /><rect x="100" y="16" width="16" height="60" fill={a1} {...S} /><path d="M100 28h16M100 40h16" stroke="var(--color-ink)" strokeWidth="3" />
     <path d="M128 76V58c0-6 4-8 10-8h30c8 0 14 8 18 14h20c6 0 8 4 8 8v4z" fill={a3} {...S} />
-    <circle cx="150" cy="76" r="8" fill="var(--color-ink)" /><circle cx="204" cy="76" r="8" fill="var(--color-ink)" />
+    <circle cx="150" cy="69" r="8" fill="var(--color-ink)" /><circle cx="204" cy="69" r="8" fill="var(--color-ink)" />
   </>),
 }
 
@@ -70,7 +70,7 @@ const SKY_EXTRAS: Record<NeighbourhoodSlug, React.ReactNode> = {
   soho: (<path d="M70 8h40M80 16h20" stroke="var(--color-ink)" strokeWidth="3" opacity=".25" />),
   sunsetstrip: (<><circle cx="34" cy="14" r="8" fill="#ffe3ec" stroke="var(--color-ink)" strokeWidth="2.5" /><g fill="#fff"><rect x="100" y="6" width="3" height="3" className="twinkle" /><rect x="150" y="12" width="3" height="3" className="twinkle t2" /><rect x="212" y="6" width="3" height="3" className="twinkle t3" /></g></>),
   enchantedforest: (<g fill={a1} stroke="var(--color-ink)" strokeWidth="1.5"><circle cx="20" cy="26" r="3" className="twinkle" /><circle cx="140" cy="14" r="3" className="twinkle t2" /><circle cx="228" cy="24" r="3" className="twinkle t3" /></g>),
-  motorcity: (<g fill="#fff" stroke="var(--color-ink)" strokeWidth="2"><circle cx="48" cy="8" r="5" /><circle cx="58" cy="2" r="4" /></g>),
+  motorcity: (<g fill="#fff" stroke="var(--color-ink)" strokeWidth="2"><circle cx="48" cy="12" r="5" /><circle cx="58" cy="6" r="4" /></g>),
 }
 
 /** Street scene for one neighbourhood. Sits on a baseline; stretch with className (w-full). */

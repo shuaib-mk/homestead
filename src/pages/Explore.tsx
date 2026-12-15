@@ -57,7 +57,7 @@ function Highlights({ all, stats }: { all: Homestead[]; stats: Record<string, Pa
                       className={`flex min-h-11 items-center gap-3 rounded-chunk border-2 border-ink px-2 py-1 no-underline transition-transform duration-150 hover:-translate-y-0.5 active:translate-y-0.5 ${i === 0 ? 'bg-sun-tint' : 'bg-white'}`}>
                       <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-full border-2 border-ink font-display text-sm ${RANK_BG[i] ?? 'bg-white'}`}><span className="sr-only">Rank </span>{i + 1}</span>
                       <span className="min-w-0 flex-1">
-                        <span className="block truncate font-bold underline">{r.homestead.title}</span>
+                        <span className="line-clamp-2 block font-bold underline [overflow-wrap:anywhere]">{r.homestead.title}</span>
                         <span className="block truncate text-sm text-neutral-700">{b.unit(r.value)}</span>
                       </span>
                     </Link>

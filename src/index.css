@@ -300,3 +300,6 @@ body { background-image: radial-gradient(rgba(120, 90, 40, .07) .6px, transparen
 /* Single-column grids use a zero minimum so long words or wide children cannot stretch the track past the viewport.
    Utilities (grid-cols-*) are in a later layer and still win. */
 @layer base { .grid { grid-template-columns: minmax(0, 1fr); } }
+
+/* Long unbroken words (names, titles, URLs) wrap instead of stretching their box. */
+.t-display, .t-h1, .t-h2, .t-h3, .t-lead, .t-prose { overflow-wrap: anywhere; }

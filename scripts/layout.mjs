@@ -196,6 +196,59 @@ function inspect() {
   return out
 }
 
+
+// Hostile content: very long names, unbroken words, long URLs, broken images, 50-char guestbook names and many blocks.
+// Seeded through localStorage after the app has created its demo data, so no app code is special-cased.
+const LONG = 'Supercalifragilisticexpialidocious'.repeat(3)
+const URL_LONG = 'https://example.com/' + 'a-very-long-path-segment/'.repeat(8) + '?q=' + 'x'.repeat(80)
+const BROKEN = 'https://images.invalid/missing-'
+const SENT = 'This sentence is deliberately long so that it has to wrap over several lines inside narrow cards and columns without clipping anything'
+const HOSTILE_BLOCKS = [
+  { type: 'header', title: LONG, subtitle: SENT + ' ' + LONG },
+  { type: 'text', body: SENT + '\n\n' + LONG + '\n\n' + URL_LONG },
+  { type: 'image', url: BROKEN + 'one.png', alt: LONG, caption: SENT },
+  { type: 'gallery', images: [1, 2, 3, 4, 5, 6].map((n) => ({ url: BROKEN + n + '.png', alt: 'Broken ' + n })) },
+  { type: 'linklist', heading: LONG, links: [{ label: LONG, url: URL_LONG }, { label: 'Short', url: 'https://example.com' }] },
+  { type: 'guestbook', heading: LONG },
+  { type: 'counter', label: LONG },
+  { type: 'webring' },
+  { type: 'divider', style: 'wave' },
+  { type: 'construction', message: SENT },
+  { type: 'stamps', stamps: ['star', 'heart', 'fire', 'cool', 'skull', 'rocket', 'ghost', 'bolt'] },
+  { type: 'columns', side: 'left', url: BROKEN + 'col.png', alt: LONG, body: SENT + ' ' + LONG },
+  { type: 'nowplaying', label: LONG, text: SENT },
+  { type: 'quote', heading: LONG, quotes: [SENT, LONG] },
+  { type: 'mood', mood: LONG, status: SENT },
+  { type: 'countdown', label: LONG, date: '2099-01-01' },
+  { type: 'recipe', title: LONG, serves: LONG, time: LONG, ingredients: [LONG, SENT, '1 cup'], steps: SENT + '\n' + LONG },
+  { type: 'bookmarks', heading: LONG, items: [{ label: LONG, url: URL_LONG, note: SENT }] },
+  { type: 'top8', heading: LONG, friends: [1, 2, 3, 4, 5, 6, 7, 8].map((n) => ({ name: n % 2 ? LONG : 'Friend ' + n, url: URL_LONG })) },
+  { type: 'nowpage', heading: LONG, items: [{ label: LONG, text: SENT }] },
+  { type: 'poll', question: SENT + ' ' + LONG, options: [LONG, SENT, 'Yes'] },
+  { type: 'guestmap', heading: LONG, places: [LONG, 'Paris', SENT] },
+  { type: 'linkcard', title: LONG, url: URL_LONG },
+  { type: 'avatar', url: BROKEN + 'av.png', alt: LONG },
+  { type: 'buttons', heading: LONG, buttons: [{ text: LONG, bg: '#ffd23f', fg: '#1a1a1a', url: URL_LONG }, { text: 'Short', bg: '#1a1a1a', fg: '#ffffff', url: 'https://example.com' }] },
+  { type: 'sound', label: LONG },
+  ...Array.from({ length: 30 }, (_, i) => ({ type: 'text', body: `Block ${i + 1}. ${SENT}` })),
+].map((b, i) => ({ id: 'hostile-' + i, ...b }))
+/** Runs in the page: adds hostile pages (and 50-char guestbook names) to the demo store. Returns the ids. */
+function seedHostile({ blocks, long }) {
+  const P = 'homestead:v1:'
+  const rd = (k, f) => { try { return JSON.parse(localStorage.getItem(P + k)) ?? f } catch { return f } }
+  const hs = rd('homesteads', []).filter((h) => !h.id.startsWith('hostile'))
+  const page = (hood, name, title, extra = {}) => ({ id: 'hostile-' + name, neighbourhood: hood, name, title, published: true, createdAt: '2026-01-01T00:00:00.000Z',
+    theme: { pattern: 'plain', fontPair: 'press', accent: 0 }, blocks: [], ...extra })
+  const longName = 'abcdefghijklmnopqrstuvwx'
+  hs.push(page('motorcity', longName, long + ' ' + long, { blocks }))
+  hs.push(page('soho', 'empty-page', ''))
+  localStorage.setItem(P + 'homesteads', JSON.stringify(hs))
+  const gb = rd('guestbook', []).filter((e) => !e.id.startsWith('hostile'))
+  for (let i = 0; i < 6; i++) gb.push({ id: 'hostile-gb' + i, homesteadId: 'hostile-' + longName, author: 'N'.repeat(50) + i, message: long + ' ' + 'word '.repeat(30), createdAt: '2026-02-0' + (i + 1) + 'T10:00:00.000Z' })
+  localStorage.setItem(P + 'guestbook', JSON.stringify(gb))
+  return longName
+}
+
 const STYLE = '*,*::before,*::after{animation:none!important;transition:none!important;caret-color:transparent!important;scroll-behavior:auto!important}'
 const INIT = `(() => { let s = 12345; Math.random = () => { s = (s * 1664525 + 1013904223) % 4294967296; return s / 4294967296 }
   const add = () => { const st = document.createElement('style'); st.textContent = ${JSON.stringify(STYLE)}; document.documentElement.appendChild(st) }
@@ -262,6 +315,15 @@ try {
     await at('built-with-kiro open', '/built-with-kiro', async () => { await p.evaluate(() => document.querySelectorAll('details').forEach((d) => (d.open = true))) })
     await at('errors', '/errors')
     await at('ownership gate', '/build/soho/lenses-by-mara')
+
+    // Hostile fixtures: seeded into the demo store, then the pages are visited and checked
+    const hostileName = await p.evaluate(seedHostile, { blocks: HOSTILE_BLOCKS, long: LONG })
+    await at('hostile public page', `/motorcity/${hostileName}`)
+    await at('hostile text view', `/motorcity/${hostileName}/text`)
+    await at('hostile box view', `/motorcity/${hostileName}/box`)
+    await at('hostile empty title', '/soho/empty-page')
+    await at('hostile explore', '/explore')
+    await at('hostile explore filtered', '/explore?hood=motorcity')
 
     // Builder (own page, claimed above in this context)
     await at('builder', `/build/soho/${MARK}`, async () => { await p.getByTestId('preview-frame').waitFor().catch(() => p.waitForTimeout(500)) })

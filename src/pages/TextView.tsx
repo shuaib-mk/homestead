@@ -27,7 +27,7 @@ export default function TextView() {
         <p className="mb-6 print:hidden">
           <Link to={`/${hood.slug}/${page.name}`} className="btn btn-paper"><ArrowLeft aria-hidden size={18} /> Full page</Link>
         </p>
-        <article lang={lang} dir={langDir(lang)} className="grid gap-6 font-sans [&_h1]:font-sans [&_h2]:font-sans [&_h1]:normal-case [&_h2]:normal-case [&_h1]:tracking-normal [&_h2]:tracking-normal">
+        <article lang={lang} dir={langDir(lang)} className="grid gap-6 font-sans [overflow-wrap:anywhere] [&_h1]:font-sans [&_h2]:font-sans [&_h1]:normal-case [&_h2]:normal-case [&_h1]:tracking-normal [&_h2]:tracking-normal">
           <header>
             <h1 className="text-3xl font-bold">{firstHeader?.type === 'header' ? firstHeader.title : page.title}</h1>
             <p className="text-base" lang="en" dir="ltr">/{hood.slug}/{page.name}, in {hood.name}</p>
@@ -46,7 +46,7 @@ export default function TextView() {
                 {t.paras.map((p, i) => <p key={i} className="whitespace-pre-line [&:not(:first-child)]:mt-3">{p}</p>)}
                 {t.links.length > 0 && (
                   <ul className="list-disc ps-6">
-                    {t.links.map((l, i) => <li key={i}><a className="font-bold underline" href={l.url} rel="noopener noreferrer">{l.label}</a></li>)}
+                    {t.links.map((l, i) => <li key={i}><a className="inline-flex min-h-11 items-center font-bold underline" href={l.url} rel="noopener noreferrer">{l.label}</a></li>)}
                   </ul>
                 )}
                 {isBook && (entries.length === 0 ? <p>No one has signed yet.</p> : (
