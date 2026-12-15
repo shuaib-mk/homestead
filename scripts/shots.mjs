@@ -1,22 +1,29 @@
-// Screenshot every screen at 390 and 1440.   node scripts/shots.mjs <outDir>   (run after npm run build)
+// Screenshot every screen.   node scripts/shots.mjs <outDir> [--widths 390,1440] [--modes normal,reduced,contrast]   (run after npm run build)
+// Defaults: widths 390 and 1440, mode normal. Non-normal modes add a suffix to the file names. The sweep-before and sweep-after
+// sets are large, so docs/screenshots/sweep-* is gitignored.
 import { chromium } from 'playwright'
 import { spawn } from 'node:child_process'
 import { mkdirSync } from 'node:fs'
 import { skipTour } from './no-tour.mjs'
-const out = process.argv[2] ?? 'docs/screenshots/after'
+const flag = (n, d) => { const i = process.argv.indexOf(`--${n}`); return i > 0 ? process.argv[i + 1] : d }
+const out = process.argv[2] && !process.argv[2].startsWith('--') ? process.argv[2] : 'docs/screenshots/after'
+const WIDTHS = flag('widths', '390,1440').split(',').map(Number)
+const MODES = flag('modes', 'normal').split(',')
+const MODE_OPTS = { normal: {}, reduced: { reducedMotion: 'reduce' }, contrast: { contrast: 'more' } }
 mkdirSync(out, { recursive: true })
 const srv = spawn('npx', ['vite', 'preview', '--port', '4188'], { stdio: 'ignore' })
 await new Promise((r) => setTimeout(r, 3000))
 const B = 'http://localhost:4188'
 const b = skipTour(await chromium.launch())
 try {
-  for (const [w, h] of [[390, 844], [1440, 900]]) {
-    const ctx = await b.newContext({ viewport: { width: w, height: h } })
+  for (const [w, h, mode] of WIDTHS.flatMap((x) => MODES.map((m) => [x, x < 640 ? 844 : 900, m]))) {
+    const sfx = mode === 'normal' ? '' : `-${mode}`
+    const ctx = await b.newContext({ viewport: { width: w, height: h }, ...MODE_OPTS[mode] })
     const p = await ctx.newPage()
     const shot = async (n, u, full = true) => {
       if (u) { await p.goto(B + u); await p.waitForLoadState('networkidle') }
       await p.waitForTimeout(600)
-      await p.screenshot({ path: `${out}/${n}-${w}.png`, fullPage: full })
+      await p.screenshot({ path: `${out}/${n}-${w}${sfx}.png`, fullPage: full })
     }
     await shot('landing', '/'); await shot('explore', '/explore'); await shot('claim', '/new')
     await shot('published', '/soho/lenses-by-mara'); await shot('notfound', '/zzz/yyy')
@@ -47,10 +54,10 @@ try {
     await p.keyboard.press('Escape')
     await tab('Preview'); await p.getByTestId('preview-frame').locator('.blk').first().hover(); await p.waitForTimeout(300); await shot('builder-block-toolbar', null, false)
     {
-      const raw = await chromium.launch(); const tp = await (await raw.newContext({ viewport: { width: w, height: h } })).newPage()
+      const raw = await chromium.launch(); const tp = await (await raw.newContext({ viewport: { width: w, height: h }, ...MODE_OPTS[mode] })).newPage()
       await tp.goto(B + '/new'); await tp.getByLabel('2. Choose a name').fill('tour-shot'); await tp.waitForTimeout(500)
       await tp.getByRole('button', { name: 'Claim this address' }).click(); await tp.waitForURL(/\/build\//); await tp.getByTestId('tour').waitFor(); await tp.waitForTimeout(500)
-      await tp.screenshot({ path: `${out}/builder-tour-${w}.png` }); await raw.close()
+      await tp.screenshot({ path: `${out}/builder-tour-${w}${sfx}.png` }); await raw.close()
     }
     // empty canvas: select all, delete
     await tab('Blocks')

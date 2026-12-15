@@ -1,5 +1,47 @@
 # QA
 
+## UI sweep (fix/ui-sweep): BEFORE numbers
+
+`node scripts/layout.mjs` (Playwright, 19 viewports, about 35 routes and states each) on main 7bb5564 plus the checker only.
+Two full runs produced byte-identical `docs/layout-before.json`. The full list is in `docs/layout-before.md`.
+It includes the landing hero defects from the bug report: the Mailbox overlapping the UNDER CONSTRUCTION pill and the Landscape sun and cloud cut by the viewBox.
+Some findings are intentional truncation (`text-truncated`) or small links and will be triaged in later features, so the totals are a baseline, not a defect count.
+
+Total findings: 1203
+
+| Viewport | Findings |
+|---|---|
+| 320 | 203 |
+| 360 | 68 |
+| 390 | 49 |
+| 430 | 43 |
+| 540 | 42 |
+| 640 | 34 |
+| 768 | 34 |
+| 820 | 34 |
+| 1024 | 52 |
+| 1280 | 55 |
+| 1440 | 55 |
+| 1920 | 55 |
+| 844x390 landscape | 34 |
+| 390 reduced-motion | 49 |
+| 1440 reduced-motion | 55 |
+| 390 high-contrast | 49 |
+| 1440 high-contrast | 55 |
+| 1280 zoom200 (640px) | 34 |
+| 640 zoom200 (320px) | 203 |
+
+| Kind | Findings |
+|---|---|
+| outside-viewport | 217 |
+| overlap-art-text | 22 |
+| overlap-text | 13 |
+| page-overflow-x | 65 |
+| svg-cut | 19 |
+| text-clipped | 326 |
+| text-truncated | 123 |
+| touch-target | 418 |
+
 ## Redesign foundations run (feat/redesign-foundations)
 Demo mode, headless Chromium against `vite preview` with the real CSP.
 

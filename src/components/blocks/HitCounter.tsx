@@ -8,7 +8,7 @@ function Digit({ value, delay }: { value: number; delay: number }) {
     return () => clearTimeout(t)
   }, [value, delay])
   return (
-    <span className="hs-digit" aria-hidden>
+    <span className="hs-digit" aria-hidden data-layout-overlap-ok>
       <span className="hs-digit-strip" style={{ transform: `translateY(-${shown * 10}%)` }}>
         {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => <span key={n}>{n}</span>)}
       </span>
