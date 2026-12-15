@@ -192,6 +192,9 @@ try {
   await p.setViewportSize({ width: 390, height: 800 }); await p.goto(B + '/build/soho/builder-test'); await p.waitForTimeout(600)
   assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'builder overflow at 390')
   const c390 = await chrome(); console.log('builder chrome 390:', c390, 'px'); assert.ok(c390 <= 144, `builder chrome at 390 is ${c390}px, want <= 144`)
+  await p.setViewportSize({ width: 844, height: 390 }); await p.waitForTimeout(300)
+  const cLand = await chrome(); console.log('builder chrome 844x390:', cLand, 'px'); assert.ok(cLand <= 390 * 0.4, `builder chrome at 844x390 is ${cLand}px, want <= 156 (40% of the viewport)`)
+  await p.setViewportSize({ width: 390, height: 800 }); await p.waitForTimeout(300)
   const tabBox = await p.getByRole('tablist', { name: 'Builder sections' }).boundingBox(); assert.ok(Math.abs(tabBox.y + tabBox.height - 800) < 2 && tabBox.height >= 44, 'bottom tab bar is fixed to the bottom and 44px+ tall')
   for (const tab of ['Edit', 'Theme', 'Preview']) { await p.getByRole('tab', { name: tab, exact: true }).click(); await p.waitForTimeout(150); assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'overflow ' + tab) }
   await p.evaluate(() => Promise.all(document.getAnimations().map((x) => x.finished.catch(() => {})))); await p.waitForTimeout(300)

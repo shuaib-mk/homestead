@@ -107,7 +107,7 @@ function renderBlock(b: Block, o: ExportOptions, firstHeaderId: string | undefin
     }
     case 'counter': {
       const text = String(o.views).padStart(6, '0')
-      const digits = text.split('').map((d) => `<span class="hs-digit" aria-hidden="true" data-layout-overlap-ok><span class="hs-digit-strip" style="transform:translateY(-${Number(d) * 10}%)">${[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => `<span>${n}</span>`).join('')}</span></span>`).join('')
+      const digits = text.split('').map((d) => `<span class="hs-digit" aria-hidden="true"><span class="hs-digit-strip" style="transform:translateY(-${Number(d) * 10}%)">${[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => `<span>${n}</span>`).join('')}</span></span>`).join('')
       return `<div class="hs-card flex flex-col items-center gap-3 p-5 text-center" style="background:var(--hs-dark);color:#fff"><p class="font-display text-sm uppercase">${esc(b.label)}</p><p aria-label="${o.views.toLocaleString('en')}" class="flex gap-1">${digits}</p></div>`
     }
     case 'webring': {

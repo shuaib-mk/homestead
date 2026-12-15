@@ -1,6 +1,6 @@
 // Layout checker. Visits every route and key state at many viewport sizes and flags layout defects.
 //   node scripts/layout.mjs [--ci] [--widths 390,1440] [--modes normal,landscape,reduced,contrast,zoom] [--out docs/layout-report] [--no-fail]
-// --ci is the fast subset (widths 320,390,540,1440 plus 844x390 landscape, about 5 minutes); the default is the full pass (about 20 minutes).
+// --ci is the fast subset (widths 320,390,540,1440 plus 844x390 landscape, about 6 minutes with --jobs 2 in the sandbox); the default is the full pass (roughly 20 minutes).
 // Run after `npm run build`. Deterministic: animations and transitions off, fonts awaited, Math.random seeded, fixed demo data.
 // Per page it flags: horizontal page overflow, elements partly outside the viewport horizontally, overlapping text or art,
 // text clipped by overflow hidden, touch targets under 44px, and SVG shapes cut by the viewBox edge.
@@ -36,7 +36,7 @@ if (MODES.includes('zoom')) for (const w of [1280, 640]) viewports.push({ id: `$
 function inspect() {
   const out = []
   const vw = window.innerWidth
-  const ok = (el) => !!el.closest('[data-layout-overlap-ok]')
+  const ok = (el) => !!el.closest('[data-layout-overlap-ok], .hs-digit')
   const sel = (el) => {
     const parts = []
     for (let e = el; e && e.nodeType === 1 && parts.length < 3 && e !== document.body; e = e.parentElement) {
@@ -120,7 +120,7 @@ function inspect() {
       for (const c of el.querySelectorAll('*')) {
         if (c instanceof SVGElement || !visible(c)) continue
         if (![...c.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())) continue
-        if (c.closest('[data-layout-overlap-ok]')) continue
+        if (c.closest('[data-layout-overlap-ok], .hs-digit')) continue
         const r = c.getBoundingClientRect()
         const cutX = hx && (r.left < b.left - 1 || r.right > b.right + 1) && r.right > b.left && r.left < b.right
         const cutY = hy && (r.top < b.top - 1 || r.bottom > b.bottom + 1) && r.bottom > b.top && r.top < b.bottom
@@ -188,7 +188,7 @@ function inspect() {
     const x0 = m.e + vb.x * m.a, y0 = m.f + vb.y * m.d, x1 = x0 + vb.width * m.a, y1 = y0 + vb.height * m.d
     const tol = 1.5
     for (const s of svg.querySelectorAll('path, circle, ellipse, rect, polygon, polyline, line, text')) {
-      if (s.closest('defs, clipPath, mask, pattern, symbol, [data-layout-overlap-ok]')) continue
+      if (s.closest('defs, clipPath, mask, pattern, symbol, [data-layout-overlap-ok], .hs-digit')) continue
       const r = s.getBoundingClientRect(); if (r.width < 2 || r.height < 2) continue
       const spansX = r.left <= x0 + tol && r.right >= x1 - tol, spansY = r.top <= y0 + tol && r.bottom >= y1 - tol
       const cutL = r.left < x0 - tol && r.right > x0 + tol && !spansX, cutR = r.right > x1 + tol && r.left < x1 - tol && !spansX
@@ -258,7 +258,14 @@ const INIT = `(() => { let s = 12345; Math.random = () => { s = (s * 1664525 + 1
   document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', add) : add() })()`
 
 const srv = spawn('npx', ['vite', 'preview', '--port', String(PORT), '--strictPort'], { stdio: 'ignore' })
-await new Promise((r) => setTimeout(r, 3500))
+let srvExit = null
+srv.on('exit', (code) => { srvExit = code })
+for (let i = 0; ; i++) {
+  if (srvExit !== null) { console.error(`vite preview exited with code ${srvExit} (is port ${PORT} taken, or is dist missing?)`); process.exit(1) }
+  if (await fetch(B).then((r) => r.ok, () => false)) break
+  if (i > 120) { srv.kill(); console.error(`vite preview did not answer on ${B} within 30 s`); process.exit(1) }
+  await new Promise((r) => setTimeout(r, 250))
+}
 const b = skipTour(await chromium.launch())
 const raw = await chromium.launch()
 const findings = [] // { vp, state, kind, sel, text, detail }

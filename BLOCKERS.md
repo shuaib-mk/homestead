@@ -70,5 +70,5 @@ No Supabase project, credentials or MCP exist in this sandbox. All SQL runs on P
 - Preview toolbar has no delete button on purpose (delete needs the confirm step in the list).
 
 ## UI sweep
-- The `layout.mjs --ci` CI step has not run on a GitHub runner; runner fonts may differ from the sandbox and could surface findings the sandbox does not. The full 19 viewport pass is local only (about 10 minutes).
+- The `layout.mjs --ci` CI step has not run on a GitHub runner; runner fonts may differ from the sandbox and could surface findings the sandbox does not. The full 19 viewport pass is local only (roughly 20 minutes).
 - Visual baselines in `docs/visual` are from sandbox fonts; the CI visual step stays advisory.

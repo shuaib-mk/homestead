@@ -58,7 +58,7 @@ describe('exportHtml', () => {
     expect(html).toContain('2025-03-04')
   })
   it('marks counter digits as deliberate overlaps for the layout checker', () => {
-    expect(html.match(/class="hs-digit" aria-hidden="true" data-layout-overlap-ok/g)).toHaveLength(6)
+    expect(html.match(/class="hs-digit" aria-hidden="true"/g)).toHaveLength(6)
   })
   it('links the webring to live neighbours', () => {
     expect(html).toContain('https://homestead.test/soho/other')

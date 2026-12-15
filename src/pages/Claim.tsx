@@ -145,7 +145,7 @@ export default function Claim() {
                 <input type="radio" name="hood" value={n.slug} checked={slug === n.slug} onChange={() => setSlug(n.slug)} className="sr-only" />
                 <Skyline hood={n.slug} className="block aspect-[3/1] w-full border-b-[3px] border-ink" style={{ background: n.palette[4] }} />
                 <span className="flex flex-col gap-0.5 p-2.5">
-                  <span className="font-display text-[clamp(.6rem,3vw,.75rem)] uppercase tracking-tighter [overflow-wrap:anywhere]">{n.name}</span>
+                  <span className="font-display text-[clamp(.7rem,3vw,.75rem)] uppercase tracking-tighter [overflow-wrap:anywhere]">{n.name}</span>
                   <span className="hidden text-xs leading-snug sm:block">{n.tagline}</span>
                 </span>
                 {slug === n.slug && <span aria-hidden className="absolute right-1.5 top-1.5 grid h-6 w-6 place-items-center rounded-full border-2 border-ink bg-sun"><Check size={14} /></span>}

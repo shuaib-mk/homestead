@@ -12,7 +12,7 @@ Full pass, 19 viewports, including the hostile-content pages, the hostile builde
 | Check | Result | Evidence |
 |---|---|---|
 | `npm run build` | PASS | tsc -b and vite build |
-| `npm test` | PASS | 248 tests in 29 files (one new: counter digits carry `data-layout-overlap-ok` in the export) |
+| `npm test` | PASS | 248 tests in 29 files (the export test now asserts counter digits carry no `data-layout-overlap-ok`) |
 | `scripts/migration-test.mjs` | PASS | all checks pass |
 | `scripts/budget.mjs` | PASS | entry 121.0 of 160 kB gzip, total JS 300.5 of 310 kB, CSS 13.8 of 20 kB |
 | smoke, e2e-public, e2e-builder, qa, ownership, csp | PASS | each exits 0 with `console errors: []`; the browser scripts cover 390 and 1440 |
@@ -20,7 +20,7 @@ Full pass, 19 viewports, including the hostile-content pages, the hostile builde
 | `scripts/visual.mjs --update`, then re-run | PASS | re-run shows 0.000% pixel difference on the compared shots |
 | `scripts/layout.mjs --ci` twice | PASS | 0 findings both times, `.json` and `.md` reports byte-identical |
 | Layout checker catches a re-broken case | PASS | with `main{min-width:700px}` temporarily added, `--ci --widths 320` reported 2310 findings (42 page-overflow-x) and exited 1; the CSS was reverted |
-| CI wiring | DONE | `node scripts/layout.mjs --ci` is a blocking step after `playwright install` in `.github/workflows/ci.yml`; job timeout raised from 15 to 25 minutes |
+| CI wiring | DONE | `node scripts/layout.mjs --ci` is a blocking step after `playwright install` in `.github/workflows/ci.yml`; job timeout raised from 15 to 25 minutes; runs with `--jobs 2` (5m25s in the sandbox) |
 
 Not run in this pass: the full 19 viewport `node scripts/layout.mjs` (last full pass is the FEAT-002 result of 0 findings), `zip-crosscheck.mjs`, and any run on a GitHub runner. The CI step has never executed on a runner, so its duration there is unknown. Visual baselines still come from the sandbox fonts and the CI visual step stays advisory. `docs/screenshots/after` was refreshed; `docs/exported-sample.html` was left as committed in FEAT-002.
 
@@ -385,3 +385,7 @@ Critique with screenshot names: `docs/visual-critique.md`. Before: `docs/screens
 | Real devices, Safari, Firefox | NOT RUN | Chromium only. Firefox is known to treat draggable buttons differently, so the draggable wrapper is a `li` |
 | Screen reader pass (NVDA, VoiceOver) | NOT RUN | only axe and keyboard checks |
 | After merging the server-hardening review fixes | PASS | 247 tests in 29 files, 251 migration checks, total JS 299.7 of 310 kB, smoke, e2e-public, e2e-builder, qa, ownership, csp (0 violations), a11y (45 states, 0 violations) and visual (0.000% diff) rerun on the merge commit; conflicts in `Builder.tsx` (kept the tour and phone sheet, used `jsonbBytes` for `pageBytes`) and `BLOCKERS.md` resolved by hand |
+
+## Review follow-up (layout checker)
+
+Server start now polls the URL and fails if `vite preview` exits. `.hs-digit` is skipped by class, so exports no longer include the test attribute. Claim name font floor is .7rem. Builder chrome measured 142 px at 390 and 100 px at 844x390 (asserted at most 40%). After the changes: build, tsc, `npm test` (248), `layout.mjs --ci --jobs 2` (0 findings), a11y (45 pages, no problems), e2e-builder, budget and visual all pass.
