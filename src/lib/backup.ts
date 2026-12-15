@@ -1,8 +1,9 @@
 // Full-page backup: the JSON file in the export zip, also embedded in the saved HTML copy so either file can be
 // imported back into the builder. It never contains the edit key.
 import type { Block, GuestbookEntry, Homestead, NeighbourhoodSlug, Theme } from '../types'
-import { sanitizeBlocks, sanitizeTheme, parseTemplate, TEMPLATE_FORMAT } from './blockSchema'
+import { sanitizeBlocks, sanitizeTheme, parseTemplate, pageTooBig, TEMPLATE_FORMAT } from './blockSchema'
 import { scriptJson } from './jsonLd'
+import { safeJsonParse } from './safeJson'
 import { unzip } from './zip'
 
 export const BACKUP_FORMAT = 'homestead-backup'
@@ -62,6 +63,7 @@ function fromBackupObject(raw: unknown, fallbackTheme: Theme, from: 'backup' | '
   if (raw.version !== 1) return { ok: false, error: 'That backup was made by a newer version of Homestead.' }
   const blocks = cleanBlocks(raw.blocks)
   if (blocks.length === 0) return { ok: false, error: 'That backup has no blocks we can use.' }
+  if (pageTooBig(blocks)) return { ok: false, error: 'That backup is bigger than a page can be, so it was not imported.' }
   const addr = isRec(raw.address) && typeof raw.address.neighbourhood === 'string' && typeof raw.address.name === 'string'
     ? { neighbourhood: raw.address.neighbourhood as NeighbourhoodSlug, name: raw.address.name.slice(0, 24) } : undefined
   return {
@@ -73,8 +75,9 @@ function fromBackupObject(raw: unknown, fallbackTheme: Theme, from: 'backup' | '
 }
 
 function parseJson(text: string, fallbackTheme: Theme, from: 'backup' | 'html' | 'zip'): Imported {
-  let raw: unknown
-  try { raw = JSON.parse(text) } catch { return { ok: false, error: 'That file is not valid JSON.' } }
+  const parsed = safeJsonParse(text, { maxLength: IMPORT_MAX_BYTES })
+  if (!parsed.ok) return parsed
+  const raw = parsed.value
   if (isRec(raw) && raw.format === TEMPLATE_FORMAT) {
     const t = parseTemplate(text, fallbackTheme)
     return t.ok ? { ok: true, from: 'template', title: t.title, theme: t.theme, blocks: t.blocks, entries: 0 } : t

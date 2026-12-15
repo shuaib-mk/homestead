@@ -21,7 +21,7 @@
 - Stamps wall has 12 stamps (lucide icons, ids stored in blocks): the 11 seeded ids plus `coffee`.
 - "Surprise me" shows a full-screen travelling overlay (looping car on a road, 1.4s) before navigating; 300ms under reduced motion.
 - `scripts/e2e-public.mjs` drives claim, counter, guestbook, owner delete, explore and 404 in headless Chromium.
-- Builder is owner-only (this browser created the page). Other visitors see a "belongs to someone else" screen with links to visit or claim.
+- Builder is owner-only (this browser created the page). Other visitors see a "This is not your homestead" screen with links to view, copy or claim.
 - Autosave: 600ms debounce, flushed on unmount and beforeunload. `SaveStatus` re-keys on each save so "Saved just now" pops in, then ages to "Saved N seconds ago".
 - Builder layout: three columns at 1024px+ (blocks, live preview, settings), four tabs below that. Preview is the shared `HomesteadView`, so it matches the public page.
 - Reorder: @dnd-kit pointer and keyboard sensors, plus move up/down buttons. Button moves glide with a small FLIP animation; drag glides via dnd-kit transitions. Moves are announced in a live region.
@@ -64,3 +64,12 @@
 - The 404 reuses `Mailbox` and `SignPost` art already in the entry bundle, so it costs no new JS. Total JS is 286.1 of 290 kB, so no limits were raised.
 - Cut from the builder redesign for budget and risk: inline insertion points between blocks, hover toolbar on canvas blocks, palette drag affordance.
 - Visual baselines are regenerated from this sandbox; CI-runner baselines still differ, so the visual step stays advisory.
+
+## Security: ownership gate (feat/security-ownership-gate)
+- The /build screen for a page you do not own is its own component (`NotYourHomestead`) that renders no editing, export, snapshot or moderation controls. `scripts/ownership.mjs` checks the DOM of all 5 samples and one existing page at 390 and 1440.
+- Demo mode: ownership is per browser, so one visitor cannot alter another visitor's pages. The check is still enforced in the code path: `localRepo.saveHomestead` now refuses a page the browser does not own, as the Supabase RPCs do. This is not a claim about Supabase; that side is only tested on PGlite (`scripts/migration-test.mjs`).
+- Copy flow: `/new?copy=<hood>/<name>` makes a content-only copy (blocks re-id'd and re-validated, theme, title) as a draft. No guestbook, counter or snapshots travel. Sample pages are editable only through a copy.
+- Imports replace only title, theme and blocks of the page you own (`replaceContent`). The address and id inside a file are ignored. Oversized pages are refused against the same 450 000 character budget saving uses.
+- One JSON parser for untrusted text (`safeJson.ts`): rejects `__proto__`, `constructor` and `prototype` keys, nesting deeper than 24, and oversized text. Every former `JSON.parse` of stored or imported data uses it.
+- Zip import caps: 20 files, 8 MB per file. Links over 2048 characters are not rendered. Picture data URLs stay png, jpeg or webp only (no gif, no svg); links stay http and https only (no mailto), which is stricter than the first plan.
+- Not done here: key rotation, rate limits on anonymous seeding RPCs and page-view inflation. Those are server-side work and are tracked in BLOCKERS.md.

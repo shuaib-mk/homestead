@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { getNeighbourhood } from '../data/neighbourhoods'
 import { SEED_ENTRIES, SEED_HOMESTEADS } from '../data/seeds'
 import type { Block, Homestead, Theme } from '../types'
-import { makeBackup, parseImportBytes, parseImportText, zipReadme } from './backup'
+import { IMPORT_MAX_BYTES, makeBackup, parseImportBytes, parseImportText, zipReadme } from './backup'
 import { exportTemplate } from './blockSchema'
 import { exportHtml } from './exportHtml'
 import { zip } from './zip'
@@ -99,5 +99,32 @@ describe('backup contents and import safety', () => {
     expect(parseImportText('<!doctype html><p>old copy</p>', fallback)).toMatchObject({ ok: false, error: expect.stringContaining('no backup inside') })
     expect(parseImportBytes(zip([{ name: 'other.txt', data: 'x' }]), fallback)).toMatchObject({ ok: false, error: expect.stringContaining('no homestead.json') })
     expect(parseImportText('x'.repeat(8 * 1024 * 1024 + 1), fallback)).toMatchObject({ ok: false, error: expect.stringContaining('too large') })
+  })
+})
+
+describe('hostile imports', () => {
+  const ok = { format: 'homestead-backup', version: 1, title: 't', theme: {}, blocks: [{ type: 'text', body: 'hi' }] }
+  it('rejects __proto__, constructor and prototype keys anywhere in the file', () => {
+    const polluted = JSON.stringify(ok).replace('"theme":{}', '"theme":{"__proto__":{"polluted":true}}')
+    const r = parseImportText(polluted, fallback)
+    expect(r.ok).toBe(false)
+    expect(({} as Record<string, unknown>).polluted).toBeUndefined()
+    expect(parseImportText(JSON.stringify({ ...ok, blocks: [{ type: 'text', body: 'x', constructor: { a: 1 } }] }), fallback).ok).toBe(false)
+  })
+  it('rejects files nested absurdly deep and files over the size cap', () => {
+    expect(parseImportText('{"format":"homestead-backup","a":' + '['.repeat(2000) + ']'.repeat(2000) + '}', fallback).ok).toBe(false)
+    expect(parseImportText('{' + ' '.repeat(IMPORT_MAX_BYTES), fallback)).toEqual({ ok: false, error: 'That file is too large to be a Homestead export.' })
+  })
+  it('rejects a backup whose blocks together exceed the page budget', () => {
+    const big = Array.from({ length: 4 }, () => ({ type: 'image', url: 'data:image/png;base64,' + 'A'.repeat(199_000), alt: '' }))
+    const r = parseImportText(JSON.stringify({ ...ok, blocks: big }), fallback)
+    expect(r).toEqual({ ok: false, error: 'That backup is bigger than a page can be, so it was not imported.' })
+  })
+  it('turns script links and svg pictures in an import into empty values', () => {
+    const r = parseImportText(JSON.stringify({ ...ok, blocks: [{ type: 'image', url: 'data:image/svg+xml;base64,PHN2Zz4=', alt: '' }, { type: 'image', url: 'javascript:alert(1)', alt: '' }] }), fallback)
+    expect(r.ok && r.blocks.map((b) => b.type === 'image' && b.url)).toEqual(['', ''])
+  })
+  it('a malformed zip is refused in plain words', () => {
+    expect(parseImportBytes(new Uint8Array([0x50, 0x4b, 1, 2, 3]), fallback)).toEqual({ ok: false, error: 'That file is not a zip archive.' })
   })
 })

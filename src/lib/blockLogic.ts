@@ -1,5 +1,6 @@
 // Pure helpers for the v2 blocks. No DOM here, so they run in tests, the page and the export alike.
 import { safeUrl } from './safeUrl'
+import { parseJsonOr } from './safeJson'
 
 const DAY = 86_400_000
 
@@ -81,7 +82,7 @@ export function emptyPoll(n: number): PollState { return { voted: null, counts: 
 export function parsePoll(raw: string | null, n: number): PollState {
   if (!raw) return emptyPoll(n)
   try {
-    const v = JSON.parse(raw) as Partial<PollState>
+    const v = parseJsonOr<Partial<PollState>>(raw, {})
     const counts = Array.from({ length: n }, (_, i) => (Number.isInteger(v.counts?.[i]) && (v.counts![i] as number) >= 0 ? (v.counts![i] as number) : 0))
     const voted = Number.isInteger(v.voted) && (v.voted as number) >= 0 && (v.voted as number) < n ? (v.voted as number) : null
     return { voted, counts }

@@ -1,6 +1,6 @@
-import { Check, ClipboardPaste, Copy, Eye, Lock, Palette, LayoutList, Pencil, Trash2, X } from 'lucide-react'
+import { Check, ClipboardPaste, Copy, Eye, Palette, LayoutList, Pencil, Trash2, X } from 'lucide-react'
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { useNavigate, useParams } from 'react-router-dom'
 import BuilderBar from '../components/builder/BuilderBar'
 import Canvas, { type PreviewMode } from '../components/builder/Canvas'
 import BlockEditor from '../components/builder/BlockEditor'
@@ -13,16 +13,17 @@ import { MAX_BLOCKS } from '../lib/blockSchema'
 import { copyBlocks, pasteBlocks } from '../lib/clipboard'
 import { canRedo, canUndo, createHistory, push, redo, undo, type History } from '../lib/history'
 import { repo } from '../lib/repo'
+import { replaceContent } from '../lib/remix'
 import { uid } from '../lib/ids'
 import { newBlock } from '../lib/starter'
 import { useMeta } from '../lib/useMeta'
 import { BLOCK_META } from '../components/builder/blockMeta'
 import type { Block, BlockType, Homestead, Theme } from '../types'
+import NotYourHomestead from '../components/builder/NotYourHomestead'
 import NotFound from './NotFound'
 
 // Edit key, zip, import and QR code live in lazy chunks so the builder's first load stays inside the bundle budget.
 const OwnershipPanel = lazy(() => import('../components/builder/OwnershipPanel'))
-const RestoreKey = lazy(() => import('../components/builder/RestoreKey'))
 // Theme and template tools are only needed on the Theme tab.
 const ThemePanel = lazy(() => import('../components/builder/ThemePanel'))
 const TemplatePanel = lazy(() => import('../components/builder/TemplatePanel'))
@@ -167,21 +168,10 @@ export default function Builder() {
   if (state === 'missing' || !h || !hood) return <NotFound address={`/${neighbourhood}/${name}`} />
   if (state === 'forbidden') {
     return (
-      <section className="mx-auto max-w-xl px-4 py-14 text-center">
-        <Lock aria-hidden size={40} className="mx-auto mb-3" />
-        <h1 className="text-3xl uppercase">This page belongs to someone else</h1>
-        <p className="mt-3 text-lg">Only the browser that claimed /{hood.slug}/{h.name}, or someone with its edit key, can edit it. You can still visit it, or claim an address of your own.</p>
-        <div className="mt-6 flex flex-wrap justify-center gap-3">
-          <Link to={`/${hood.slug}/${h.name}`} className="btn btn-paper">Visit the page</Link>
-          <Link to="/new" className="btn btn-brick">Claim your own</Link>
-        </div>
-        <Suspense fallback={<div className="skeleton mx-auto mt-8 h-48 max-w-md" role="status" aria-label="Loading" />}>
-          <RestoreKey onRestored={(a) => {
-            if (a.neighbourhood === neighbourhood && a.name === name) setReload((n) => n + 1)
-            else navigate(`/build/${a.neighbourhood}/${a.name}`)
-          }} />
-        </Suspense>
-      </section>
+      <NotYourHomestead neighbourhood={hood.slug} name={h.name} onRestored={(a) => {
+        if (a.neighbourhood === neighbourhood && a.name === name) setReload((n) => n + 1)
+        else navigate(`/build/${a.neighbourhood}/${a.name}`)
+      }} />
     )
   }
 
@@ -258,7 +248,7 @@ export default function Builder() {
     setAnnounce(`${label(h!.blocks[i])} block moved to position ${j + 1} of ${h!.blocks.length}`)
   }
   function replacePage(next: { title?: string; theme: Theme; blocks: Block[] }) {
-    change({ ...h!, title: next.title ?? h!.title, theme: next.theme, blocks: next.blocks }, true)
+    change(replaceContent(h!, next), true)
     setSelectedId(next.blocks[0]?.id ?? null); setChecked(new Set())
     setAnnounce('Page replaced. Undo brings the old one back.')
   }

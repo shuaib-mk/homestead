@@ -1,13 +1,14 @@
-import { Check, Loader2, X } from 'lucide-react'
+import { Check, Copy, Loader2, X } from 'lucide-react'
 import { useEffect, useState, type FormEvent } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { HouseMark, Skyline } from '../components/art'
 import { NEIGHBOURHOODS, getNeighbourhood } from '../data/neighbourhoods'
 import { RepoError, repo } from '../lib/repo'
+import { parseCopyParam, remixInto } from '../lib/remix'
 import { TEMPLATES, getTemplate, type TemplateId } from '../lib/starter'
 import { useMeta } from '../lib/useMeta'
 import { NAME_MAX, validateName } from '../lib/validateName'
-import type { NeighbourhoodSlug } from '../types'
+import type { Homestead, NeighbourhoodSlug } from '../types'
 
 type Avail = { s: 'idle' } | { s: 'checking' } | { s: 'invalid'; error: string } | { s: 'taken' } | { s: 'free' }
 
@@ -44,6 +45,17 @@ export default function Claim() {
   const [error, setError] = useState('')
   const [done, setDone] = useState<{ slug: NeighbourhoodSlug; name: string } | null>(null)
   const hood = getNeighbourhood(slug)!
+  // /new?copy=soho/some-page: start from a content-only copy of a published page (or a sample).
+  const copyRef = parseCopyParam(params.get('copy'))
+  const [source, setSource] = useState<Homestead | null | 'loading'>(copyRef ? 'loading' : null)
+  useEffect(() => {
+    if (!copyRef) return
+    let live = true
+    repo.getHomestead(copyRef.neighbourhood, copyRef.name).then((h) => live && setSource(h && h.published ? h : null)).catch(() => live && setSource(null))
+    return () => { live = false }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [copyRef?.neighbourhood, copyRef?.name])
+  const copying = source && source !== 'loading' ? source : null
 
   useEffect(() => {
     if (!name) { setAvail({ s: 'idle' }); return }
@@ -71,7 +83,8 @@ export default function Claim() {
     try {
       let h = await repo.createHomestead(slug, name)
       const t = getTemplate(tpl)
-      if (t && t.id !== 'starter') h = await repo.saveHomestead({ ...h, theme: t.theme(slug), blocks: t.blocks(name) })
+      if (copying) h = await repo.saveHomestead(remixInto(h, copying))
+      else if (t && t.id !== 'starter') h = await repo.saveHomestead({ ...h, theme: t.theme(slug), blocks: t.blocks(name) })
       setDone({ slug: h.neighbourhood, name: h.name })
     } catch (err) {
       setError(err instanceof RepoError ? err.message : 'Something went wrong. Please try again.')
@@ -97,6 +110,18 @@ export default function Claim() {
     <section className="mx-auto max-w-5xl px-4 py-10">
       <h1 className="t-h1 uppercase">Claim your address</h1>
       <p className="t-lead mt-2">Pick a neighbourhood, pick a name. It takes ten seconds and costs nothing.</p>
+      {repo.mode === 'demo' && <p className="mt-2 text-sm text-neutral-700" data-testid="demo-note">This is a demo: your page is saved in this browser only, so it is not shared with other visitors and nobody else can change it. Edit access still works the way it does with a real database: you hold the key.</p>}
+
+      {copyRef && (
+        <div role="status" className="card mt-5 flex items-start gap-3 bg-sky-tint p-3 text-sm" data-testid="copy-banner">
+          <Copy aria-hidden size={20} className="mt-0.5 shrink-0" />
+          <p>
+            {source === 'loading' ? 'Looking up the page you want to copy...' : copying
+              ? <>You are copying the blocks, theme and title of <strong>/{copying.neighbourhood}/{copying.name}</strong>. The guestbook, counter and edit history are not copied, and the original stays as it is. Your copy stays a draft until you publish it.</>
+              : <>The page /{copyRef.neighbourhood}/{copyRef.name} could not be found or is not published, so you will start from a template instead.</>}
+          </p>
+        </div>
+      )}
 
       <ol className="mt-6 flex items-center gap-2" aria-label="Progress">
         {steps.map((st, i) => (
@@ -145,7 +170,7 @@ export default function Claim() {
           </div>
         </div>
 
-        <fieldset>
+        {!copying && <fieldset>
           <legend className="t-label mb-3 text-sm">3. Pick a starting point</legend>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {TEMPLATES.map((t) => (
@@ -159,11 +184,11 @@ export default function Claim() {
             ))}
           </div>
           <p className="mt-2 text-sm text-neutral-700">You can change everything later in the builder.</p>
-        </fieldset>
+        </fieldset>}
 
         <div>
-          <button type="submit" className="btn btn-brick" disabled={avail.s !== 'free' || busy}>
-            {busy ? 'Claiming...' : 'Claim this address'}
+          <button type="submit" className="btn btn-brick" disabled={avail.s !== 'free' || busy || source === 'loading'}>
+            {busy ? 'Claiming...' : copying ? 'Claim this address and copy the page' : 'Claim this address'}
           </button>
           {avail.s !== 'free' && !busy && <p className="mt-2 text-sm text-neutral-700">Choose a free name in step 2 to continue.</p>}
           {error && <p role="alert" className="mt-3 font-medium text-red-700">{error}</p>}

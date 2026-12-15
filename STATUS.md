@@ -99,3 +99,6 @@ Everything the plan listed as cut or only partly built is in the table below.
 
 ## Commands
 `npm run dev`, `npm run build`, `npm test`, `node scripts/qa.mjs` (after build), `node scripts/migration-test.mjs`, `node scripts/a11y.mjs`, `node scripts/visual.mjs`, `node scripts/budget.mjs`.
+
+## Security: ownership gate (branch feat/security-ownership-gate, off main)
+- New "This is not your homestead" screen, "Make a copy" flow (`/new?copy=...`), shared `safeJsonParse`, import and zip caps, `localRepo.saveHomestead` ownership check, `scripts/ownership.mjs`. 204 tests, 138 migration checks. See DECISIONS.md and QA.md.

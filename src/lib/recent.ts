@@ -1,4 +1,5 @@
 import type { BlockType } from '../types'
+import { parseJsonOr } from './safeJson'
 
 const KEY = 'homestead.recentBlocks'
 export const RECENT_MAX = 4
@@ -10,7 +11,7 @@ export function pushRecent(list: BlockType[], t: BlockType, max = RECENT_MAX): B
 
 export function loadRecent(valid: readonly BlockType[]): BlockType[] {
   try {
-    const raw: unknown = JSON.parse(localStorage.getItem(KEY) ?? '[]')
+    const raw: unknown = parseJsonOr<unknown>(localStorage.getItem(KEY), [])
     return Array.isArray(raw) ? raw.filter((x): x is BlockType => valid.includes(x)).slice(0, RECENT_MAX) : []
   } catch { return [] }
 }

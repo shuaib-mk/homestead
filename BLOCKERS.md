@@ -57,6 +57,7 @@ No Supabase project, credentials or MCP exist in this sandbox. All SQL runs on P
 - Guestbook entries are not re-imported from a backup.
 - No server-side error reporting; the error log is local.
 - Optional `pg_cron` cleanup jobs (`homestead-rate-cleanup`, `homestead-community-cleanup`) are documented and not enabled; triggers prune on their own.
+- Not yet probed or fixed server-side (suspects from review, untested against a live project): anonymous `seed_page_views` and `seed_guestbook_entries` on pages with no token, anonymous INSERT on `homesteads`, `increment_page_views` inflation, edit key rotation. Needs SQL changes and PGlite tests.
 
 ## Fixed earlier (kept for the record)
 1. Open update and delete rules: `20250102000000_owner_edit_token.sql` removed them; saves and entry deletes go through token-checked RPCs.

@@ -6,6 +6,8 @@ import { normalizeHex } from './contrast'
 import { uid } from './ids'
 import { safeImageUrl } from './safeUrl'
 import { isLangTag } from './language'
+import { PAGE_BUDGET } from './imageResize'
+import { safeJsonParse } from './safeJson'
 
 const PATTERNS: Pattern[] = ['starfield', 'tiles', 'clouds', 'grid', 'plain', 'netscape']
 const FONTS: FontPair[] = ['press', 'zine', 'typewriter', 'netscape']
@@ -22,6 +24,8 @@ const strs = (v: unknown, max: number, len: number): string[] => (Array.isArray(
 const hex = (v: unknown, dflt: string): string => (typeof v === 'string' ? normalizeHex(v) ?? dflt : dflt)
 
 export const MAX_BLOCKS = 60
+/** Imports may not exceed the page budget that saving enforces. */
+export const pageTooBig = (blocks: Block[]): boolean => JSON.stringify(blocks).length > PAGE_BUDGET
 
 /** Returns a clean block with a NEW id, or null if the input is not a known block. */
 export function sanitizeBlock(raw: unknown): Block | null {
@@ -93,11 +97,13 @@ export type ParsedTemplate = { ok: true; title: string; theme: Theme; blocks: Bl
 
 export function parseTemplate(text: string, fallbackTheme: Theme): ParsedTemplate {
   if (text.length > 600_000) return { ok: false, error: 'That file is too large to be a Homestead template.' }
-  let raw: unknown
-  try { raw = JSON.parse(text) } catch { return { ok: false, error: 'That file is not valid JSON.' } }
+  const parsed = safeJsonParse(text, { maxLength: 600_000 })
+  if (!parsed.ok) return parsed
+  const raw = parsed.value
   if (!isRec(raw) || raw.format !== TEMPLATE_FORMAT) return { ok: false, error: 'That file is not a Homestead template.' }
   if (raw.version !== 1) return { ok: false, error: 'That template was made by a newer version of Homestead.' }
   const blocks = sanitizeBlocks(raw.blocks)
   if (blocks.length === 0) return { ok: false, error: 'That template has no blocks we can use.' }
+  if (pageTooBig(blocks)) return { ok: false, error: 'That template is bigger than a page can be, so it was not imported.' }
   return { ok: true, title: str(raw.title, 80), theme: sanitizeTheme(raw.theme, fallbackTheme), blocks }
 }

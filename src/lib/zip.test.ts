@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { crc32, unzip, zip } from './zip'
+import { ZIP_MAX_FILES, ZIP_MAX_FILE_BYTES, crc32, unzip, zip } from './zip'
 
 describe('zip', () => {
   it('crc32 matches the standard check value', () => {
@@ -22,5 +22,17 @@ describe('zip', () => {
     expect(unzip(bad)).toEqual({ ok: false, error: 'That zip archive is damaged.' })
     const deflated = z.slice(); new DataView(deflated.buffer).setUint16(z.length - 22 - 51 + 10, 8, true)
     expect(unzip(deflated)).toMatchObject({ ok: false, error: expect.stringContaining('compressed by another program') })
+  })
+})
+
+describe('zip limits', () => {
+  it('refuses archives with too many files', () => {
+    const many = zip(Array.from({ length: ZIP_MAX_FILES + 1 }, (_, i) => ({ name: `f${i}.txt`, data: 'x' })))
+    expect(unzip(many)).toEqual({ ok: false, error: 'That zip holds too many files to be a Homestead export.' })
+  })
+  it('refuses a file that claims to be larger than the cap, before reading it', () => {
+    const z = zip([{ name: 'a.txt', data: 'abc' }])
+    new DataView(z.buffer).setUint32(z.length - 22 - 46 - 5 + 20, ZIP_MAX_FILE_BYTES + 1, true)
+    expect(unzip(z)).toEqual({ ok: false, error: 'That zip holds a file that is too large to be a Homestead export.' })
   })
 })

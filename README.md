@@ -88,6 +88,13 @@ flowchart LR
 ![Builder](docs/screenshots/builder-1440.png)
 ![Published page on mobile](docs/screenshots/published-390.png)
 
+## How ownership works
+- Claiming an address gives your browser an edit key (a random token). The page stores only its SHA-256 hash. Anyone holding the key can edit that page, and nobody else can.
+- Visiting `/build/<hood>/<name>` without the key shows "This is not your homestead": no editor, no export, no moderation. You can view the page, make a copy of its content at your own address, or paste a key.
+- Pasting a key only gives you the page that key was made for, and only if its hash matches. Importing a backup, zip or template replaces the blocks, theme and title of the page you already own. It never changes an address or takes over another page.
+- **Demo mode** (what the live site runs) keeps everything in your browser's localStorage. It is not shared, so one visitor cannot change another visitor's pages; the ownership check still runs in the code. It is a demo of the rules, not proof of a server. With Supabase the rules are enforced by token-checked SQL functions, tested here only on an in-memory Postgres (`scripts/migration-test.mjs`), not against a live project.
+- Not covered yet: rotating a leaked key, and rate limits on anonymous counters and seeding. See BLOCKERS.md.
+
 ## Tech stack
 
 React, Vite, TypeScript (strict), Tailwind CSS v4, React Router, dnd-kit, lucide-react, Supabase (optional), Vitest, Playwright for QA.
@@ -153,7 +160,7 @@ Test the migrations without a Supabase project: `node scripts/migration-test.mjs
 
 ## Checks
 
-`npm run build`, `node scripts/budget.mjs` (bundle size; counts chunks the HTML preloads as part of the entry), `npm test`, `node scripts/migration-test.mjs`, `node scripts/zip-crosscheck.mjs` (our zip against Python's zipfile), `node scripts/a11y.mjs` (axe-core at 390 and 1440, keyboard focus checks), `node scripts/demo-strip.mjs` (rebuilds the README screenshot strip), `node scripts/visual.mjs` (pixel diff against `docs/visual/`; `--update` rewrites the baselines after an intended design change), then the browser scripts `smoke`, `e2e-public`, `e2e-builder`, `qa` (all run in CI). Visual regression is advisory in CI (the step is `continue-on-error` and uploads a `visual-diff` artifact) until the baselines are regenerated on the runner with `node scripts/visual.mjs --update`. `node scripts/prod-check.mjs [url]` checks the live site. `scripts/qr-crosscheck.mjs` compares the QR generator with the Python `qrcode` library and decodes with OpenCV (needs `pip install qrcode opencv-python-headless numpy`, so it is not in CI). `node scripts/sitemap.mjs` and `node scripts/og-png.mjs` regenerate `public/sitemap.xml` and `public/og.png`.
+`npm run build`, `node scripts/budget.mjs` (bundle size; counts chunks the HTML preloads as part of the entry), `npm test`, `node scripts/migration-test.mjs`, `node scripts/zip-crosscheck.mjs` (our zip against Python's zipfile), `node scripts/a11y.mjs` (axe-core at 390 and 1440, keyboard focus checks), `node scripts/ownership.mjs` (ownership gate and copy flow in the browser), `node scripts/demo-strip.mjs` (rebuilds the README screenshot strip), `node scripts/visual.mjs` (pixel diff against `docs/visual/`; `--update` rewrites the baselines after an intended design change), then the browser scripts `smoke`, `e2e-public`, `e2e-builder`, `qa` (all run in CI). Visual regression is advisory in CI (the step is `continue-on-error` and uploads a `visual-diff` artifact) until the baselines are regenerated on the runner with `node scripts/visual.mjs --update`. `node scripts/prod-check.mjs [url]` checks the live site. `scripts/qr-crosscheck.mjs` compares the QR generator with the Python `qrcode` library and decodes with OpenCV (needs `pip install qrcode opencv-python-headless numpy`, so it is not in CI). `node scripts/sitemap.mjs` and `node scripts/og-png.mjs` regenerate `public/sitemap.xml` and `public/og.png`.
 
 ## Deploy to Vercel
 

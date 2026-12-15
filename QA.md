@@ -255,3 +255,14 @@ Note: `.agents/run-qa.sh` was not used for the final run. Backgrounded runs are 
 | `node scripts/visual.mjs` | PASS | builder baselines regenerated with `--update` after the bar change, second run 0.000% on all |
 | Screenshots | DONE | `docs/screenshots/` and `after/` regenerated; `before-after-*` strips via `scripts/before-after.mjs` |
 | Visual baselines on the CI runner | NOT RUN | CI-runner baselines still differ from these sandbox baselines (fonts), so visual stays advisory in CI |
+
+## Ownership gate (feat/security-ownership-gate)
+| Check | Result | Notes |
+|---|---|---|
+| `npm test` | PASS | 204 tests (181 before), including safeJson, remix, import limits, zip limits |
+| `node scripts/migration-test.mjs` | PASS | 138 checks, unchanged: no SQL changed on this branch |
+| `node scripts/budget.mjs` | PASS | entry 120.0 of 160 kB gzip, total JS 288.4 of 290 kB |
+| `node scripts/ownership.mjs` | PASS | at 390 and 1440, demo mode: 5 samples and one existing page without its key show "This is not your homestead" with no editing, export, snapshot or moderation controls; forged, foreign and made-up keys refused; real key restores; sample copy lands as a draft with 0 guestbook entries |
+| smoke, e2e-public, e2e-builder, qa | PASS | zero console errors at 390 and 1440 |
+| `node scripts/a11y.mjs` | PASS | 32 page states, 0 axe violations |
+| Supabase behaviour | NOT RUN | no live project; server rules only tested on PGlite |

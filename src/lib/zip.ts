@@ -65,6 +65,10 @@ export function zip(files: ZipFile[], when: Date = new Date()): Uint8Array {
   return out
 }
 
+/** An export holds a handful of files; refuse anything that looks like a zip bomb or a general archive. */
+export const ZIP_MAX_FILES = 20
+export const ZIP_MAX_FILE_BYTES = 8 * 1024 * 1024
+
 export type UnzipResult = { ok: true; files: Map<string, Uint8Array> } | { ok: false; error: string }
 
 /** Reads a store-only zip. Checks every CRC. */
@@ -76,6 +80,7 @@ export function unzip(buf: Uint8Array): UnzipResult {
   }
   if (eocd < 0) return { ok: false, error: 'That file is not a zip archive.' }
   const count = v.getUint16(eocd + 10, true)
+  if (count > ZIP_MAX_FILES) return { ok: false, error: 'That zip holds too many files to be a Homestead export.' }
   let p = v.getUint32(eocd + 16, true)
   const files = new Map<string, Uint8Array>()
   const dec = new TextDecoder()
@@ -92,6 +97,7 @@ export function unzip(buf: Uint8Array): UnzipResult {
     if (method !== 0) return { ok: false, error: 'That zip was compressed by another program. Unzip it and import the .json or .html file inside.' }
     if (localAt + 30 > buf.length || v.getUint32(localAt, true) !== 0x04034b50) return { ok: false, error: 'That zip archive is damaged.' }
     const start = localAt + 30 + v.getUint16(localAt + 26, true) + v.getUint16(localAt + 28, true)
+    if (size > ZIP_MAX_FILE_BYTES) return { ok: false, error: 'That zip holds a file that is too large to be a Homestead export.' }
     const data = buf.subarray(start, start + size)
     if (data.length !== size || crc32(data) !== crc) return { ok: false, error: 'That zip archive is damaged.' }
     files.set(name, data)

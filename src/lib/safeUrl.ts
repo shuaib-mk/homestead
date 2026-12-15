@@ -1,7 +1,10 @@
 /** Only http(s) URLs are ever rendered as links or images. Anything else returns null. */
+/** Longest link we will render. Real addresses are far shorter; this stops megabyte-sized strings. */
+export const URL_MAX = 2048
+
 export function safeUrl(raw: string): string | null {
   const v = raw.trim()
-  if (!v) return null
+  if (!v || v.length > URL_MAX) return null
   try {
     const u = new URL(v)
     return u.protocol === 'http:' || u.protocol === 'https:' ? u.href : null
