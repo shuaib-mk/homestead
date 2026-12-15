@@ -1,14 +1,13 @@
-import { ClipboardPaste, Copy, Download, Eye, EyeOff, Globe, Keyboard, Lock, Monitor, Palette, LayoutList, Pencil, ExternalLink, Redo2, Smartphone, Trash2, Undo2, X } from 'lucide-react'
+import { Check, ClipboardPaste, Copy, Eye, Lock, Palette, LayoutList, Pencil, Trash2, X } from 'lucide-react'
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import HomesteadView from '../components/blocks/HomesteadView'
+import BuilderBar from '../components/builder/BuilderBar'
+import Canvas, { type PreviewMode } from '../components/builder/Canvas'
 import BlockEditor from '../components/builder/BlockEditor'
 import BlockList from '../components/builder/BlockList'
 import Palette_ from '../components/builder/Palette'
-import SaveStatus, { type SaveState } from '../components/builder/SaveStatus'
+import { type SaveState } from '../components/builder/SaveStatus'
 import ShortcutsDialog from '../components/builder/ShortcutsDialog'
-import TemplatePanel from '../components/builder/TemplatePanel'
-import ThemePanel from '../components/builder/ThemePanel'
 import { getNeighbourhood } from '../data/neighbourhoods'
 import { MAX_BLOCKS } from '../lib/blockSchema'
 import { copyBlocks, pasteBlocks } from '../lib/clipboard'
@@ -24,6 +23,9 @@ import NotFound from './NotFound'
 // Edit key, zip, import and QR code live in lazy chunks so the builder's first load stays inside the bundle budget.
 const OwnershipPanel = lazy(() => import('../components/builder/OwnershipPanel'))
 const RestoreKey = lazy(() => import('../components/builder/RestoreKey'))
+// Theme and template tools are only needed on the Theme tab.
+const ThemePanel = lazy(() => import('../components/builder/ThemePanel'))
+const TemplatePanel = lazy(() => import('../components/builder/TemplatePanel'))
 
 type View = 'blocks' | 'block' | 'theme' | 'preview'
 const TABS: { id: View; label: string; Icon: typeof Eye }[] = [
@@ -49,7 +51,9 @@ export default function Builder() {
   const [savedCopy, setSavedCopy] = useState<Homestead | null>(null)
   const [checked, setChecked] = useState<Set<string>>(new Set())
   const [confirmBulk, setConfirmBulk] = useState(false)
-  const [preview, setPreview] = useState<'desktop' | 'mobile'>('desktop')
+  const [preview, setPreview] = useState<PreviewMode>('desktop')
+  const [toast, setToast] = useState<{ text: string; id: number } | null>(null)
+  const [justPublished, setJustPublished] = useState(false)
   const [shortcutsOpen, setShortcutsOpen] = useState(false)
   const [announce, setAnnounce] = useState('')
   const [clipCount, setClipCount] = useState(() => pasteBlocks().length)
@@ -130,6 +134,17 @@ export default function Builder() {
     return () => { window.removeEventListener('keydown', onKey); window.removeEventListener('storage', onStorage) }
   }, [])
 
+  useEffect(() => {
+    if (!toast) return
+    const t = setTimeout(() => setToast(null), 2200)
+    return () => clearTimeout(t)
+  }, [toast])
+  useEffect(() => {
+    if (!justPublished) return
+    const t = setTimeout(() => setJustPublished(false), 1200)
+    return () => clearTimeout(t)
+  }, [justPublished])
+
   const pageBytes = useMemo(() => (h ? JSON.stringify(h.blocks).length : 0), [h])
 
   // Save anything pending when leaving the page or closing the tab.
@@ -141,8 +156,11 @@ export default function Builder() {
 
   if (state === 'loading') {
     return (
-      <div className="mx-auto grid max-w-3xl gap-4 px-4 py-10" role="status" aria-label="Loading builder">
-        <div className="skeleton h-16" /><div className="skeleton h-64" />
+      <div role="status" aria-label="Loading builder" className="bg-paper">
+        <div className="skeleton !rounded-none h-14" />
+        <div className="mx-auto grid max-w-[1500px] gap-4 px-4 py-4 lg:grid-cols-[320px_minmax(0,1fr)_340px]">
+          <div className="skeleton hidden h-96 lg:block" /><div className="skeleton h-96" /><div className="skeleton hidden h-96 lg:block" />
+        </div>
       </div>
     )
   }
@@ -180,6 +198,7 @@ export default function Builder() {
     setBlocks([...h!.blocks, b])
     setSelectedId(b.id)
     setAnnounce(`Added ${BLOCK_META[type].label} block`)
+    setToast({ text: `Added ${BLOCK_META[type].label}`, id: Date.now() })
   }
   function updateBlock(b: Block) { setBlocks(h!.blocks.map((x) => (x.id === b.id ? b : x)), `block:${b.id}`) }
   function remove(id: string) {
@@ -257,6 +276,13 @@ export default function Builder() {
     else if (e.altKey && (e.key === 'ArrowUp' || e.key === 'ArrowDown') && selectedId) { e.preventDefault(); moveSelected(e.key === 'ArrowUp' ? -1 : 1) }
     else if (e.key === '?' && !typing && !mod) { e.preventDefault(); setShortcutsOpen(true) }
   }
+  function togglePublish() {
+    const next = !h!.published
+    change({ ...h!, published: next }, true)
+    setAnnounce(next ? 'Published. Your page is live.' : 'Unpublished. Your page is now a draft.')
+    setToast({ text: next ? 'Published! Your page is live' : 'Back to draft', id: Date.now() })
+    setJustPublished(true)
+  }
   const undoable = hist.current ? canUndo(hist.current) : false
   const redoable = hist.current ? canRedo(hist.current) : false
 
@@ -276,53 +302,37 @@ export default function Builder() {
   }
 
   const publicPath = `/${hood.slug}/${h.name}`
+  const SelIcon = selected && rightTab === 'block' ? BLOCK_META[selected.type].Icon : rightTab === 'theme' ? Palette : Pencil
+  const selIndex = selected ? h.blocks.findIndex((b) => b.id === selected.id) + 1 : 0
   return (
-    <div className="bg-paper">
-      <div className="border-b-4 border-ink bg-white">
-        <div className="mx-auto flex max-w-[1500px] flex-wrap items-center gap-x-4 gap-y-2 px-4 py-2">
-          <div className="min-w-0 flex-1">
-            <h1 className="truncate text-lg uppercase">Building {publicPath}</h1>
-            <SaveStatus state={save} onRetry={() => void flush()} />
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <span className={`chip ${h.published ? 'bg-moss text-ink' : 'bg-neutral-200'}`} data-testid="publish-state">
-              {h.published ? <Globe aria-hidden size={14} /> : <EyeOff aria-hidden size={14} />}
-              {h.published ? 'Published' : 'Draft'}
-            </span>
-            {h.published ? (
-              <>
-                <Link to={publicPath} className="btn btn-paper"><ExternalLink aria-hidden size={18} /> View page</Link>
-                <button type="button" className="btn btn-paper" onClick={() => change({ ...h, published: false }, true)}>Unpublish</button>
-              </>
-            ) : (
-              <button type="button" className="btn btn-brick" onClick={() => change({ ...h, published: true }, true)}><Globe aria-hidden size={18} /> Publish</button>
-            )}
-            <button type="button" className="btn btn-paper" onClick={() => stepHistory('undo')} disabled={!undoable} aria-label="Undo" title="Undo (Ctrl+Z)"><Undo2 aria-hidden size={18} /></button>
-            <button type="button" className="btn btn-paper" onClick={() => stepHistory('redo')} disabled={!redoable} aria-label="Redo" title="Redo (Ctrl+Shift+Z)"><Redo2 aria-hidden size={18} /></button>
-            <button type="button" className="btn btn-paper" onClick={() => setShortcutsOpen(true)} aria-label="Keyboard shortcuts" title="Keyboard shortcuts (?)"><Keyboard aria-hidden size={18} /></button>
-            <button type="button" className="btn" onClick={doExport} disabled={exporting}><Download aria-hidden size={18} /> {exporting ? 'Exporting...' : 'Export my page'}</button>
-          </div>
-          <p role="status" className="basis-full text-sm font-medium empty:hidden">{exportMsg}</p>
-          <p role="status" aria-live="polite" className="sr-only" data-testid="announce">{announce}</p>
-        </div>
-      </div>
+    <div className="bg-paper pb-24 lg:pb-0">
+      <BuilderBar publicPath={publicPath} published={h.published} save={save} undoable={undoable} redoable={redoable} exporting={exporting} justPublished={justPublished}
+        onRetry={() => void flush()} onUndo={() => stepHistory('undo')} onRedo={() => stepHistory('redo')} onShortcuts={() => setShortcutsOpen(true)}
+        onTogglePublish={togglePublish} onExport={doExport} />
+      <p role="status" className="mx-auto max-w-[1500px] px-4 py-1 text-sm font-medium empty:hidden">{exportMsg}</p>
+      <p role="status" aria-live="polite" className="sr-only" data-testid="announce">{announce}</p>
+      {toast && (
+        <p key={toast.id} aria-hidden className="hs-toast anim-toast bottom-24 lg:bottom-6"><Check aria-hidden size={16} strokeWidth={3} className="text-sun" /> {toast.text}</p>
+      )}
 
-      <div role="tablist" aria-label="Builder sections" className="sticky top-0 z-20 grid grid-cols-4 border-b-4 border-ink bg-sun lg:hidden">
+      <div role="tablist" aria-label="Builder sections" className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-4 border-t-4 border-ink bg-sun pb-[env(safe-area-inset-bottom)] lg:hidden">
         {TABS.map(({ id, label, Icon }) => (
           <button key={id} type="button" role="tab" aria-selected={view === id} onClick={() => setView(id)}
-            className={`flex min-h-11 flex-col items-center justify-center gap-0.5 border-r-2 border-ink px-1 py-1.5 font-display text-xs uppercase transition-colors duration-150 last:border-r-0 hover:bg-white/60 active:bg-white ${view === id ? 'bg-white' : ''}`}>
-            <Icon aria-hidden size={18} /> {label}
+            className={`relative flex min-h-14 flex-col items-center justify-center gap-0.5 border-r-2 border-ink px-1 py-1.5 font-display text-xs uppercase transition-colors duration-150 last:border-r-0 hover:bg-white/60 active:bg-white ${view === id ? 'bg-white' : ''}`}>
+            {view === id && <span aria-hidden className="absolute inset-x-3 top-0 h-1 rounded-b-full bg-brick" />}
+            <Icon aria-hidden size={20} /> {label}
           </button>
         ))}
       </div>
 
-      <div className="mx-auto grid max-w-[1500px] grid-cols-[minmax(0,1fr)] gap-4 px-4 py-4 lg:grid-cols-[320px_minmax(0,1fr)_340px]">
-        <div className={`${view === 'blocks' ? 'grid' : 'hidden'} min-w-0 grid-cols-[minmax(0,1fr)] content-start gap-5 lg:sticky lg:top-2 lg:grid lg:max-h-[calc(100vh-1rem)] lg:self-start lg:overflow-y-auto lg:pr-1`}>
+      <div className="mx-auto grid max-w-[1500px] grid-cols-[minmax(0,1fr)] gap-4 px-3 py-4 sm:px-4 lg:grid-cols-[320px_minmax(0,1fr)_340px]">
+        <div className={`${view === 'blocks' ? 'anim-sheet grid' : 'hidden'} min-w-0 grid-cols-[minmax(0,1fr)] content-start gap-5 rounded-t-[1.5rem] border-[3px] border-ink bg-white p-3 lg:sticky lg:top-2 lg:grid lg:max-h-[calc(100vh-1rem)] lg:!animate-none lg:self-start lg:overflow-y-auto lg:rounded-chunk lg:shadow-hard`}>
+          <span aria-hidden className="mx-auto -mb-2 h-1.5 w-12 rounded-full bg-ink lg:hidden" />
           <Palette_ onAdd={(t) => { add(t); if (window.innerWidth < 1024) setView('block') }} />
           <section aria-labelledby="blocks-h">
-            <h2 id="blocks-h" className="mb-2 text-sm uppercase">Your blocks ({h.blocks.length})</h2>
+            <h2 id="blocks-h" className="t-label mb-2">Your blocks ({h.blocks.length})</h2>
             {h.blocks.length === 0 ? (
-              <p className="rounded-chunk border-[3px] border-dashed border-ink bg-white p-4 text-center">Your page is empty. Pick a block above to add your first one.</p>
+              <p className="rounded-chunk border-[3px] border-dashed border-ink bg-paper-2 p-4 text-center">Your page is empty. Pick a block above to add your first one.</p>
             ) : (
               <>
                 <div className="mb-3 flex flex-wrap items-center gap-2" role="toolbar" aria-label="Block actions">
@@ -350,43 +360,46 @@ export default function Builder() {
           </section>
         </div>
 
-        <div className={`${view === 'preview' ? 'block' : 'hidden'} min-w-0 lg:block`}>
-          <div className="overflow-hidden rounded-chunk border-[3px] border-ink shadow-hard" aria-label="Live preview" role="region">
-            <div className="flex items-center justify-between gap-2 border-b-[3px] border-ink bg-ink px-3 py-1.5 text-paper">
-              <p className="flex items-center gap-2 font-display text-xs uppercase"><Eye aria-hidden size={14} /> Live preview</p>
-              <div role="group" aria-label="Preview width" className="flex gap-1">
-                {([['desktop', 'Desktop', Monitor], ['mobile', 'Mobile', Smartphone]] as const).map(([id, text, Icon]) => (
-                  <button key={id} type="button" aria-pressed={preview === id} onClick={() => setPreview(id)}
-                    className={`inline-flex min-h-11 items-center gap-1.5 rounded-chunk border-2 border-paper px-3 font-display text-xs uppercase transition-colors duration-150 hover:bg-paper hover:text-ink active:bg-sun active:text-ink ${preview === id ? 'bg-paper text-ink' : ''}`}>
-                    <Icon aria-hidden size={14} /> {text}
-                  </button>
-                ))}
-              </div>
-            </div>
-            <div className={preview === 'mobile' ? 'mx-auto max-w-[390px] border-x-[3px] border-ink' : ''} data-testid="preview-frame" data-mode={preview}>
-              <HomesteadView homestead={h} hood={hood} views={views} />
-            </div>
-          </div>
+        <div className={`${view === 'preview' ? 'anim-sheet block' : 'hidden'} min-w-0 lg:block lg:!animate-none`}>
+          <Canvas h={h} hood={hood} views={views} mode={preview} onMode={setPreview} selectedId={selectedId}
+            onAddHeading={() => add('header')} onPickTemplate={() => setView('theme')} />
         </div>
 
-        <aside aria-label="Settings" className={`${view === 'block' || view === 'theme' ? 'block' : 'hidden'} min-w-0 lg:sticky lg:top-2 lg:block lg:max-h-[calc(100vh-1rem)] lg:self-start lg:overflow-y-auto lg:pr-1`}>
+        <aside aria-label="Settings" className={`${view === 'block' || view === 'theme' ? 'anim-sheet block' : 'hidden'} min-w-0 lg:sticky lg:top-2 lg:block lg:max-h-[calc(100vh-1rem)] lg:!animate-none lg:self-start lg:overflow-y-auto lg:pr-1`}>
           <h2 className="sr-only">Settings</h2>
+          <span aria-hidden className="mx-auto mb-2 block h-1.5 w-12 rounded-full bg-ink lg:hidden" />
           <div role="tablist" aria-label="Settings sections" className="mb-3 hidden grid-cols-2 gap-2 lg:grid">
             {(['block', 'theme'] as const).map((t) => (
               <button key={t} type="button" role="tab" aria-selected={rightTab === t} onClick={() => setView(t)}
                 className={`btn !text-xs ${rightTab === t ? 'btn-brick' : 'btn-paper'}`}>{t === 'block' ? 'Selected block' : 'Theme'}</button>
             ))}
           </div>
-          <div className="card p-4">
+          <div className="card !rounded-t-[1.5rem] p-4 pt-0 lg:!rounded-t-chunk">
+            <div className="sticky top-0 z-10 -mx-4 mb-4 flex items-center gap-3 rounded-t-[1.3rem] border-b-[3px] border-ink bg-sun-tint px-4 py-2 lg:rounded-t-[.6rem]">
+              <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-md border-2 border-ink bg-sun"><SelIcon size={18} /></span>
+              <p className="min-w-0 leading-tight">
+                <span className="t-label block text-neutral-700">{rightTab === 'theme' ? 'Whole page' : 'Editing'}</span>
+                <span className="block truncate font-display text-sm uppercase">
+                  {rightTab === 'theme' ? 'Theme and tools' : selected ? `${BLOCK_META[selected.type].label}` : 'Nothing selected'}
+                  {rightTab === 'block' && selected && <span className="ml-2 text-xs text-neutral-700">{selIndex} of {h.blocks.length}</span>}
+                </span>
+              </p>
+            </div>
             {rightTab === 'theme' ? (
-              <ThemePanel theme={h.theme} hood={hood} title={h.title}
-                onTheme={(theme) => change({ ...h, theme })} onTitle={(title) => change({ ...h, title }, false, 'title')} />
+              <Suspense fallback={<div className="skeleton h-72" role="status" aria-label="Loading theme" />}>
+                <ThemePanel theme={h.theme} hood={hood} title={h.title}
+                  onTheme={(theme) => change({ ...h, theme })} onTitle={(title) => change({ ...h, title }, false, 'title')} />
+              </Suspense>
             ) : selected ? (
               <BlockEditor key={selected.id} block={selected} onChange={updateBlock} pageBytes={pageBytes} />
             ) : (
-              <p className="text-center text-neutral-700">Select a block to edit it, or add a new one from the palette.</p>
+              <p className="py-6 text-center text-neutral-700">Select a block to edit it, or add a new one from the palette.</p>
             )}
-            {rightTab === 'theme' && <TemplatePanel key={h.id} h={h} savedCopy={savedCopy} onReplace={replacePage} />}
+            {rightTab === 'theme' && (
+              <Suspense fallback={<div className="skeleton mt-5 h-40" role="status" aria-label="Loading templates" />}>
+                <TemplatePanel key={h.id} h={h} savedCopy={savedCopy} onReplace={replacePage} />
+              </Suspense>
+            )}
             {rightTab === 'theme' && (
               <Suspense fallback={<div className="skeleton mt-5 h-40" role="status" aria-label="Loading export tools" />}>
                 <OwnershipPanel key={h.id} h={h} hood={hood} onReplace={replacePage} flush={flush} />

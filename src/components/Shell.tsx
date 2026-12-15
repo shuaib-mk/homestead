@@ -26,8 +26,8 @@ export default function Shell() {
     <div className="flex min-h-screen flex-col">
       <a href="#main" className="skip-link">Skip to content</a>
       <header className={`${bare ? '' : 'sticky top-0 z-30 '}border-b-4 border-ink bg-sun print:hidden`}>
-        <nav className={`mx-auto flex max-w-6xl items-center justify-between gap-2 px-3 sm:px-4 ${bare ? 'py-1' : 'py-1.5'}`} aria-label="Main">
-          <Link to="/" className="group inline-flex min-h-11 items-center gap-2 rounded-chunk pr-1 font-display text-xl uppercase">
+        <nav className={`mx-auto flex max-w-6xl items-center justify-between gap-2 px-3 sm:px-4 ${bare ? 'py-0' : 'py-1.5'}`} aria-label="Main">
+          <Link to="/" className="group inline-flex min-h-11 min-w-11 items-center gap-2 rounded-chunk pr-1 font-display text-xl uppercase">
             <HouseMark className="size-9 shrink-0 transition-transform duration-200 group-hover:-rotate-6 group-active:scale-95" />
             <span className="sr-only min-[480px]:not-sr-only group-hover:underline">Homestead</span>
           </Link>

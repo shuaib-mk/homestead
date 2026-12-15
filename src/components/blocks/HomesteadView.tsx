@@ -10,7 +10,7 @@ import { CursorTrail, DialUp, PageMeta } from './PageExtras'
 import StreetSign from './StreetSign'
 
 /** The themed page: street sign, blocks, footer. Used by the public route and the builder preview. */
-export default function HomesteadView({ homestead, hood, views, live = false, extras }: { homestead: Homestead; hood: Neighbourhood; views: number | null; /** Extra sections rendered after the blocks (community features on the public page). */ extras?: ReactNode; /** True on the public page: turns on the opt-in cursor trail and dial-up screen. */ live?: boolean }) {
+export default function HomesteadView({ homestead, hood, views, live = false, extras, selectedId }: { homestead: Homestead; hood: Neighbourhood; views: number | null; /** Extra sections rendered after the blocks (community features on the public page). */ extras?: ReactNode; /** True on the public page: turns on the opt-in cursor trail and dial-up screen. */ live?: boolean; /** Builder preview only: outlines this block. */ selectedId?: string | null }) {
   const firstHeaderId = homestead.blocks.find((b) => b.type === 'header')?.id
   const ctx = { homestead, hood, views, firstHeaderId }
   const lang = pageLang(homestead.theme)
@@ -24,7 +24,7 @@ export default function HomesteadView({ homestead, hood, views, live = false, ex
         {homestead.blocks.map((b, i) => {
           const w = blockWrap(b)
           return (
-            <div key={b.id} className={`anim-pop ${w.className}`} style={{ animationDelay: `${Math.min(i, 8) * 40}ms`, ...w.style }}>
+            <div key={b.id} data-selected={selectedId === b.id ? 'true' : undefined} className={`anim-pop ${w.className}`} style={{ animationDelay: `${Math.min(i, 8) * 40}ms`, ...w.style }}>
               <BlockRenderer block={b} ctx={ctx} />
             </div>
           )

@@ -14,12 +14,12 @@ function HeroScene() {
   const p = getNeighbourhood('sunsetstrip')!.palette
   const q = getNeighbourhood('heartland')!.palette
   return (
-    <div aria-hidden className="relative mx-auto w-full max-w-md pb-6 pt-4 lg:max-w-none">
-      <div className="card absolute -left-1 top-0 hidden w-2/3 -rotate-3 overflow-hidden sm:block" style={{ background: q[4] }}>
+    <div aria-hidden className="relative mx-auto w-full max-w-md pb-20 pt-4 lg:max-w-none">
+      <div className="card absolute -left-2 bottom-10 z-10 hidden w-[55%] -rotate-3 overflow-hidden sm:block" style={{ background: q[4] }}>
         <div className="border-b-[3px] border-ink bg-moss px-3 py-1.5 font-display text-[.65rem] uppercase">/heartland/nana-june</div>
         <div className="h-24 p-3"><div className="rounded-chunk border-2 border-ink p-2 font-display text-sm uppercase" style={{ background: q[0] }}>Tomato season</div></div>
       </div>
-      <div className="card relative ml-auto w-full overflow-hidden rotate-1 transition-transform duration-300 hover:rotate-0 sm:w-[88%]">
+      <div className="card relative ml-auto w-full overflow-hidden rotate-1 transition-transform duration-300 hover:rotate-0 sm:w-[92%]">
         <div className="flex items-center gap-2 border-b-[3px] border-ink bg-sun px-3 py-2">
           <span className="h-3 w-3 rounded-full border-2 border-ink bg-brick" /><span className="h-3 w-3 rounded-full border-2 border-ink bg-white" /><span className="h-3 w-3 rounded-full border-2 border-ink bg-moss" />
           <span className="ml-2 truncate rounded-chunk border-2 border-ink bg-white px-2 font-display text-xs">/sunsetstrip/the-static-hearts</span>
@@ -40,8 +40,8 @@ function HeroScene() {
         </div>
       </div>
       <span className="chip absolute -right-1 top-0 rotate-6 bg-brick shadow-hard-sm sm:right-2">Free forever</span>
-      <span className="chip absolute bottom-2 left-8 -rotate-6 bg-white shadow-hard-sm sm:left-24">Under construction</span>
-      <Mailbox className="anim-bob absolute -bottom-2 -left-2 h-28 w-24 sm:-left-8 sm:h-36 sm:w-28" />
+      <span className="chip absolute bottom-2 left-8 z-20 -rotate-6 bg-white shadow-hard-sm sm:left-1/3">Under construction</span>
+      <Mailbox className="anim-bob absolute -bottom-2 -left-2 z-20 h-28 w-24 sm:left-auto sm:right-2 sm:h-36 sm:w-28" />
     </div>
   )
 }
@@ -79,10 +79,10 @@ export default function Landing() {
     <>
       <section className="relative overflow-hidden border-b-4 border-ink bg-sky-tint pat-dots text-ink">
         <Landscape className="pointer-events-none absolute inset-x-0 bottom-0 h-28 w-full opacity-90 sm:h-40" />
-        <div className="relative mx-auto grid max-w-6xl items-center gap-10 px-4 pb-40 pt-12 sm:pb-44 lg:grid-cols-[1.05fr_1fr] lg:pb-48 lg:pt-16">
+        <div className="relative mx-auto grid max-w-6xl items-center gap-10 px-4 pb-40 pt-12 sm:pb-44 lg:grid-cols-[1.3fr_1fr] lg:pb-48 lg:pt-16">
           <div>
             <p className="chip bg-sun">1994 to 2009, and back again</p>
-            <h1 className="t-display mt-4">Your first home on the web is back.</h1>
+            <h1 className="t-display mt-4 !text-[clamp(2rem,1rem+3.2vw,3.5rem)]">Your first home on the web is back.</h1>
             <p className="t-lead mt-4">GeoCities gave millions of people their first home online, then Yahoo shut it down in 2009. Homestead brings the personal homepage back, with a guestbook, a hit counter and neighbours down the street.</p>
             <div className="mt-6 flex flex-wrap gap-3">
               <Link to="/new" className="btn btn-brick">Claim your address <ArrowRight aria-hidden size={18} /></Link>

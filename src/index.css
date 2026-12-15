@@ -111,7 +111,7 @@ h1, h2, h3 { letter-spacing: 0; line-height: 1.12; text-wrap: balance; }
 
 /* Page entry and header controls */
 @keyframes page-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
-.anim-page { animation: page-in 260ms var(--ease-snap) both; }
+.anim-page { animation: page-in 260ms var(--ease-snap) backwards; } /* not "both": a filled transform would trap position:fixed children */
 @keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
 .anim-bob { animation: bob 2400ms ease-in-out infinite; }
 .nav-link { position: relative; display: inline-flex; align-items: center; min-height: 44px; padding: 0 .75rem; font-family: var(--font-display); font-size: .85rem; text-transform: uppercase; border: 3px solid transparent; border-radius: var(--radius-chunk); color: var(--color-ink); text-decoration: none; transition: background-color 150ms, border-color 150ms, transform 150ms var(--ease-snap); }
@@ -230,3 +230,15 @@ a.hs-link:active { transform: translate(2px, 2px); box-shadow: none; }
   .hs-page a[href^="http"]::after { content: " (" attr(href) ")"; font-size: .8em; font-weight: 400; word-break: break-all; }
   .anim-pop { animation: none !important; opacity: 1 !important; transform: none !important; }
 }
+
+/* Builder: selected block outline in the preview, toast, bottom sheet */
+.hs-page [data-selected="true"] { outline: 4px dashed var(--color-brick); outline-offset: 5px; }
+:root[data-contrast="high"] .hs-page [data-selected="true"] { outline-color: #000; }
+@keyframes toast-in { from { opacity: 0; transform: translate(-50%, 14px) scale(.94); } to { opacity: 1; transform: translate(-50%, 0) scale(1); } }
+@keyframes sheet-in { from { opacity: 0; transform: translateY(28px); } to { opacity: 1; transform: none; } }
+@keyframes live-pop { 0% { transform: scale(1); } 40% { transform: scale(1.18) rotate(-4deg); } 100% { transform: scale(1); } }
+.anim-toast { animation: toast-in 240ms var(--ease-snap) both; }
+.anim-sheet { animation: sheet-in 260ms var(--ease-snap) both; }
+.anim-live { animation: live-pop 420ms var(--ease-snap) both; }
+.hs-toast { position: fixed; left: 50%; transform: translateX(-50%); z-index: 40; display: inline-flex; align-items: center; gap: .5rem; max-width: calc(100vw - 2rem); padding: .6rem 1rem; font-family: var(--font-display); font-size: .8rem; text-transform: uppercase; background: var(--color-ink); color: var(--color-paper); border: 3px solid var(--color-ink); border-radius: var(--radius-chunk); box-shadow: var(--shadow-hard-sm); }
+:root[data-motion="reduce"] .anim-live, :root[data-motion="reduce"] .anim-toast, :root[data-motion="reduce"] .anim-sheet { animation: none; }

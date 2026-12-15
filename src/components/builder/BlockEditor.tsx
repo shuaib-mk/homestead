@@ -201,7 +201,7 @@ export default function BlockEditor({ block, onChange, pageBytes = 0 }: { block:
   }
   return (
     <section aria-label={`${label} settings`} className="grid gap-4">
-      <h3 className="text-lg uppercase">{label} settings</h3>
+      <h3 className="sr-only">{label} settings</h3>
       {body}
       <BlockLook b={block} set={onChange} />
     </section>
